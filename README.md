@@ -1,75 +1,29 @@
-# xviii messenger for vk
+# XIX messenger for VK
 
-xviii is a messenger for those who want to be online on the go! no feed, no stories, no walls, no likes, no clips. only messaging and features that are necessary!
+XIX is a community-maintained, open-source VK messenger focused on conversations. It is a fork of [XVIII](https://github.com/RedFox3/XVII) by RedFox3, which in turn is based on [XVII](https://github.com/TwoEightNine/XVII) by TwoEightNine. XIX is maintained by [dm1sh](https://github.com/dm1sh); see [CONTRIBUTORS.md](CONTRIBUTORS.md) for attribution.
 
-> **Note**: This project is a fork of the original [xvii](https://github.com/TwoEightNine/XVII) application developed by TwoEightNine. All modifications and new features in this repository are maintained by the fork community. See [CONTRIBUTORS.md](https://github.com/RedFox3/XVII/blob/master/CONTRIBUTORS.md) for full authorship details.
+Features inherited from the upstream projects include:
 
-extra features:
+- Secret chats and custom appearance
+- Stealth settings and multiple accounts
+- Self-destructing and scheduled messages
+- An event journal
 
- * secret chats
- * custom appearance
- * stealth features
- * multiple accounts
- * self-destructing and scheduled messages
- * journal of events
- * no ads, no trackers
+## Downloads
 
-<table
-border="0" cellpadding="0" cellspacing="0">
-<tr>
-<td><img src="https://play-lh.googleusercontent.com/LFG0AFhJm2iKLMtOyQ-zClnvzj5XjbGsTSNeLtGAYiH5w1409X6KWRz72cpQLexJkSU=w1745-h891-rw" height="300" width="168"/> </td>
-<td><img src="https://play-lh.googleusercontent.com/ijiozPG4DIIF0S8RSr9lcgeztzAkV0OUB7RTN-qWJINPlUdytWJmwFPJfun0U3vtrDU=w1745-h891-rw" height="300" width="168"/></td>
-<td><img src="https://play-lh.googleusercontent.com/0OD7Ss1m1xIImUuU8zhCdc5ZW2Z9VV5JgGD7G78ddpJi0x60WbuRg-nOgIsjtWRw1UM=w1745-h891-rw" height="300" width="168"/></td>
+Get published builds from [XIX GitHub releases](https://github.com/dm1sh/XIX/releases). Branch builds are available from [GitHub Actions](https://github.com/dm1sh/XIX/actions). The upstream project's Play Store and F-Droid listings are not XIX releases.
 
-</tr><tr>
-<td><img src="https://play-lh.googleusercontent.com/NOGIX9GDpeGQc-UoTyG38UGhoc4Db76n-ZxKTP0Ol0kbJjaqtM8g9-XcHrUT8JTUS4I=w1745-h891-rw" height="300"/></td>
-<td><img src="https://play-lh.googleusercontent.com/OQx_KKAySb8CYG5vy0HnsDnt9mTDxE8Asu4ExRrKfrH6j3qYChCQCVarQ-T_nXM-NQ=w1745-h891-rw" height="300"/></td>
-<td><img src="https://play-lh.googleusercontent.com/JDRjFCAWGznjb_P1LF1uv5jT5Qo3YiD79N1B_aFI1gjb2hdtfJyKftXglxCWdOvMdjI=w1745-h891-rw" height="300"/></td>
-</tr>
-</table>
+## Links
 
-### download now
+- [Privacy policy](privacy.md) · [Политика конфиденциальности](privacy_ru.md)
+- [Child safety policy](csae.md)
+- [Issue tracker](https://github.com/dm1sh/XIX/issues)
+- [Upstream XVIII VK community](https://vk.com/xviii_app) (not an official XIX support channel)
 
-<table>
-    <tr>
-        <td>
-            <a href="https://play.google.com/store/apps/details?id=com.twoeightnine.root.xviii" target="_blank">
-                <img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png" height="60"/>
-            </a>
-        </td>
-        <td>
-            <a href="https://github.com/RedFox3/XVII/releases" target="_blank">
-                <img src="https://user-images.githubusercontent.com/663460/26973090-f8fdc986-4d14-11e7-995a-e7c5e79ed925.png" height="60"/>
-            </a>
-        </td>
-        <td>
-            <a href="https://f-droid.org/packages/com.twoeightnine.root.xviii" target="_blank">
-                <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" height="60"/>
-            </a>
-        </td>
-    </tr>
-</table>
+## Compatibility and identity
 
-### useful links
- - [privacy policy](https://github.com/RedFox3/XVII/blob/master/privacy.md)
- - [official vk group](https://vk.com/xviii_app)
+XIX retains the inherited legacy VK authorization and messaging integration. Availability depends on VK and the account/application's permissions. The existing Android application ID and internal identifiers are retained to avoid disrupting installed data; changing the display name does not change the signing certificate. Builds signed with a different key cannot update an existing installation.
 
-### license
-```
-xviii - messenger for vk
-Copyright (C) 2021  TwoEightNine
-Copyright (C) 2026  RedFox3
+## License
 
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this program.  If not, see <https://www.gnu.org/licenses/>.
-```
+XIX is distributed under the GNU General Public License, version 3 or later. See [LICENSE](LICENSE). Existing copyright notices and contributor attribution are retained.

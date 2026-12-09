@@ -1,15 +1,9 @@
 # Contributors
 
-This project is a fork of the original **xvii - messenger for vk** repository. 
-Below is the list of authors who have contributed to the codebase.
+XIX is maintained by **dm1sh** and is a fork of XVIII, itself a fork of XVII. The contributors below retain their original attribution and copyright notices.
 
-## Original Project Authors
-* **TwoEightNine** - Initial development and main architecture.
-  * GitHub: [xvii](https://github.com/TwoEightNine/XVII) (или укажите ссылку на оригинальный репозиторий)
+- **dm1sh** — XIX fork maintainer. [XIX repository](https://github.com/dm1sh/XIX)
+- **RedFox3** — XVIII fork maintainer and contributor. [XVIII repository](https://github.com/RedFox3/XVII)
+- **TwoEightNine** — original XVII author. [XVII repository](https://github.com/TwoEightNine/XVII)
 
-## Fork Maintainers & Contributors
-* **RedFox3** - Fork creation, layout updates, and new features (2026–present).
-  * GitHub: [xviii](https://github.com/RedFox3/XVII)
-
----
-*All contributions to this repository are licensed under the GNU General Public License v3.0.*
+The project is licensed under the GNU General Public License, version 3 or later; see [LICENSE](LICENSE).
