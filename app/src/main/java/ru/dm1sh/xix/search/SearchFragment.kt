@@ -39,7 +39,6 @@ import ru.dm1sh.xix.utils.hideKeyboard
 import ru.dm1sh.xix.utils.notifications.NotificationUtils
 import ru.dm1sh.xix.utils.showError
 import ru.dm1sh.xix.utils.subscribeSearch
-import ru.dm1sh.xix.data.dialogs.Dialog
 import ru.dm1sh.xix.uikit.extensions.applyBottomInsetPadding
 import ru.dm1sh.xix.uikit.extensions.applyTopInsetMargin
 import javax.inject.Inject
@@ -89,7 +88,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>() {
         viewModel.getResult().observe(viewLifecycleOwner, ::updateResults)
     }
 
-    private fun updateResults(data: Wrapper<ArrayList<Dialog>>) {
+    private fun updateResults(data: Wrapper<ArrayList<SearchResult>>) {
         if (data.data != null) {
             adapter.update(data.data)
         } else {
@@ -97,15 +96,15 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>() {
         }
     }
 
-    private fun onClick(dialog: Dialog) {
-        ChatOwnerFactory.launch(context, dialog.peerId)
-    }
-
-    private fun onLongClick(dialog: Dialog) {
-        if (BuildConfig.DEBUG) {
-            NotificationUtils.showTestMessageNotification(requireContext(), dialog)
+    private fun onClick(dialog: SearchResult) {
+        if (dialog.peerId in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong()) {
+            ChatOwnerFactory.launch(context, dialog.peerId.toInt())
+        } else {
+            showError(context, getString(R.string.search_peer_too_large))
         }
     }
+
+    private fun onLongClick(dialog: SearchResult) = Unit
 
     private fun initRecycler() = with(binding) {
         rvSearch.layoutManager = LinearLayoutManager(context)

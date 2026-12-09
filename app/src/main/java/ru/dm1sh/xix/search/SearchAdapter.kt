@@ -26,16 +26,15 @@ import androidx.recyclerview.widget.RecyclerView
 import ru.dm1sh.xix.databinding.ItemDialogSearchBinding
 import ru.dm1sh.xix.extensions.load
 import ru.dm1sh.xix.managers.Prefs
-import ru.dm1sh.xix.data.dialogs.Dialog
 import ru.dm1sh.xix.uikit.base.adapters.BaseAdapter
 import ru.dm1sh.xix.uikit.extensions.hide
 import ru.dm1sh.xix.uikit.extensions.lowerIf
 
 class SearchAdapter(
         context: Context,
-        private val onClick: (Dialog) -> Unit,
-        private val onLongClick: (Dialog) -> Unit
-) : BaseAdapter<Dialog, SearchAdapter.SearchViewHolder>(context) {
+        private val onClick: (SearchResult) -> Unit,
+        private val onLongClick: (SearchResult) -> Unit
+) : BaseAdapter<SearchResult, SearchAdapter.SearchViewHolder>(context) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         SearchViewHolder(ItemDialogSearchBinding.inflate(LayoutInflater.from(parent.context)))
@@ -46,7 +45,7 @@ class SearchAdapter(
 
     inner class SearchViewHolder(private val binding: ItemDialogSearchBinding) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(dialog: Dialog) {
+        fun bind(dialog: SearchResult) {
             with(binding) {
                 civPhoto.load(dialog.photo)
                 tvTitle.text = dialog.title

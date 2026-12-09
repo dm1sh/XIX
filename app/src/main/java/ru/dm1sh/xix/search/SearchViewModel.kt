@@ -28,9 +28,7 @@ import ru.dm1sh.xix.model.Wrapper
 import ru.dm1sh.xix.network.ApiService
 import ru.dm1sh.xix.network.response.BaseResponse
 import ru.dm1sh.xix.network.response.ListResponse
-import ru.dm1sh.xix.network.response.SearchConversationsResponse
 import ru.dm1sh.xix.utils.subscribeSmart
-import ru.dm1sh.xix.data.dialogs.Dialog
 import io.reactivex.disposables.Disposable
 import io.reactivex.Flowable
 import io.reactivex.functions.Function3
@@ -51,9 +49,9 @@ class SearchViewModel(private val api: ApiService) : ViewModel() {
         super.onCleared()
     }
 
-    private val resultLiveData = WrappedMutableLiveData<ArrayList<Dialog>>()
+    private val resultLiveData = WrappedMutableLiveData<ArrayList<SearchResult>>()
 
-    fun getResult() = resultLiveData as WrappedLiveData<ArrayList<Dialog>>
+    fun getResult() = resultLiveData as WrappedLiveData<ArrayList<SearchResult>>
 
     fun search(q: String) {
         if (q != currentQuery) return
@@ -62,7 +60,7 @@ class SearchViewModel(private val api: ApiService) : ViewModel() {
             if (Prefs.suggestPeople && Prefs.automaticNetwork) {
                 request = api.searchUsers(q, User.FIELDS, COUNT, 0)
                         .subscribeSmart({ response ->
-                            if (q == currentQuery) resultLiveData.value = Wrapper(ArrayList(response.items.map { createFromUser(it) }))
+                            if (q == currentQuery) resultLiveData.value = Wrapper(ArrayList(response.items.map { it.toResult() }))
                         }, { error ->
                             if (q == currentQuery) resultLiveData.value = Wrapper(error = error)
                         })
@@ -84,60 +82,26 @@ class SearchViewModel(private val api: ApiService) : ViewModel() {
         }
     }
 
-    private fun createFromUser(user: User) = Dialog(
-        peerId = user.id,
-        messageId = 0,
-        title = user.fullName,
-        photo = user.photo100,
-        text = "",
-        timeStamp = 0,
-        isOut = false,
-        isRead = true,
-        unreadCount = 0,
-        isOnline = user.isOnline,
-        isMute = false,
-        isPinned = false,
-        alias = null
-    )
-
     companion object {
 
         const val COUNT = 50
     }
 
     private inner class ResponseCombinerFunction :
-            Function3<BaseResponse<ListResponse<User>>,
-                    BaseResponse<ListResponse<User>>,
-                    BaseResponse<SearchConversationsResponse>,
-                    BaseResponse<ArrayList<Dialog>>> {
+            Function3<BaseResponse<ListResponse<SearchUser>>,
+                    BaseResponse<ListResponse<SearchUser>>,
+                    BaseResponse<SearchConversations>,
+                    BaseResponse<ArrayList<SearchResult>>> {
 
         override fun apply(
-                friends: BaseResponse<ListResponse<User>>,
-                users: BaseResponse<ListResponse<User>>,
-                conversations: BaseResponse<SearchConversationsResponse>
-        ): BaseResponse<ArrayList<Dialog>> {
-            val dialogs = arrayListOf<Dialog>()
-
-            val cResp = conversations.response
-            friends.response?.items?.forEach { dialogs.add(createFromUser(it)) }
-            cResp?.items?.forEach { conversation ->
-                dialogs.add(Dialog(
-                    peerId = conversation.peer?.id ?: 0,
-                    messageId = 0,
-                    title = cResp.getTitleFor(conversation) ?: "",
-                    photo = cResp.getPhotoFor(conversation) ?: "",
-                    text = "",
-                    timeStamp = 0,
-                    isOut = false,
-                    isRead = true,
-                    unreadCount = 0,
-                    isOnline = cResp.isOnline(conversation),
-                    isMute = false,
-                    isPinned = false,
-                    alias = null
-                ))
-            }
-            users.response?.items?.forEach { dialogs.add(createFromUser(it)) }
+                friends: BaseResponse<ListResponse<SearchUser>>,
+                users: BaseResponse<ListResponse<SearchUser>>,
+                conversations: BaseResponse<SearchConversations>
+        ): BaseResponse<ArrayList<SearchResult>> {
+            val dialogs = arrayListOf<SearchResult>()
+            friends.response?.items?.forEach { dialogs.add(it.toResult()) }
+            conversations.response?.toResults()?.let(dialogs::addAll)
+            users.response?.items?.forEach { dialogs.add(it.toResult()) }
 
             return BaseResponse(dialogs)
         }

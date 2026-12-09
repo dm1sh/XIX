@@ -160,7 +160,7 @@ interface ApiService {
             @Query("q") q: String,
             @Query("count") count: Int,
             @Query("fields") fields: String = User.FIELDS
-    ): Flowable<BaseResponse<SearchConversationsResponse>>
+    ): Flowable<BaseResponse<ru.dm1sh.xix.search.SearchConversations>>
 
 
     @GET("messages.getConversationMembers?fields=last_seen,photo_100,online,domain")
@@ -211,7 +211,7 @@ interface ApiService {
     fun searchUsers(@Query("q") q: String,
                     @Query("fields") fields: String,
                     @Query("count") count: Int,
-                    @Query("offset") offset: Int): Flowable<BaseResponse<ListResponse<User>>>
+                    @Query("offset") offset: Int): Flowable<BaseResponse<ListResponse<ru.dm1sh.xix.search.SearchUser>>>
 
 
     @GET("account.ban")
@@ -246,7 +246,7 @@ interface ApiService {
     fun searchFriends(@Query("q") q: String,
                       @Query("fields") fields: String,
                       @Query("count") count: Int,
-                      @Query("offset") offset: Int): Flowable<BaseResponse<ListResponse<User>>>
+                      @Query("offset") offset: Int): Flowable<BaseResponse<ListResponse<ru.dm1sh.xix.search.SearchUser>>>
 
     //photos
 
