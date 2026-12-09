@@ -30,17 +30,21 @@ import android.widget.RelativeLayout
 import ru.dm1sh.xix.R
 import ru.dm1sh.xix.extensions.load
 import ru.dm1sh.xix.lg.L
+import ru.dm1sh.xix.managers.Prefs
 import ru.dm1sh.xix.uikit.utils.DisplayUtils
 
 class FullScreenImageAdapter(
         private val activity: Activity,
         private val urls: ArrayList<String>,
         private val callback: TouchImageView.InteractionCallback,
-        private val sizes: List<Size>? = null
+        private val sizes: List<Size>? = null,
+        private val initialPosition: Int = 0
 ) : androidx.viewpager.widget.PagerAdapter() {
 
     private lateinit var inflater: LayoutInflater
     private val tivManager = ActiveTivManager(3)
+    private var awaitingInitialPage = true
+    private var lastLoadedPage = -1
 
     override fun getCount() = urls.size
 
@@ -93,6 +97,30 @@ class FullScreenImageAdapter(
         tivManager.saveTiv(position, imgDisplay)
         imgDisplay.callback = callback
 
+        if (Prefs.automaticNetwork || fromFile) {
+            loadImage(imgDisplay, position)
+        } else {
+            imgDisplay.setImageResource(R.drawable.placeholder)
+        }
+
+        container.addView(viewLayout)
+        return viewLayout
+    }
+
+    override fun setPrimaryItem(container: ViewGroup, position: Int, obj: Any) {
+        super.setPrimaryItem(container, position, obj)
+        if (Prefs.automaticNetwork) return
+        if (awaitingInitialPage && position != initialPosition) return
+        awaitingInitialPage = false
+        if (lastLoadedPage == position) return
+        val image = (obj as? View)?.findViewById<TouchImageView>(R.id.tivImage) ?: return
+        lastLoadedPage = position
+        loadImage(image, position)
+    }
+
+    private fun loadImage(imgDisplay: TouchImageView, position: Int) {
+        val url = urls[position]
+        val fromFile = url.startsWith("file://")
         imgDisplay.load(urls[position], placeholder = false, explicit = true) {
             if (fromFile) {
                 var (width, height) = getImageSize(url)
@@ -109,9 +137,6 @@ class FullScreenImageAdapter(
             }
             skipMemoryCache(true)
         }
-
-        container.addView(viewLayout)
-        return viewLayout
     }
 
     fun canSlide(pos: Int) = tivManager.getTiv(pos)?.canSlide()

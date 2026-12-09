@@ -65,7 +65,7 @@ class ImageViewerActivity : AppCompatActivity() {
     private val photos = arrayListOf<Photo>()
     private val permissionHelper by lazy { PermissionHelper(this) }
     private val adapter by lazy {
-        FullScreenImageAdapter(this, getUrlList(), ImageInteractionCallback(), getSizesOrNull())
+        FullScreenImageAdapter(this, getUrlList(), ImageInteractionCallback(), getSizesOrNull(), position)
     }
     private val binding by lazy { ActivityImageViewerBinding.inflate(layoutInflater) }
 
