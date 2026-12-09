@@ -18,6 +18,8 @@
   -->
 
 <resources>
+    <string name="use_monet">material you accent</string>
+    <string name="use_monet_hint">use the system wallpaper accent on android 12 and newer; restart required</string>
     <string name="longpoll_enabled">background message service</string>
     <string name="longpoll_enabled_hint">receive message updates and notifications in the background</string>
     <string name="automatic_network">automatic updates</string>

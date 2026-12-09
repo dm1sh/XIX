@@ -87,6 +87,7 @@ class AppearanceFragment : BaseFragment<FragmentAppearanceBinding>() {
     private lateinit var permissionHelper: PermissionHelper
 
     private var isLightBefore = false
+    private var monetBefore = false
     private var colorBefore = 0
     private var currentColor = 0
 
@@ -97,6 +98,7 @@ class AppearanceFragment : BaseFragment<FragmentAppearanceBinding>() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        monetBefore = Prefs.useMonet
         colorBefore = Prefs.color
         currentColor = colorBefore
         initViews()
@@ -228,6 +230,15 @@ class AppearanceFragment : BaseFragment<FragmentAppearanceBinding>() {
 
     private fun initViews() {
         isLightBefore = Prefs.isLightTheme
+        binding.switchMonet.isEnabled = android.os.Build.VERSION.SDK_INT >= 31
+        binding.switchMonet.isChecked = monetBefore && binding.switchMonet.isEnabled
+        binding.csThemeColor.isEnabled = !binding.switchMonet.isChecked
+        binding.switchMonet.onCheckedListener = CompoundButton.OnCheckedChangeListener { _, enabled ->
+            binding.csThemeColor.isEnabled = !enabled
+            currentColor = if (enabled && android.os.Build.VERSION.SDK_INT >= 31)
+                requireContext().getColor(android.R.color.system_accent1_500) else Prefs.customColor
+            applyColors()
+        }
         binding.switchLightTheme.onCheckedListener = CompoundButton.OnCheckedChangeListener { _, _ ->
             applyColors()
         }
@@ -351,6 +362,7 @@ class AppearanceFragment : BaseFragment<FragmentAppearanceBinding>() {
      */
     fun hasChanges() = isLightBefore != binding.switchLightTheme.isChecked
             || currentColor != colorBefore
+            || binding.switchMonet.isChecked != monetBefore
 
     /**
      * for parent activity
@@ -358,13 +370,15 @@ class AppearanceFragment : BaseFragment<FragmentAppearanceBinding>() {
     fun askForRestarting() {
         showConfirm(context, getString(R.string.wanna_change_theme)) { yes ->
             if (yes) {
-                Prefs.color = currentColor
+                if (!binding.switchMonet.isChecked) Prefs.color = currentColor
+                Prefs.useMonet = binding.switchMonet.isChecked
                 Prefs.colorBetterWithWhite = ColorUtils.isColorBetterWithWhite(currentColor)
                 Prefs.isLightTheme = binding.switchLightTheme.isChecked
                 savePreferences()
                 restartApp(context, getString(R.string.theme_changed))
             } else {
                 binding.switchLightTheme.isChecked = isLightBefore
+                binding.switchMonet.isChecked = monetBefore
                 currentColor = colorBefore
                 activity?.onBackPressed()
             }

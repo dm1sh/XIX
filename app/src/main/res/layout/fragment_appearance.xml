@@ -76,6 +76,13 @@
                 android:hint="@string/restart_required"
                 android:text="@string/light_theme" />
 
+            <ru.dm1sh.xix.views.XviiSwitch
+                android:id="@+id/switchMonet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/use_monet"
+                android:hint="@string/use_monet_hint" />
+
             <ru.dm1sh.xix.views.XviiColorSelect
                 android:id="@+id/csThemeColor"
                 android:layout_width="match_parent"

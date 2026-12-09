@@ -83,6 +83,7 @@ object Prefs {
     //appearance
     private const val NIGHT = "night"
     private const val COLOR = "color"
+    private const val USE_MONET = "useMonet"
     private const val COLOR_BETTER_WITH_WHITE = "colorBetterWithWhite"
     private const val CHAT_BACK = "chatBack"
     private const val MESSAGE_TEXT_SIZE = "messageTextSize"
@@ -270,8 +271,15 @@ object Prefs {
 
 
     //appearance
+    var useMonet: Boolean
+        get() = data.getBoolean(USE_MONET, false)
+        set(value) = data.edit().putBoolean(USE_MONET, value).apply()
+
+    val customColor: Int get() = data.getInt(COLOR, DEFAULT_COLOR.toInt())
+
     var color: Int
-        get() = data.getInt(COLOR, DEFAULT_COLOR.toInt())
+        get() = if (useMonet && android.os.Build.VERSION.SDK_INT >= 31)
+            App.context.getColor(android.R.color.system_accent1_500) else customColor
         set(value) = data.edit().putInt(COLOR, value).apply()
 
     var colorBetterWithWhite: Boolean

@@ -42,7 +42,6 @@ class XviiColorSelect(context: Context, attributeSet: AttributeSet) : RelativeLa
         }
 
     init {
-        View.inflate(context, R.layout.view_color_select, this)
 
         val attrsArray = intArrayOf(
                 android.R.attr.text, // 0
