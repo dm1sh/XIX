@@ -25,7 +25,7 @@
     android:layout_height="match_parent"
     android:animateLayoutChanges="true">
 
-    <com.twoeightnine.root.xvii.uikit.XviiToolbar
+    <ru.dm1sh.xix.uikit.XviiToolbar
         android:id="@+id/xviiToolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -45,12 +45,12 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <com.twoeightnine.root.xvii.uikit.XviiLabel
+            <ru.dm1sh.xix.uikit.XviiLabel
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/general_stealth" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchHideStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -58,28 +58,28 @@
                 android:hint="@string/hide_status_hint"
                 android:text="@string/hide_status" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchTyping"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/show_chat_activity_hint"
                 android:text="@string/show_chat_activity" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchRead"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/mark_messages_as_read_hint"
                 android:text="@string/mark_messages_as_read" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchOnline"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/be_online_hint"
                 android:text="@string/be_online" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchOffline"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -101,59 +101,59 @@
                 app:drawableEndCompat="@drawable/ic_info" />
 
 
-            <com.twoeightnine.root.xvii.uikit.XviiLabel
+            <ru.dm1sh.xix.uikit.XviiLabel
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/general_chatting" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchSendByEnter"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/send_by_enter_hint"
                 android:text="@string/send_by_enter" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchStickerSuggestions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/sticker_suggestions_hint"
                 android:text="@string/sticker_suggestions" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchExactSuggestions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/sticker_suggestions_exact_hint"
                 android:text="@string/sticker_suggestions_exact" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchStoreKeys"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/store_custom_keys_hint"
                 android:text="@string/store_custom_keys" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiLabel
+            <ru.dm1sh.xix.uikit.XviiLabel
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/general_other" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchSwipeToBack"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/swipe_to_back_hint"
                 android:text="@string/swipe_to_back" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchLiftKeyboard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/lift_keyboards_hint"
                 android:text="@string/lift_keyboards" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchSuggestPeople"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -171,7 +171,7 @@
                 android:textSize="16sp"
                 tools:text="cache size: 1337 mb" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiButton
+            <ru.dm1sh.xix.uikit.XviiButton
                 android:id="@+id/btnClearCache"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -182,7 +182,7 @@
                 android:drawableStart="@drawable/ic_delete"
                 android:text="@string/clear_cache" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiButton
+            <ru.dm1sh.xix.uikit.XviiButton
                 android:id="@+id/btnRefreshStickers"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

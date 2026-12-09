@@ -1,0 +1,106 @@
+/*
+ * xviii - messenger for vk
+ * Copyright (C) 2021  TwoEightNine
+ * Copyright (C) 2026  RedFox3
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package ru.dm1sh.xix.chats.attachments.base
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.lifecycle.ViewModelProviders
+import androidx.recyclerview.widget.RecyclerView
+import androidx.viewbinding.ViewBinding
+import ru.dm1sh.xix.R
+import ru.dm1sh.xix.base.BaseFragment
+import ru.dm1sh.xix.databinding.FragmentAttachmentsBinding
+import ru.dm1sh.xix.model.Wrapper
+import ru.dm1sh.xix.utils.showError
+import ru.dm1sh.xix.uikit.extensions.applyBottomInsetMargin
+import ru.dm1sh.xix.uikit.extensions.applyBottomInsetPadding
+import ru.dm1sh.xix.uikit.extensions.hide
+import ru.dm1sh.xix.uikit.extensions.show
+import javax.inject.Inject
+
+abstract class BaseAttachFragment<T : Any, VB: ViewBinding> : BaseFragment<FragmentAttachmentsBinding>() {
+
+    @Inject
+    lateinit var viewModelFactory: BaseAttachViewModel.Factory
+    protected lateinit var viewModel: BaseAttachViewModel<T>
+
+    abstract val adapter: BaseAttachmentsAdapter<T, VB, out BaseAttachmentsAdapter.BaseAttachmentViewHolder<T, VB>>
+
+    abstract fun getLayoutManager(): RecyclerView.LayoutManager
+
+    abstract fun getViewModelClass(): Class<out BaseAttachViewModel<T>>
+
+    abstract fun inject()
+
+    override fun inflateBinding(inflater: LayoutInflater, container: ViewGroup?) =
+        FragmentAttachmentsBinding.inflate(inflater, container, false)
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        inject()
+        viewModel = ViewModelProviders.of(this, viewModelFactory)[getViewModelClass()]
+        initRecycler()
+        adapter.startLoading()
+
+        binding.apply {
+            progressBar.show()
+            swipeRefresh.setOnRefreshListener {
+                viewModel.loadAttach()
+                adapter.reset()
+                adapter.startLoading()
+            }
+
+            rvAttachments.applyBottomInsetPadding()
+            fabDone.applyBottomInsetMargin()
+        }
+    }
+
+    override fun onActivityCreated(savedInstanceState: Bundle?) {
+        super.onActivityCreated(savedInstanceState)
+
+        viewModel.getAttach().observe(viewLifecycleOwner, ::updateList)
+        viewModel.loadAttach()
+    }
+
+    private fun updateList(data: Wrapper<ArrayList<T>>) {
+        binding.apply {
+            swipeRefresh.isRefreshing = false
+            progressBar.hide()
+        }
+        if (data.data != null) {
+            adapter.update(data.data)
+        } else {
+            showError(context, data.error ?: getString(R.string.error))
+        }
+    }
+
+    fun loadMore(offset: Int) {
+        viewModel.loadAttach(offset)
+    }
+
+    private fun initRecycler() {
+        binding.apply {
+            rvAttachments.layoutManager = getLayoutManager()
+            rvAttachments.adapter = adapter
+        }
+    }
+}

@@ -1,0 +1,94 @@
+/*
+ * xviii - messenger for vk
+ * Copyright (C) 2021  TwoEightNine
+ * Copyright (C) 2026  RedFox3
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package ru.dm1sh.xix.pin.fake.diagnostics
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.widget.TextView
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.ViewModelProviders
+import ru.dm1sh.xix.base.BaseActivity
+import ru.dm1sh.xix.databinding.ActivityDiagnosticsBinding
+import ru.dm1sh.xix.main.MainActivity
+import ru.dm1sh.xix.uikit.extensions.applyBottomInsetPadding
+
+class DiagnosticsActivity : BaseActivity() {
+
+    private val viewModel by lazy {
+        ViewModelProviders.of(this)[DiagnosticsViewModel::class.java]
+    }
+
+    private val binding by lazy { ActivityDiagnosticsBinding.inflate(layoutInflater) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(binding.root)
+        binding.apply {
+            viewModel.battery.observeInto(tvBatteryTest)
+            viewModel.cpu.observeInto(tvCpuTest)
+            viewModel.ram.observeInto(tvRamTest)
+            viewModel.network.observeInto(tvNetworkTest)
+            viewModel.display.observeInto(tvDisplayTest)
+
+            btnDisplay.setOnClickListener {
+                viewModel.runDisplay(this@DiagnosticsActivity)
+            }
+            btnNetwork.setOnClickListener {
+                viewModel.runNetwork()
+            }
+            btnCpu.setOnClickListener {
+                viewModel.runCpu()
+            }
+            btnRam.setOnClickListener {
+                viewModel.runRam()
+            }
+            btnBattery.setOnClickListener {
+                viewModel.runBattery(this@DiagnosticsActivity)
+            }
+
+            btnBattery.setOnLongClickListener {
+                MainActivity.launch(this@DiagnosticsActivity)
+                finish()
+                true
+            }
+            viewModel.runAll(this@DiagnosticsActivity)
+            Handler(Looper.getMainLooper()).postDelayed({
+                tvStability.text = viewModel.getStability().toString()
+            }, 2000L)
+
+            svContent.applyBottomInsetPadding()
+        }
+    }
+
+    override fun shouldRunService(): Boolean = false
+
+    private fun LiveData<String>.observeInto(textView: TextView) {
+        observe(this@DiagnosticsActivity) { textView.text = it }
+    }
+
+    companion object {
+        fun launch(context: Context?) {
+            context?.startActivity(Intent(context, DiagnosticsActivity::class.java))
+        }
+    }
+}

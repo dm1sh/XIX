@@ -60,7 +60,7 @@
         app:layout_constraintTop_toBottomOf="@+id/rlDateSeparator"
         app:layout_constraintWidth_max="@dimen/chat_message_max_width">
 
-        <com.twoeightnine.root.xvii.uikit.XviiAvatar
+        <ru.dm1sh.xix.uikit.XviiAvatar
             android:id="@+id/civPhoto"
             android:layout_width="@dimen/chat_photo_size"
             android:layout_height="@dimen/chat_photo_size"

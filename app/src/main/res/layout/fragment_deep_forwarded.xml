@@ -24,7 +24,7 @@
     android:background="@color/background"
     android:orientation="vertical">
 
-    <com.twoeightnine.root.xvii.uikit.XviiToolbar
+    <ru.dm1sh.xix.uikit.XviiToolbar
         android:id="@+id/xviiToolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -38,7 +38,7 @@
         android:clipToPadding="false"
         android:layout_below="@+id/xviiToolbar" />
 
-    <com.twoeightnine.root.xvii.uikit.XviiLoader
+    <ru.dm1sh.xix.uikit.XviiLoader
         android:id="@+id/progressBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

@@ -23,7 +23,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical">
 
-    <com.twoeightnine.root.xvii.uikit.XviiToolbar
+    <ru.dm1sh.xix.uikit.XviiToolbar
         android:id="@+id/xviiToolbar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -85,7 +85,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvCommentHint" />
 
-    <com.twoeightnine.root.xvii.uikit.XviiButton
+    <ru.dm1sh.xix.uikit.XviiButton
         android:id="@+id/btnReport"
         android:text="report"
         android:layout_width="match_parent"
@@ -95,7 +95,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <com.twoeightnine.root.xvii.uikit.XviiLoader
+    <ru.dm1sh.xix.uikit.XviiLoader
         android:id="@+id/loader"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

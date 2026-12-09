@@ -17,7 +17,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 
-<com.twoeightnine.root.xvii.views.SquareLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ru.dm1sh.xix.views.SquareLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -38,4 +38,4 @@
         android:textColor="@android:color/black"
         android:textSize="24sp" />
 
-</com.twoeightnine.root.xvii.views.SquareLinearLayout>
+</ru.dm1sh.xix.views.SquareLinearLayout>

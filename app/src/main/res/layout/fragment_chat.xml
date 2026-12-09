@@ -17,7 +17,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 
-<com.twoeightnine.root.xvii.views.SizeNotifierFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ru.dm1sh.xix.views.SizeNotifierFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/flContainer"
@@ -39,7 +39,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <com.twoeightnine.root.xvii.uikit.XviiToolbar
+        <ru.dm1sh.xix.uikit.XviiToolbar
             android:id="@+id/xviiToolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -49,7 +49,7 @@
             android:id="@+id/multiSelect"
             layout="@layout/view_chat_multiselect" />
 
-        <com.twoeightnine.root.xvii.views.XviiSwipeRefreshLayout
+        <ru.dm1sh.xix.views.XviiSwipeRefreshLayout
             android:id="@+id/swipeContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -65,7 +65,7 @@
                 android:paddingBottom="@dimen/chat_list_padding"
                 android:clipToPadding="false" />
 
-        </com.twoeightnine.root.xvii.views.XviiSwipeRefreshLayout>
+        </ru.dm1sh.xix.views.XviiSwipeRefreshLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvAttached"
@@ -100,7 +100,7 @@
 
     </RelativeLayout>
 
-    <com.twoeightnine.root.xvii.uikit.XviiFab
+    <ru.dm1sh.xix.uikit.XviiFab
         android:id="@+id/fabHasMore"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -136,12 +136,12 @@
         android:visibility="gone"
         tools:visibility="visible" />
 
-    <com.twoeightnine.root.xvii.uikit.XviiLoader
+    <ru.dm1sh.xix.uikit.XviiLoader
         android:id="@+id/progressBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:visibility="gone" />
 
-</com.twoeightnine.root.xvii.views.SizeNotifierFrameLayout>
+</ru.dm1sh.xix.views.SizeNotifierFrameLayout>
 

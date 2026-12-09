@@ -1,0 +1,159 @@
+/*
+ * xviii - messenger for vk
+ * Copyright (C) 2021  TwoEightNine
+ * Copyright (C) 2026  RedFox3
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package ru.dm1sh.xix.chats.attachments.attached
+
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import ru.dm1sh.xix.R
+import ru.dm1sh.xix.databinding.ItemAttachedBinding
+import ru.dm1sh.xix.extensions.load
+import ru.dm1sh.xix.model.attachments.Attachment
+import ru.dm1sh.xix.utils.showAlert
+import ru.dm1sh.xix.utils.stylize
+import ru.dm1sh.xix.uikit.base.adapters.BaseAdapter
+import ru.dm1sh.xix.uikit.extensions.setVisible
+
+class AttachedAdapter(
+        context: Context,
+        private val onClick: (Attachment) -> Unit,
+        private val onCounterUpdated: (Int) -> Unit
+) : BaseAdapter<Attachment, AttachedAdapter.AttachmentViewHolder>(context) {
+
+    var fwdMessages = ""
+        set(value) {
+            if (field.isEmpty() && value.isNotEmpty()) {
+                items.add(0, STUB_FWD_MESSAGES)
+            } else if (field.isNotEmpty() && value.isEmpty()) {
+                items.remove(STUB_FWD_MESSAGES)
+            }
+            notifyDataSetChanged()
+            field = value
+            isReply = false
+            updateCounter()
+        }
+
+    /**
+     * indicates if [fwdMessages] is replied message and should be handled differently
+     * should be set after every change of [fwdMessages]
+     */
+    var isReply = false
+
+    val count
+        get() = itemCount
+
+    val replyTo: Int?
+        get() = if (isReply) {
+            try {
+                Integer.parseInt(fwdMessages)
+            } catch (_: Exception) {
+                null
+            }
+        } else {
+            null
+        }
+
+    val maxOrder: Int
+        get() = attachmentsOrder.maxOrNull() ?: 0
+
+    private val attachmentsOrder = arrayListOf<Int>()
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+            AttachmentViewHolder(ItemAttachedBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
+    override fun onBindViewHolder(holder: AttachmentViewHolder, position: Int) {
+        holder.bind(items[position])
+    }
+
+    fun addWithOrder(item: Attachment, order: Int) {
+        if (count < 10) {
+            val orderPos = attachmentsOrder.count { it <= order }
+            val delta = if (fwdMessages.isNotBlank()) 1 else 0
+            attachmentsOrder.add(orderPos, order)
+            super.add(item, orderPos + delta)
+            updateCounter()
+        } else {
+            showAlert(context, context.getString(R.string.ten_attachments))
+        }
+    }
+
+    override fun clear() {
+        fwdMessages = ""
+        super.clear()
+        attachmentsOrder.clear()
+        updateCounter()
+    }
+
+    fun asString() = items
+            .filterNot { it === STUB_FWD_MESSAGES }
+            .joinToString(separator = ",") { it.toString() }
+
+    private fun updateCounter() {
+        onCounterUpdated(count)
+    }
+
+    companion object {
+        private val STUB_FWD_MESSAGES = Attachment()
+    }
+
+    inner class AttachmentViewHolder(private val binding: ItemAttachedBinding) : RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(attachment: Attachment) {
+            with(binding) {
+                cvItem.stylize()
+                val isForwarded = attachment == STUB_FWD_MESSAGES
+                val isEncrypted = attachment.doc?.isEncrypted == true
+                val infoText = when {
+                    isEncrypted -> null
+                    attachment.doc != null && !isEncrypted -> attachment.doc?.ext
+                    else -> attachment.type
+                }
+                val attachPhoto = attachment.photo?.getSmallPhoto()?.url
+                        ?: attachment.video?.photo130
+
+                llFwdMessages.setVisible(isForwarded)
+                fwdMessages.apply {
+                    if (isForwarded) {
+                        tvFwdCount.text = "${split(",").size}"
+                    }
+                }
+                tvInfo.setVisible(infoText != null)
+                tvInfo.text = infoText
+
+                ivEncrypted.setVisible(isEncrypted)
+                ivAttach.setVisible(attachPhoto != null)
+                ivAttach.load(attachPhoto)
+
+                root.setOnClickListener { onClick(items[adapterPosition]) } // TODO: test is it working
+                ivClear.setOnClickListener {
+                    if (isForwarded) {
+                        fwdMessages = ""
+                    } else {
+                        val index = remove(attachment)
+                        val delta = if (fwdMessages.isNotBlank()) -1 else 0
+                        attachmentsOrder.removeAt(index + delta)
+                    }
+                    updateCounter()
+                }
+            }
+        }
+    }
+}

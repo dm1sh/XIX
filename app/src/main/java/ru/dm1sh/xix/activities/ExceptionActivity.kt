@@ -1,0 +1,156 @@
+/*
+ * xviii - messenger for vk
+ * Copyright (C) 2021  TwoEightNine
+ * Copyright (C) 2026  RedFox3
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package ru.dm1sh.xix.activities
+
+import android.annotation.SuppressLint
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import ru.dm1sh.xix.App
+import ru.dm1sh.xix.BuildConfig
+import ru.dm1sh.xix.R
+import ru.dm1sh.xix.databinding.ActivityExceptionBinding
+import ru.dm1sh.xix.managers.Prefs
+import ru.dm1sh.xix.model.attachments.Doc
+import ru.dm1sh.xix.network.ApiService
+import ru.dm1sh.xix.utils.applySchedulers
+import ru.dm1sh.xix.utils.getTime
+import ru.dm1sh.xix.utils.restartApp
+import ru.dm1sh.xix.utils.showError
+import ru.dm1sh.xix.utils.showToast
+import ru.dm1sh.xix.utils.subscribeSmart
+import ru.dm1sh.xix.utils.time
+import ru.dm1sh.xix.uikit.extensions.hide
+import ru.dm1sh.xix.uikit.extensions.show
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.asRequestBody
+import java.io.BufferedWriter
+import java.io.File
+import java.io.FileWriter
+import javax.inject.Inject
+import kotlin.random.Random
+
+class ExceptionActivity : AppCompatActivity() {
+
+    companion object {
+        const val ERROR = "error"
+    }
+
+    @Inject
+    lateinit var api: ApiService
+
+    private val binding by lazy { ActivityExceptionBinding.inflate(layoutInflater) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(binding.root)
+        App.appComponent?.inject(this)
+        var error = ""
+        binding.apply {
+            intent.extras?.also { extras ->
+                error = extras.getString(ERROR) ?: ""
+                tvStack.text = error
+            }
+            switchSend.isChecked = Prefs.sendCrashDetails
+            btnRestart.setOnClickListener {
+                Prefs.sendCrashDetails = switchSend.isChecked
+                if (switchSend.isChecked) {
+                    val file = generateReport(error)
+                    sendError(file.absolutePath)
+                } else {
+                    restartApp()
+                }
+            }
+        }
+        window.statusBarColor = ContextCompat.getColor(this, R.color.background)
+        window.navigationBarColor = ContextCompat.getColor(this, R.color.background)
+    }
+
+    private fun generateReport(error: String): File {
+        val file = File(cacheDir, "crash_in_${BuildConfig.VERSION_NAME}_${getTime(time())}.txt")
+        val writer = BufferedWriter(FileWriter(file))
+        writer.write(error)
+        writer.close()
+        return file
+    }
+
+    @SuppressLint("CheckResult")
+    private fun sendError(path: String) {
+        binding.rlLoader.show()
+        api.getDocUploadServer("doc")
+                .subscribeSmart({ uploadServer ->
+                    val file = File(path)
+                    val requestFile = file.asRequestBody("multipart/form-data".toMediaTypeOrNull())
+                    val body = MultipartBody.Part.createFormData("file", file.name, requestFile)
+
+                    api.uploadDoc(uploadServer.uploadUrl ?: return@subscribeSmart, body)
+                            .compose(applySchedulers())
+                            .subscribe({ response ->
+                                api.saveDoc(response.file ?: return@subscribe)
+                                        .subscribeSmart({ attachment ->
+                                            val doc = attachment.doc ?: return@subscribeSmart
+
+                                            api.sendMessage(-App.GROUP, getRandomId(), attachments = doc.getId())
+                                                    .subscribeSmart({ response ->
+                                                        binding.rlLoader.hide()
+                                                        deleteReport(response)
+                                                        deleteDoc(doc)
+                                                        showToast(this, R.string.report_sent)
+                                                        restartApp()
+                                                    }, { error ->
+                                                        showError(this, error)
+                                                    })
+
+                                        }, { error ->
+                                            showError(this, error)
+                                        })
+                            }, {
+                                showError(this, it.message ?: "")
+                            })
+                }, {
+                    showError(this, it)
+                })
+    }
+
+    private fun getRandomId() = Random.nextInt()
+
+    private fun deleteReport(mid: Int) {
+        api.deleteMessages("$mid", 0)
+                .subscribeSmart({}, {})
+    }
+
+    private fun deleteDoc(doc: Doc) {
+        api.deleteDoc(doc.ownerId, doc.id)
+                .subscribeSmart({}, {})
+    }
+
+    private fun restartApp() {
+        Handler(Looper.getMainLooper()).postDelayed({ onBackPressed() }, 400L)
+    }
+
+    override fun onBackPressed() {
+        Prefs.sendCrashDetails = binding.switchSend.isChecked
+        super.onBackPressed()
+        restartApp(this)
+    }
+}

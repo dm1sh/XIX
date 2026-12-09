@@ -18,12 +18,9 @@
   -->
 
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="449dp"
-    android:height="172dp"
-    android:viewportWidth="119"
-    android:viewportHeight="45.553246">
-  <!-- The original X glyph, an I, and the X glyph again form XIX. -->
-  <path
-      android:pathData="M8.684,0 L0,8.684 14.083,22.771 0,36.854 8.684,45.538 22.771,31.451 36.854,45.538 45.538,36.854 31.451,22.771 45.538,8.684 36.854,0 22.771,14.083Z M53,0 L53,45.538 65.145,45.538 65.145,0Z M81.684,0 L73,8.684 87.083,22.771 73,36.854 81.684,45.538 95.771,31.451 109.854,45.538 118.538,36.854 104.451,22.771 118.538,8.684 109.854,0 95.771,14.083Z"
-      android:fillColor="#000000"/>
+    android:width="240dp"
+    android:height="100dp"
+    android:viewportWidth="3344"
+    android:viewportHeight="2048">
+  <path android:fillColor="#000000" android:pathData="M455 983 51 436H430L659 768L891 436H1270L866 981L1290 1556H911L659 1202L410 1556H31Z M1493 436H1851V1556H1493ZM1493 0H1851V292H1493Z M2478 983 2074 436H2453L2682 768L2914 436H3293L2889 981L3313 1556H2934L2682 1202L2433 1556H2054Z" />
 </vector>

@@ -22,7 +22,7 @@ ext {
             versionCode  : 194,
             versionName  : "6.1.9",
 
-            applicationId: "com.twoeightnine.root.xviii"
+            applicationId: "ru.dm1sh.xix"
     ]
 
     androidVersions = [

@@ -25,7 +25,7 @@
     android:orientation="vertical"
     tools:ignore="SpUsage">
 
-    <com.twoeightnine.root.xvii.uikit.XviiLabel
+    <ru.dm1sh.xix.uikit.XviiLabel
         android:id="@+id/xlAccountType"
         app:paintBackground="false"
         android:layout_width="match_parent"
@@ -77,7 +77,7 @@
 
             </LinearLayout>
 
-            <com.twoeightnine.root.xvii.uikit.XviiAvatar
+            <ru.dm1sh.xix.uikit.XviiAvatar
                 android:id="@+id/civPhoto"
                 android:layout_width="@dimen/user_photo_size"
                 android:layout_height="@dimen/user_photo_size"

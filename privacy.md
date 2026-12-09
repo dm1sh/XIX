@@ -1,10 +1,10 @@
-## privacy policy of XIX
+## privacy policy of xix
 
-***by agreeing with privacy policy of XIX, you agree with [privacy policy of vk](https://m.vk.com/privacy?api_view=1)***
+***by agreeing with privacy policy of xix, you agree with [privacy policy of vk](https://m.vk.com/privacy?api_view=1)***
 
-the privacy of our visitors to XIX is important to us.
-at XIX, we recognize that privacy of your personal information is important. here is information on
-what types of personal information we receive and collect when you use XIX, and how we safeguard
+the privacy of our visitors to xix is important to us.
+at xix, we recognize that privacy of your personal information is important. here is information on
+what types of personal information we receive and collect when you use xix, and how we safeguard
 your information. we never sell your personal information to third parties
 
 #### authorization key
@@ -13,9 +13,9 @@ perform all actions in this app. the token is stored in internal storage of your
 being sent to third parties
 
 #### login and password
-for making actions in XIX, you need to log in to your vk account. XIX uses native authorization
+for making actions in xix, you need to log in to your vk account. xix uses native authorization
 that means the app does not use your login or password. login and password are sent to web page vk that
-processes them and returns a token. only token is used for performing actions in XIX
+processes them and returns a token. only token is used for performing actions in xix
 
 #### record audio
 we request recording audio permissions and record audio only for supporting voice messages. we
@@ -23,11 +23,11 @@ guarantee that we do not access the microphone in other cases
 
 #### read/write external storage
 ability of reading/writing data is needed to allow you send photos in instant messages and save
-photos from XIX or store temporary files like stickers, voice messages etc. be sure that accessing
+photos from xix or store temporary files like stickers, voice messages etc. be sure that accessing
 to your data is not performed in any other cases
 
 #### camera
-XIX uses camera for attaching photos to conversations and in case of regular entering wrong pin (if enabled).
+xix uses camera for attaching photos to conversations and in case of regular entering wrong pin (if enabled).
 app does not use camera in any other cases and for any other goals.
 
 #### crash report
@@ -37,9 +37,9 @@ contain user's preferences and settings (like notification settings, appearance 
 information is never sent to third parties and is never used for other purposes than app maintenance.
 
 #### anonymous statistics
-XIX does not collect any statistics and does not contain third-party trackers
+xix does not collect any statistics and does not contain third-party trackers
 
 #### claims, wishes or suggestions
-for general project questions, use the [XIX issue tracker](https://github.com/dm1sh/XIX/issues). do not post private information there
+for general project questions, use the [xix issue tracker](https://github.com/dm1sh/XIX/issues). do not post private information there
 
 ##### Adapted from XVII’s 2021 privacy policy

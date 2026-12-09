@@ -25,7 +25,7 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
-    <com.twoeightnine.root.xvii.uikit.XviiToolbar
+    <ru.dm1sh.xix.uikit.XviiToolbar
         android:id="@+id/xviiToolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -53,7 +53,7 @@
                 android:layout_height="wrap_content" />
 
 
-            <com.twoeightnine.root.xvii.uikit.XviiButton
+            <ru.dm1sh.xix.uikit.XviiButton
                 android:id="@+id/btnAddAccount"
                 android:text="@string/accounts_add_new_account"
                 android:layout_marginStart="16dp"
@@ -71,7 +71,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/accounts_hint"/>
 
-            <com.twoeightnine.root.xvii.uikit.XviiButton
+            <ru.dm1sh.xix.uikit.XviiButton
                 android:id="@+id/btnLogOutAll"
                 app:warn="true"
                 android:layout_marginStart="16dp"

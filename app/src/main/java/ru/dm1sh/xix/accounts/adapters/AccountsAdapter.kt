@@ -1,0 +1,91 @@
+/*
+ * xviii - messenger for vk
+ * Copyright (C) 2021  TwoEightNine
+ * Copyright (C) 2026  RedFox3
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package ru.dm1sh.xix.accounts.adapters
+
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.RecyclerView
+import ru.dm1sh.xix.R
+import ru.dm1sh.xix.databinding.ItemAccountBinding
+import ru.dm1sh.xix.extensions.getInitials
+import ru.dm1sh.xix.managers.Prefs
+import ru.dm1sh.xix.uikit.paint
+import ru.dm1sh.xix.core.accounts.model.Account
+import ru.dm1sh.xix.uikit.base.adapters.BaseAdapter
+import ru.dm1sh.xix.uikit.extensions.lowerIf
+import ru.dm1sh.xix.uikit.extensions.setVisible
+
+class AccountsAdapter(
+        context: Context,
+        private val onDeleteClick: (Account) -> Unit,
+        private val onViewClick: (Account) -> Unit,
+        private val onActivateClick: (Account) -> Unit
+) : BaseAdapter<Account, AccountsAdapter.AccountsViewHolder>(context) {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+            AccountsViewHolder(ItemAccountBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
+    override fun onBindViewHolder(holder: AccountsViewHolder, position: Int) {
+        holder.bind(items[position])
+    }
+
+    inner class AccountsViewHolder(private val binding: ItemAccountBinding) : RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(account: Account) {
+            with(binding) {
+                val accountType = getAccountTypeResId(adapterPosition)
+                        .takeIf { it != 0 }
+                        ?.let(context::getString)
+                xlAccountType.setVisible(accountType != null)
+                xlAccountType.text = accountType
+
+                tvAccount.text = account.name
+                tvAccount.lowerIf(Prefs.lowerTexts)
+
+                tvId.text = "@id${account.userId}"
+                civPhoto.load(account.photo, account.name.getInitials(), id = account.userId)
+
+                groupButtons.setVisible(!account.isActive)
+                listOf(tvView, tvActivate)
+                        .flatMap { it.compoundDrawablesRelative.toList() }
+                        .filterNotNull()
+                        .forEach { it.paint(ContextCompat.getColor(context, R.color.main_text)) }
+
+                ivDelete.setOnClickListener {
+                    items.getOrNull(adapterPosition)?.let(onDeleteClick)
+                }
+                tvView.setOnClickListener {
+                    items.getOrNull(adapterPosition)?.let(onViewClick)
+                }
+                tvActivate.setOnClickListener {
+                    items.getOrNull(adapterPosition)?.let(onActivateClick)
+                }
+            }
+        }
+
+        private fun getAccountTypeResId(position: Int) = when (position) {
+            0 -> R.string.accounts_active
+            1 -> R.string.accounts_other
+            else -> 0
+        }
+    }
+}

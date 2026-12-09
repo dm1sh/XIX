@@ -2,29 +2,29 @@
 
 ### Effective Date: 21 Jan 2025.
 
-Overview: XIX is committed to providing a safe and secure environment for all users. We take a strong stance against child sexual abuse and exploitation (CSAE) in any form. This policy outlines our commitment to preventing, reporting, and addressing CSAE, as well as our procedures for handling media material that may violate these standards.
+Overview: xix is committed to providing a safe and secure environment for all users. We take a strong stance against child sexual abuse and exploitation (CSAE) in any form. This policy outlines our commitment to preventing, reporting, and addressing CSAE, as well as our procedures for handling media material that may violate these standards.
 
-This policy applies to all users of XIX and covers all forms of communication, including text, images, videos, and any other type of media shared through the app.
+This policy applies to all users of xix and covers all forms of communication, including text, images, videos, and any other type of media shared through the app.
 
 ## 1. Zero Tolerance Policy on CSAE
 
-XIX strictly prohibits the creation, distribution, or facilitation of any content involving child sexual abuse or exploitation. Any attempt to use the app to share or solicit such content will result in immediate action, including:
+xix strictly prohibits the creation, distribution, or facilitation of any content involving child sexual abuse or exploitation. Any attempt to use the app to share or solicit such content will result in immediate action, including:
 
  - Account Suspension or Termination: Any user found violating this policy will have their account suspended or permanently banned.
  - Immediate Reporting: We will report any instances of CSAE directly to the relevant law enforcement agencies and authorities as required by law.
 
 ## 2. User Responsibility and Awareness
 
-Users of XIX are required to adhere to all relevant local, national, and international laws regarding CSAE. By using the app, users agree to:
+Users of xix are required to adhere to all relevant local, national, and international laws regarding CSAE. By using the app, users agree to:
 
  - Not upload, share, or distribute any media that depicts or promotes CSAE.
  - Immediately report any content that they believe may involve CSAE to the appropriate authorities and to the app developer.
 
 ## 3. Reporting CSAE Content
 
-If you encounter any media within XIX that you suspect may involve CSAE, you are encouraged to report it. Report it using VK’s reporting tools and, where appropriate, to the relevant authorities:
+If you encounter any media within xix that you suspect may involve CSAE, you are encouraged to report it. Report it using VK’s reporting tools and, where appropriate, to the relevant authorities:
 
- - Report Directly to the Social Network Owner: Since XIX serves as a mobile client for VK, any media content can be flagged and reported to the social network owner through their reporting features or tools. The social network is responsible for taking appropriate actions in line with their policies.
+ - Report Directly to the Social Network Owner: Since xix serves as a mobile client for VK, any media content can be flagged and reported to the social network owner through their reporting features or tools. The social network is responsible for taking appropriate actions in line with their policies.
 
 ## 4. Handling Reports and Investigations
 
@@ -36,9 +36,9 @@ Once a report is made:
 
 ## 5. No Data Retention and Limited User Interaction
 
-As a mobile client app, XIX does not store, retain, or have access to the content that users send or receive. The app functions purely as a communication platform and does not hold or process user data. Our only role is to facilitate the interaction between users and the connected social network. This means:
+As a mobile client app, xix does not store, retain, or have access to the content that users send or receive. The app functions purely as a communication platform and does not hold or process user data. Our only role is to facilitate the interaction between users and the connected social network. This means:
 
- - No Direct Access to Media: XIX does not host or retain media material, such as images or videos, shared through the app.
+ - No Direct Access to Media: xix does not host or retain media material, such as images or videos, shared through the app.
  - Limited Data Collection: We collect minimal user information solely for the purpose of providing the app’s functionality (e.g., device information, app usage analytics, etc.) and do not use this information for any purpose related to CSAE content moderation.
 
 ## 6. Compliance with Legal Obligations
@@ -47,7 +47,7 @@ We comply with all applicable laws regarding CSAE, including the Protecting Chil
 
 ## 7. Education and Prevention
 
-While XIX is a communication platform, we encourage users to educate themselves on the risks associated with CSAE and take preventive measures when engaging with others online. Here are some key points for users to consider:
+While xix is a communication platform, we encourage users to educate themselves on the risks associated with CSAE and take preventive measures when engaging with others online. Here are some key points for users to consider:
 
  - Be Cautious with Personal Information: Avoid sharing personal or identifying information with people you do not know.
  - Educate Children and Teens: If you are a parent or guardian, encourage open conversations with children and teens about online safety and the dangers of CSAE.
@@ -61,12 +61,12 @@ If you have any questions, concerns, or reports related to this policy, please d
    - You can also report CSAE content directly to VK using their built-in reporting mechanisms.
  
  - Developer Contact Information:
-   - [XIX maintainer](https://github.com/dm1sh). Do not post illegal content or sensitive personal information in public issues.
+   - [xix maintainer](https://github.com/dm1sh). Do not post illegal content or sensitive personal information in public issues.
 
 ## Conclusion:
 
-At XIX, we are committed to making the app a safe and secure place for all users. We take any violation of CSAE seriously and will take swift and appropriate actions against those who violate this policy. By working together, we can ensure a safe environment for everyone.
+At xix, we are committed to making the app a safe and secure place for all users. We take any violation of CSAE seriously and will take swift and appropriate actions against those who violate this policy. By working together, we can ensure a safe environment for everyone.
 
 ## Acknowledgment:
 
-By using XIX, you acknowledge that you have read, understood, and agree to comply with this policy. If you do not agree with this policy, please refrain from using the app.
+By using xix, you acknowledge that you have read, understood, and agree to comply with this policy. If you do not agree with this policy, please refrain from using the app.

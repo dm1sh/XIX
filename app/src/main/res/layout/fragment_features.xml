@@ -25,7 +25,7 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
-    <com.twoeightnine.root.xvii.uikit.XviiToolbar
+    <ru.dm1sh.xix.uikit.XviiToolbar
         android:id="@+id/xviiToolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -105,7 +105,7 @@
 
             </RelativeLayout>
 
-            <com.twoeightnine.root.xvii.uikit.XviiItem
+            <ru.dm1sh.xix.uikit.XviiItem
                 android:id="@+id/xiAccounts"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -113,13 +113,13 @@
                 app:itemIcon="@drawable/ic_relation"
                 app:hasDivider="false"/>
 
-            <com.twoeightnine.root.xvii.uikit.XviiLabel
+            <ru.dm1sh.xix.uikit.XviiLabel
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingStart="56dp"
                 android:text="@string/addons" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiItem
+            <ru.dm1sh.xix.uikit.XviiItem
                 android:id="@+id/xiAnalyze"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -127,21 +127,21 @@
                 app:itemTitle="@string/analyse"
                 app:itemIcon="@drawable/ic_analysis" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiItem
+            <ru.dm1sh.xix.uikit.XviiItem
                 android:id="@+id/xiStarred"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:itemTitle="@string/important"
                 app:itemIcon="@drawable/ic_star" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiItem
+            <ru.dm1sh.xix.uikit.XviiItem
                 android:id="@+id/xiScheduledMessages"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:itemTitle="@string/scheduled_messages_title"
                 app:itemIcon="@drawable/ic_clock" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiItem
+            <ru.dm1sh.xix.uikit.XviiItem
                 android:id="@+id/xiJournal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -149,34 +149,34 @@
                 app:itemIcon="@drawable/ic_journal"
                 app:hasDivider="false"/>
 
-            <com.twoeightnine.root.xvii.uikit.XviiLabel
+            <ru.dm1sh.xix.uikit.XviiLabel
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingStart="56dp"
                 android:text="@string/settings" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiItem
+            <ru.dm1sh.xix.uikit.XviiItem
                 android:id="@+id/xiGeneral"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:itemTitle="@string/general"
                 app:itemIcon="@drawable/ic_general" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiItem
+            <ru.dm1sh.xix.uikit.XviiItem
                 android:id="@+id/xiNotifications"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:itemTitle="@string/notifications"
                 app:itemIcon="@drawable/ic_notifications" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiItem
+            <ru.dm1sh.xix.uikit.XviiItem
                 android:id="@+id/xiAppearance"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:itemTitle="@string/appearance"
                 app:itemIcon="@drawable/ic_appearance" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiItem
+            <ru.dm1sh.xix.uikit.XviiItem
                 android:id="@+id/xiSecurity"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -184,48 +184,48 @@
                 app:itemIcon="@drawable/ic_padlock"
                 app:hasDivider="false"/>
 
-            <com.twoeightnine.root.xvii.uikit.XviiLabel
+            <ru.dm1sh.xix.uikit.XviiLabel
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingStart="56dp"
                 android:text="@string/about_app" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiItem
+            <ru.dm1sh.xix.uikit.XviiItem
                 android:id="@+id/xiSupport"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:itemTitle="@string/feedback"
                 app:itemIcon="@drawable/ic_support" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiItem
+            <ru.dm1sh.xix.uikit.XviiItem
                 android:id="@+id/xiRate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:itemTitle="@string/rate"
                 app:itemIcon="@drawable/ic_star" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiItem
+            <ru.dm1sh.xix.uikit.XviiItem
                 android:id="@+id/xiShare"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:itemTitle="@string/share_on_wall"
                 app:itemIcon="@drawable/ic_share" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiItem
+            <ru.dm1sh.xix.uikit.XviiItem
                 android:id="@+id/xiPrivacy"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:itemTitle="@string/privacy_policy"
                 app:itemIcon="@drawable/ic_privacy" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiItem
+            <ru.dm1sh.xix.uikit.XviiItem
                 android:id="@+id/xiToS"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:itemTitle="@string/terms_of_service"
                 app:itemIcon="@drawable/ic_subtitles" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiItem
+            <ru.dm1sh.xix.uikit.XviiItem
                 android:id="@+id/xiSourceCode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

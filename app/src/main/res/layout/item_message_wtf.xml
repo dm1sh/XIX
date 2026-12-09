@@ -70,7 +70,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
 
-                <com.twoeightnine.root.xvii.uikit.XviiAvatar
+                <ru.dm1sh.xix.uikit.XviiAvatar
                     android:id="@+id/civPhoto"
                     android:layout_width="@dimen/chat_photo_size"
                     android:layout_height="@dimen/chat_photo_size" />

@@ -25,7 +25,7 @@
     android:background="@android:color/black"
     android:layout_height="match_parent">
 
-    <com.twoeightnine.root.xvii.uikit.XviiLoader
+    <ru.dm1sh.xix.uikit.XviiLoader
         android:id="@+id/loader"
         android:layout_centerInParent="true"
         android:layout_width="wrap_content"

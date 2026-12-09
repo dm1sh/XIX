@@ -1,0 +1,386 @@
+/*
+ * xviii - messenger for vk
+ * Copyright (C) 2021  TwoEightNine
+ * Copyright (C) 2026  RedFox3
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package ru.dm1sh.xix.login
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.os.Bundle
+import android.text.method.LinkMovementMethod
+import android.webkit.CookieManager
+import android.webkit.CookieSyncManager
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Observer
+import ru.dm1sh.xix.App
+import ru.dm1sh.xix.R
+import ru.dm1sh.xix.background.longpoll.LongPollStorage
+import ru.dm1sh.xix.base.BaseActivity
+import ru.dm1sh.xix.databinding.ActivityLoginBinding
+import ru.dm1sh.xix.main.MainActivity
+import ru.dm1sh.xix.managers.Prefs
+import ru.dm1sh.xix.pin.SecurityFragment
+import ru.dm1sh.xix.pin.fake.alarm.AlarmActivity
+import ru.dm1sh.xix.pin.fake.diagnostics.DiagnosticsActivity
+import ru.dm1sh.xix.storage.SessionProvider
+import ru.dm1sh.xix.utils.LegalLinksUtils
+import ru.dm1sh.xix.utils.isOnline
+import ru.dm1sh.xix.utils.showAlert
+import ru.dm1sh.xix.utils.startNotificationService
+import ru.dm1sh.xix.uikit.extensions.applyBottomInsetMargin
+import ru.dm1sh.xix.uikit.extensions.applyTopInsetMargin
+import ru.dm1sh.xix.uikit.extensions.fadeIn
+import ru.dm1sh.xix.uikit.extensions.fadeOut
+import ru.dm1sh.xix.uikit.extensions.hide
+import ru.dm1sh.xix.uikit.extensions.hideInvis
+import ru.dm1sh.xix.uikit.extensions.isVisible
+import ru.dm1sh.xix.uikit.extensions.show
+import java.util.regex.Pattern
+
+class LoginActivity : BaseActivity() {
+
+    private val viewModel by viewModels<LoginViewModel>()
+    private val addNewAccount by lazy {
+        intent?.extras?.getBoolean(ARG_NEW_ACCOUNT) == true
+    }
+
+    private val binding by lazy { ActivityLoginBinding.inflate(layoutInflater) }
+
+    public override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(binding.root)
+
+        viewModel.accountCheckResult.observe(this, Observer(::onAccountChecked))
+        viewModel.accountUpdated.observe(this, Observer(::onAccountUpdated))
+
+        initLoginView()
+
+        when {
+            addNewAccount -> {
+                switchToLoader()
+                onLogInClicked()
+            }
+            !SessionProvider.hasToken() -> switchToLoginView()
+            else -> checkTokenAndStart()
+        }
+
+        binding.webView?.applyTopInsetMargin()
+    }
+
+    override fun getStatusBarColor() = ContextCompat.getColor(this, R.color.splash_background)
+    override fun getNavigationBarColor() = ContextCompat.getColor(this, R.color.splash_background)
+    override fun shouldRunService() = false
+    override fun shouldUpdateStatusBarTheme() = false
+    override fun shouldUpdateNavBarTheme() = false
+
+    private fun checkTokenAndStart() {
+        switchToLoader()
+        if (isOnline()) {
+            viewModel.checkAccount(SessionProvider.token, SessionProvider.userId)
+        } else {
+            startApp()
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun initLoginView() = with(binding) {
+        btnLogIn.setOnClickListener { onLogInClicked() }
+
+//        ivLoginLogo.setOnLongClickListener {
+//            ivLoginLogo.setOnLongClickListener(null)
+//            ivLoginLogo.setOnTouchListener(RotatingTouchListener())
+//            true
+//        }
+
+        invalidatePrivacyToS()
+        webView?.apply {
+            CookieSyncManager.createInstance(this@LoginActivity).sync()
+            CookieManager.getInstance().removeAllCookie()
+            settings.javaScriptEnabled = true
+            settings.javaScriptCanOpenWindowsAutomatically = true
+            webViewClient = ParsingWebClient { token, userId ->
+                switchToLoader()
+                viewModel.checkAccount(token, userId)
+            }
+            applyTopInsetMargin()
+        }
+
+        tvPrivacyToS.applyBottomInsetMargin()
+    }
+
+    override fun onBackPressed() {
+        if (binding.webView.isVisible() && !addNewAccount) {
+            hideWebView()
+            showLoginView()
+        } else {
+            super.onBackPressed()
+        }
+    }
+
+    private fun onLogInClicked() {
+        if (isOnline()) {
+            openWebView(LOGIN_URL)
+        } else {
+            finishWithAlert(getString(R.string.login_no_internet))
+        }
+        Prefs.legalAccepted = true
+    }
+
+    @Suppress("SameParameterValue")
+    private fun openWebView(url: String) = with(binding) {
+        btnLogIn.hideInvis()
+        webView.apply {
+            loadUrl(url)
+        }
+    }
+
+    private fun switchToLoader() {
+        showLoader()
+        hideLoginView()
+        hideWebView()
+    }
+
+    private fun switchToWebView() {
+        hideLoader()
+        showWebView()
+        hideLoginView()
+    }
+
+    private fun switchToLoginView() {
+        hideWebView()
+        showLoginView()
+        hideLoader()
+    }
+
+    private fun showLoader() {
+        binding.rlLoader.show()
+    }
+
+    private fun hideLoader() {
+        binding.rlLoader.hide()
+    }
+
+    private fun showWebView() {
+        binding.webView?.apply {
+            alpha = 0f
+            show()
+            binding.webView.fadeIn(200L)
+        }
+    }
+
+    private fun hideWebView() = with(binding) {
+        vWebViewOverlay.show()
+        webView.hide()
+        vWebViewOverlay.fadeOut(200L) {
+            vWebViewOverlay.hide()
+            vWebViewOverlay.alpha = 1f
+        }
+    }
+
+    private fun showLoginView() {
+        binding.clLoginContainer.show()
+        binding.btnLogIn.show()
+    }
+
+    private fun hideLoginView() {
+        binding.clLoginContainer.hide()
+    }
+
+    private fun invalidatePrivacyToS() {
+        binding.tvPrivacyToS.apply {
+            text = LegalLinksUtils.formatLegalText(
+                    this@LoginActivity,
+                    R.string.login_privacy_and_tos
+            )
+            movementMethod = LinkMovementMethod.getInstance()
+        }
+    }
+
+    private fun startApp() {
+        App.appComponent?.inject(this)
+        LongPollStorage.clear()
+        startNotificationService(this)
+        when (Prefs.fakeAppType) {
+            SecurityFragment.FakeAppType.ALARMS ->
+                AlarmActivity.launch(this)
+
+            SecurityFragment.FakeAppType.DIAGNOSTICS -> {
+                DiagnosticsActivity.launch(this)
+            }
+
+            SecurityFragment.FakeAppType.NONE ->
+                MainActivity.launch(this)
+        }
+        this.finish()
+    }
+
+    private fun finishWithAlert(text: String) {
+        showAlert(this, text) {
+            finish()
+        }
+    }
+
+    private fun onAccountChecked(accountCheckResult: LoginViewModel.AccountCheckResult) {
+        val user = accountCheckResult.user
+        val token = accountCheckResult.token
+        when {
+            accountCheckResult.success && user != null && token != null -> {
+                viewModel.updateAccount(user, token, isRunning = !addNewAccount)
+            }
+            SessionProvider.hasToken() -> showWebView()
+            else -> finishWithAlert(getString(R.string.login_unable_to_log_in))
+        }
+    }
+
+    private fun onAccountUpdated(unit: Unit) {
+        if (addNewAccount) {
+            finish()
+        } else {
+            startApp()
+        }
+    }
+
+    override fun getThemeId() = R.style.SplashTheme
+
+    companion object {
+
+        private const val LOGIN_URL = "https://oauth.vk.com/authorize?" +
+                "client_id=${App.APP_ID}&" +
+                "scope=${App.SCOPE_ALL}&" +
+                "redirect_uri=${App.REDIRECT_URL_WEB_VIEW}&" +
+                "display=touch&" +
+                "v=${App.VERSION}&" +
+                "response_type=token"
+        // https://oauth.vk.com/authorize?client_id=6079611&scope=&redirect_uri=https://oauth.vk.com/blank.html&display=touch&v=5.95&response_type=token
+
+        private const val ARG_NEW_ACCOUNT = "newAccount"
+
+        fun launchForNewAccount(context: Context?) {
+            context?.startActivity(Intent(context, LoginActivity::class.java).apply {
+                putExtra(ARG_NEW_ACCOUNT, true)
+            })
+        }
+    }
+
+    /**
+     * handles redirect and calls token parsing
+     * @param onLoggedIn callback
+     */
+    private inner class ParsingWebClient(
+            private val onLoggedIn: (String, Int) -> Unit
+    ) : WebViewClient() {
+
+        private var isHandled = false
+
+        override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+            val url = request?.url?.toString() ?: return false
+            return processUrl(url) || super.shouldOverrideUrlLoading(view, request)
+        }
+
+        @Deprecated("Deprecated in Java")
+        @Suppress("DEPRECATION")
+        override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+            if (url == null) return false
+            return processUrl(url) || super.shouldOverrideUrlLoading(view, url)
+        }
+
+        override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+            super.onPageStarted(view, url, favicon)
+            if (url != null) {
+                processUrl(url)
+            }
+        }
+
+        override fun onPageFinished(view: WebView, url: String) {
+            super.onPageFinished(view, url)
+            if (!processUrl(url)) {
+                switchToWebView()
+            }
+        }
+
+        private fun processUrl(url: String): Boolean {
+            if (url.startsWith(App.REDIRECT_URL_WEB_VIEW) || url.contains("access_token=")) {
+                if (!isHandled) {
+                    val token = extract(url, "access_token=([^&#]+)")
+                    if (token.isNotEmpty()) {
+                        isHandled = true
+                        switchToLoader()
+                        val uid = extract(url, "user_id=(\\d+)").toIntOrNull() ?: 0
+                        onLoggedIn(token, uid)
+                        return true
+                    } else if (url.contains("error=")) {
+                        isHandled = true
+                        switchToLoginView()
+                        return true
+                    }
+                } else {
+                    return true
+                }
+            }
+            return false
+        }
+
+        private fun extract(from: String, regex: String): String {
+            val pattern = Pattern.compile(regex)
+            val matcher = pattern.matcher(from)
+            if (!matcher.find()) {
+                return ""
+            }
+            return matcher.group(1) ?: ""
+        }
+    }
+
+//    private inner class RotatingTouchListener : View.OnTouchListener {
+//
+//        private var lastX = 0f
+//        private var lastY = 0f
+//        private var lastTs = 0L
+//
+//        private var w = 0f
+//
+//
+//        @SuppressLint("ClickableViewAccessibility")
+//        override fun onTouch(v: View?, event: MotionEvent?): Boolean {
+//            event ?: return true
+//            when (event.action) {
+//                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+//                    lastX = event.x
+//                    lastY = event.y
+//                    lastTs = System.currentTimeMillis()
+//                }
+//                MotionEvent.ACTION_UP -> {
+//                    val dx = event.x - lastX
+//                    val dy = event.y - lastY
+//                    val dist = hypot(dx, dy)
+//
+//                    val dt = System.currentTimeMillis() - lastTs
+//                    val v = dist / dt
+//                    val a =
+//
+//                }
+//            }
+//            return true
+//        }
+//    }
+}

@@ -25,7 +25,7 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
-    <com.twoeightnine.root.xvii.uikit.XviiToolbar
+    <ru.dm1sh.xix.uikit.XviiToolbar
         android:id="@+id/xviiToolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
@@ -90,7 +90,7 @@
                 android:overScrollMode="never"
                 android:paddingBottom="56dp" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiButton
+            <ru.dm1sh.xix.uikit.XviiButton
                 android:id="@+id/btnVote"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -111,7 +111,7 @@
         android:layout_height="match_parent"
         android:clickable="true">
 
-        <com.twoeightnine.root.xvii.uikit.XviiLoader
+        <ru.dm1sh.xix.uikit.XviiLoader
             android:id="@+id/progressBar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

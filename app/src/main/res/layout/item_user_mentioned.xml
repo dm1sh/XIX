@@ -54,7 +54,7 @@
 
     </LinearLayout>
 
-    <com.twoeightnine.root.xvii.uikit.XviiAvatar
+    <ru.dm1sh.xix.uikit.XviiAvatar
         android:id="@+id/civPhoto"
         android:layout_width="35dp"
         android:layout_height="35dp"

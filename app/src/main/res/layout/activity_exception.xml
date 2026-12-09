@@ -72,7 +72,7 @@
 
     </ScrollView>
 
-    <com.twoeightnine.root.xvii.uikit.XviiButton
+    <ru.dm1sh.xix.uikit.XviiButton
         android:id="@+id/btnRestart"
         android:layout_marginTop="4dp"
         android:layout_width="wrap_content"
@@ -81,7 +81,7 @@
         android:layout_centerHorizontal="true"
         android:text="@string/restart" />
 
-    <com.twoeightnine.root.xvii.views.XviiSwitch
+    <ru.dm1sh.xix.views.XviiSwitch
         android:id="@+id/switchSend"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -98,7 +98,7 @@
         android:background="@color/background_dark_alpha_bb"
         android:visibility="gone">
 
-        <com.twoeightnine.root.xvii.uikit.XviiLoader
+        <ru.dm1sh.xix.uikit.XviiLoader
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true" />

@@ -30,7 +30,7 @@
         android:layout_height="wrap_content"
         android:padding="12dp">
 
-        <com.twoeightnine.root.xvii.uikit.XviiAvatar
+        <ru.dm1sh.xix.uikit.XviiAvatar
             android:id="@+id/civAvatar"
             android:layout_width="45dp"
             android:layout_height="45dp" />

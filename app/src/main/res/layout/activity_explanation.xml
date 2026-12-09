@@ -81,7 +81,7 @@
                 android:text="@string/longpoll_guide_step1"
                 android:textSize="16sp" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiButton
+            <ru.dm1sh.xix.uikit.XviiButton
                 android:id="@+id/btnOpen"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -115,7 +115,7 @@
                 android:text="@string/longpoll_guide_step3"
                 android:textSize="16sp" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiButton
+            <ru.dm1sh.xix.uikit.XviiButton
                 android:id="@+id/btnSupport"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"

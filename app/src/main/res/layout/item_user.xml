@@ -30,7 +30,7 @@
         android:layout_height="wrap_content"
         android:background="@drawable/selector_rect">
 
-        <com.twoeightnine.root.xvii.uikit.XviiAvatar
+        <ru.dm1sh.xix.uikit.XviiAvatar
             android:id="@+id/civPhoto"
             android:layout_width="@dimen/dialogs_photo_size"
             android:layout_height="@dimen/dialogs_photo_size"

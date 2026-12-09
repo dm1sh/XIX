@@ -43,7 +43,7 @@
             android:layout_height="180dp"
             android:src="@drawable/ic_x_logo_white" />
 
-        <com.twoeightnine.root.xvii.uikit.XviiLoader
+        <ru.dm1sh.xix.uikit.XviiLoader
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:layout_constraintBottom_toBottomOf="@id/btnLogIn"
@@ -51,7 +51,7 @@
             app:layout_constraintStart_toStartOf="@id/btnLogIn"
             app:layout_constraintTop_toTopOf="@id/btnLogIn" />
 
-        <com.twoeightnine.root.xvii.uikit.XviiButton
+        <ru.dm1sh.xix.uikit.XviiButton
             android:id="@+id/btnLogIn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -119,7 +119,7 @@
             android:layout_centerInParent="true"
             android:src="@mipmap/xvii_logo_512_circle" />
 
-        <com.twoeightnine.root.xvii.uikit.XviiLoader
+        <ru.dm1sh.xix.uikit.XviiLoader
             android:id="@+id/progressBar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

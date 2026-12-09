@@ -26,7 +26,7 @@ plugins {
 apply from: "$project.rootDir/dependencies.gradle"
 
 android {
-    namespace "global.msnthrp.xvii.data"
+    namespace "ru.dm1sh.xix.data"
     compileSdkVersion androidVersions.compileSdkVersion
     buildToolsVersion androidVersions.buildToolsVersion
 

@@ -25,7 +25,7 @@
     android:background="@android:color/black"
     android:orientation="vertical">
 
-    <com.twoeightnine.root.xvii.photoviewer.StopableViewPager
+    <ru.dm1sh.xix.photoviewer.StopableViewPager
         android:id="@+id/vpImage"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />

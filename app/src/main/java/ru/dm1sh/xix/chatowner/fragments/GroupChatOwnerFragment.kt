@@ -1,0 +1,56 @@
+/*
+ * xviii - messenger for vk
+ * Copyright (C) 2021  TwoEightNine
+ * Copyright (C) 2026  RedFox3
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package ru.dm1sh.xix.chatowner.fragments
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import ru.dm1sh.xix.R
+import ru.dm1sh.xix.databinding.FragmentChatOwnerGroupBinding
+import ru.dm1sh.xix.model.Group
+
+class GroupChatOwnerFragment : BaseChatOwnerFragment<Group, FragmentChatOwnerGroupBinding>() {
+
+    override fun inflateBinding(inflater: LayoutInflater, container: ViewGroup?) =
+        FragmentChatOwnerGroupBinding.inflate(inflater, container, false)
+
+    override fun getChatOwnerClass() = Group::class.java
+
+    override fun bindChatOwner(chatOwner: Group?) {
+        val group = chatOwner ?: return
+
+        addValue(R.drawable.ic_quotation, group.status)
+        addValue(R.drawable.ic_sheet, group.description)
+        addValue(R.drawable.ic_vk, group.screenName)
+    }
+
+    override fun getBottomPaddableView(): View = binding.vBottom
+
+    companion object {
+        fun newInstance(peerId: Int): GroupChatOwnerFragment {
+            val fragment = GroupChatOwnerFragment()
+            fragment.arguments = Bundle().apply {
+                putInt(ARG_PEER_ID, peerId)
+            }
+            return fragment
+        }
+    }
+}

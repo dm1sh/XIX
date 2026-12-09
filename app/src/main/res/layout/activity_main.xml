@@ -24,7 +24,7 @@
     android:background="@color/background"
     android:orientation="vertical">
 
-<!--    <com.twoeightnine.root.xvii.views.LockableViewPager-->
+<!--    <ru.dm1sh.xix.views.LockableViewPager-->
 <!--        android:id="@+id/viewPager"-->
 <!--        android:visibility="gone"-->
 <!--        android:layout_width="match_parent"-->

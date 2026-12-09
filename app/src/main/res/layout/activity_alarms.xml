@@ -23,7 +23,7 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
-    <com.twoeightnine.root.xvii.uikit.XviiToolbar
+    <ru.dm1sh.xix.uikit.XviiToolbar
         android:id="@+id/xviiToolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -38,7 +38,7 @@
         android:layout_height="wrap_content"
         android:clipToPadding="false" />
 
-    <com.twoeightnine.root.xvii.uikit.XviiFab
+    <ru.dm1sh.xix.uikit.XviiFab
         android:id="@+id/fabAdd"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

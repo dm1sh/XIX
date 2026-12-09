@@ -51,7 +51,7 @@
                 android:layout_centerInParent="true"
                 android:src="@drawable/ic_add_with_circle" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiLoader
+            <ru.dm1sh.xix.uikit.XviiLoader
                 android:id="@+id/pbAttach"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -81,7 +81,7 @@
 
         </RelativeLayout>
 
-        <com.twoeightnine.root.xvii.views.emoji.EmojiEditText
+        <ru.dm1sh.xix.views.emoji.EmojiEditText
             android:id="@+id/etInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

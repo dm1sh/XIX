@@ -27,7 +27,7 @@
     android:focusable="true"
     android:orientation="vertical">
 
-    <com.twoeightnine.root.xvii.uikit.XviiToolbar
+    <ru.dm1sh.xix.uikit.XviiToolbar
         android:id="@+id/xviiToolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -45,7 +45,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <com.twoeightnine.root.xvii.uikit.XviiLabel
+            <ru.dm1sh.xix.uikit.XviiLabel
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/private_messages_notifs" />
@@ -55,7 +55,7 @@
 <!--                android:layout_height="wrap_content"-->
 <!--                android:orientation="vertical">-->
 
-                <com.twoeightnine.root.xvii.views.XviiSwitch
+                <ru.dm1sh.xix.views.XviiSwitch
                     android:id="@+id/switchShowNotification"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -63,39 +63,39 @@
                     android:text="@string/show_notifications" />
 
 
-                <com.twoeightnine.root.xvii.views.XviiSwitch
+                <ru.dm1sh.xix.views.XviiSwitch
                     android:id="@+id/switchContent"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/show_message_content_hint"
                     android:text="@string/show_message_content" />
 
-                <com.twoeightnine.root.xvii.views.XviiSwitch
+                <ru.dm1sh.xix.views.XviiSwitch
                     android:id="@+id/switchShowName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/show_senders_name_hint"
                     android:text="@string/show_senders_name" />
 
-                <com.twoeightnine.root.xvii.views.XviiSwitch
+                <ru.dm1sh.xix.views.XviiSwitch
                     android:id="@+id/switchVibrate"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/vibrate" />
 
-                <com.twoeightnine.root.xvii.views.XviiSwitch
+                <ru.dm1sh.xix.views.XviiSwitch
                     android:id="@+id/switchSound"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/make_sound" />
 
-                <com.twoeightnine.root.xvii.views.XviiColorSelect
+                <ru.dm1sh.xix.views.XviiColorSelect
                     android:id="@+id/csLed"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/led_lights" />
 
-                <com.twoeightnine.root.xvii.uikit.XviiButton
+                <ru.dm1sh.xix.uikit.XviiButton
                     android:id="@+id/btnSettingsPrivate"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -108,7 +108,7 @@
 
 <!--            </LinearLayout>-->
 
-            <com.twoeightnine.root.xvii.uikit.XviiLabel
+            <ru.dm1sh.xix.uikit.XviiLabel
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/chats_notifs" />
@@ -118,39 +118,39 @@
 <!--                android:layout_height="wrap_content"-->
 <!--                android:orientation="vertical">-->
 
-                <com.twoeightnine.root.xvii.views.XviiSwitch
+                <ru.dm1sh.xix.views.XviiSwitch
                     android:id="@+id/switchNotifsChats"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/show_notifications_chats_hint"
                     android:text="@string/show_notifications" />
 
-                <com.twoeightnine.root.xvii.views.XviiSwitch
+                <ru.dm1sh.xix.views.XviiSwitch
                     android:id="@+id/switchContentChats"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/show_message_content_hint"
                     android:text="@string/show_message_content" />
 
-                <com.twoeightnine.root.xvii.views.XviiSwitch
+                <ru.dm1sh.xix.views.XviiSwitch
                     android:id="@+id/switchVibrateChats"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/vibrate" />
 
-                <com.twoeightnine.root.xvii.views.XviiSwitch
+                <ru.dm1sh.xix.views.XviiSwitch
                     android:id="@+id/switchSoundChats"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/make_sound" />
 
-                <com.twoeightnine.root.xvii.views.XviiColorSelect
+                <ru.dm1sh.xix.views.XviiColorSelect
                     android:id="@+id/csLedChats"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/led_lights" />
 
-                <com.twoeightnine.root.xvii.uikit.XviiButton
+                <ru.dm1sh.xix.uikit.XviiButton
                     android:id="@+id/btnSettingsOther"
                     style="@style/AccentButton"
                     android:layout_width="match_parent"
@@ -161,26 +161,26 @@
                     android:layout_marginBottom="12dp"
                     android:text="@string/notifications_open_settings_other" />
 
-        <com.twoeightnine.root.xvii.uikit.XviiLabel
+        <ru.dm1sh.xix.uikit.XviiLabel
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/mentions_title" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchMentionsMe"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/mentions_mention_me_hint"
                 android:text="@string/mentions_mention_me" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchMentionsAll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/mentions_mention_all_hint"
                 android:text="@string/mentions_mention_all" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiButton
+            <ru.dm1sh.xix.uikit.XviiButton
                 android:id="@+id/btnSettingsMentions"
                 style="@style/AccentButton"
                 android:layout_width="match_parent"
@@ -191,19 +191,19 @@
                 android:layout_marginBottom="12dp"
                 android:text="@string/mentions_notification_settings" />
 
-                <com.twoeightnine.root.xvii.uikit.XviiLabel
+                <ru.dm1sh.xix.uikit.XviiLabel
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/other" />
 
-                <com.twoeightnine.root.xvii.views.XviiSwitch
+                <ru.dm1sh.xix.views.XviiSwitch
                     android:id="@+id/switchStylizeNotifications"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/use_styled_notifications_hint"
                     android:text="@string/use_styled_notifications" />
 
-                <com.twoeightnine.root.xvii.uikit.XviiButton
+                <ru.dm1sh.xix.uikit.XviiButton
                     android:id="@+id/btnSettings"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

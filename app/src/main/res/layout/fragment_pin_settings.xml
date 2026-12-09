@@ -25,7 +25,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.twoeightnine.root.xvii.uikit.XviiToolbar
+    <ru.dm1sh.xix.uikit.XviiToolbar
         android:id="@+id/xviiToolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -46,12 +46,12 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <com.twoeightnine.root.xvii.uikit.XviiLabel
+            <ru.dm1sh.xix.uikit.XviiLabel
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/pin" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchPin"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -65,7 +65,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <com.twoeightnine.root.xvii.uikit.XviiButton
+                <ru.dm1sh.xix.uikit.XviiButton
                     android:id="@+id/btnChange"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -75,19 +75,19 @@
                     android:layout_marginEnd="16dp"
                     android:text="@string/pin_settings_change_pin"/>
 
-                <com.twoeightnine.root.xvii.uikit.XviiLabel
+                <ru.dm1sh.xix.uikit.XviiLabel
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/pin_settings_invaders_title" />
 
-                <com.twoeightnine.root.xvii.views.XviiSwitch
+                <ru.dm1sh.xix.views.XviiSwitch
                     android:id="@+id/switchNotifyAboutInvader"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/pin_settings_notify_about_invader_hint"
                     android:text="@string/pin_settings_notify_about_invader" />
 
-                <com.twoeightnine.root.xvii.views.XviiSwitch
+                <ru.dm1sh.xix.views.XviiSwitch
                     android:id="@+id/switchInvaderPhoto"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -95,12 +95,12 @@
                     android:hint="@string/pin_settings_invader_photo_hint"
                     android:text="@string/pin_settings_invader_photo" />
 
-                <com.twoeightnine.root.xvii.uikit.XviiLabel
+                <ru.dm1sh.xix.uikit.XviiLabel
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/pin_settings_mixture_title" />
 
-                <com.twoeightnine.root.xvii.views.XviiSwitch
+                <ru.dm1sh.xix.views.XviiSwitch
                     android:id="@+id/switchMixture"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -188,12 +188,12 @@
 
             </LinearLayout>
 
-            <com.twoeightnine.root.xvii.uikit.XviiLabel
+            <ru.dm1sh.xix.uikit.XviiLabel
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/pin_settings_fake_app_title" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchFakeApp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -258,12 +258,12 @@
 
             </LinearLayout>
 
-            <com.twoeightnine.root.xvii.uikit.XviiLabel
+            <ru.dm1sh.xix.uikit.XviiLabel
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/other" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchMaskVoice"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -30,7 +30,7 @@
         android:layout_height="wrap_content"
         android:background="@drawable/selector_rect">
 
-        <com.twoeightnine.root.xvii.uikit.XviiAvatar
+        <ru.dm1sh.xix.uikit.XviiAvatar
             android:id="@+id/civPhoto"
             android:layout_width="@dimen/user_photo_size"
             android:layout_height="@dimen/user_photo_size"
@@ -111,7 +111,7 @@
                     android:textSize="@dimen/user_info_text_size"
                     tools:text="message" />
 
-                <com.twoeightnine.root.xvii.views.activityview.TypingView
+                <ru.dm1sh.xix.views.activityview.TypingView
                     android:id="@+id/typingView"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

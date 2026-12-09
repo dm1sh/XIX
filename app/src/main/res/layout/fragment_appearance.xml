@@ -25,7 +25,7 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
-    <com.twoeightnine.root.xvii.uikit.XviiToolbar
+    <ru.dm1sh.xix.uikit.XviiToolbar
         android:id="@+id/xviiToolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -59,7 +59,7 @@
                     layout="@layout/view_appearance_sample" />
             </androidx.cardview.widget.CardView>
 
-            <com.twoeightnine.root.xvii.uikit.XviiLabel
+            <ru.dm1sh.xix.uikit.XviiLabel
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/appearance_visual" />
@@ -69,28 +69,28 @@
                 android:layout_height="1px"
                 android:background="@color/divider" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchLightTheme"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/restart_required"
                 android:text="@string/light_theme" />
 
-            <com.twoeightnine.root.xvii.views.XviiColorSelect
+            <ru.dm1sh.xix.views.XviiColorSelect
                 android:id="@+id/csThemeColor"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/restart_required"
                 android:text="@string/theme_color" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchAppleEmojis"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/use_apples_emojis_hint"
                 android:text="@string/use_apples_emojis" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchChatBack"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -105,7 +105,7 @@
                 android:layout_height="?actionBarSize"
                 android:visibility="gone">
 
-                <com.twoeightnine.root.xvii.uikit.XviiButton
+                <ru.dm1sh.xix.uikit.XviiButton
                     android:id="@+id/btnGallery"
                     android:layout_width="0dp"
                     android:layout_weight="1"
@@ -115,7 +115,7 @@
                     android:drawableStart="@drawable/ic_image"
                     android:text="@string/appearance_pick_from_gallery" />
 
-                <com.twoeightnine.root.xvii.uikit.XviiButton
+                <ru.dm1sh.xix.uikit.XviiButton
                     android:id="@+id/btnColor"
                     android:layout_width="0dp"
                     android:layout_weight="1"
@@ -127,7 +127,7 @@
 
             </LinearLayout>
 
-            <com.twoeightnine.root.xvii.views.Stepper
+            <ru.dm1sh.xix.views.Stepper
                 android:id="@+id/stMessageSize"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -138,33 +138,33 @@
                 app:hint="@string/appearance_message_text_size_hint"
                 app:value="15" />
 
-            <com.twoeightnine.root.xvii.uikit.XviiLabel
+            <ru.dm1sh.xix.uikit.XviiLabel
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/appearance_functional" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchShowSeconds"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/show_seconds_hint"
                 android:text="@string/show_seconds" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchLowerTexts"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/use_lowercase_hint"
                 android:text="@string/use_lowercase" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchShowStickers"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/show_stickers_hint"
                 android:text="@string/show_stickers" />
 
-            <com.twoeightnine.root.xvii.views.XviiSwitch
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchShowVoice"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -186,7 +186,7 @@
         android:elevation="12dp"
         tools:visibility="gone">
 
-        <com.twoeightnine.root.xvii.uikit.XviiLoader
+        <ru.dm1sh.xix.uikit.XviiLoader
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true" />
