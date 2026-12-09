@@ -30,12 +30,6 @@ to your data is not performed in any other cases
 xix uses camera for attaching photos to conversations and in case of regular entering wrong pin (if enabled).
 app does not use camera in any other cases and for any other goals.
 
-#### crash report
-clicking 'send report' you send application log to the configured upstream VK community in private messages. be sure that these
-logs do not break your privacy. for better debugging and better understanding of problems, the application log can
-contain user's preferences and settings (like notification settings, appearance settings, etc.). this
-information is never sent to third parties and is never used for other purposes than app maintenance.
-
 #### anonymous statistics
 xix does not collect any statistics and does not contain third-party trackers
 

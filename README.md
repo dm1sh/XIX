@@ -22,8 +22,8 @@ Get published builds from [xix GitHub releases](https://github.com/dm1sh/XIX/rel
 
 ## Compatibility and identity
 
-xix retains the inherited legacy VK authorization and messaging integration. Availability depends on VK and the account/application's permissions. The Android application ID is `ru.dm1sh.xix`. Android treats it as a separate installation from earlier versions, so existing app data does not migrate automatically. Builds signed with a different key cannot update an existing installation.
+xix retains the inherited legacy VK authorization and messaging integration. Availability depends on VK and the account/application's permissions. The Android application ID is `ru.dm1sh.xix`.
 
 ## License
 
-xix is distributed under the GNU General Public License, version 3 or later. See [LICENSE](LICENSE). Existing copyright notices and contributor attribution are retained.
+xix is distributed under the GNU General Public License, version 3 or later. See [LICENSE](LICENSE).

@@ -77,33 +77,9 @@
         android:layout_marginTop="4dp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_above="@+id/switchSend"
+        android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
         android:text="@string/restart" />
-
-    <ru.dm1sh.xix.views.XviiSwitch
-        android:id="@+id/switchSend"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:layout_margin="4dp"
-        android:gravity="center"
-        android:text="@string/restart_send_crash"
-        android:hint="@string/report_hint" />
-
-    <RelativeLayout
-        android:id="@+id/rlLoader"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/background_dark_alpha_bb"
-        android:visibility="gone">
-
-        <ru.dm1sh.xix.uikit.XviiLoader
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerInParent="true" />
-
-    </RelativeLayout>
 
 
 </RelativeLayout>
