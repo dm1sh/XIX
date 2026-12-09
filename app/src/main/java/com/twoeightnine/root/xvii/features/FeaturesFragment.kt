@@ -203,7 +203,7 @@ class FeaturesFragment : BaseFragment<FragmentFeaturesBinding>() {
     companion object {
 
 
-        const val GITHUB_URL = "https://github.com/twoeightnine/xvii"
+        const val GITHUB_URL = "https://github.com/dm1sh/XIX"
 
         const val EDIT_PROFILE_URL = "https://m.vk.com/edit"
 

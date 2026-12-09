@@ -37,7 +37,7 @@ android {
         versionName androidApp.versionName
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        project.ext.set("archivesBaseName", "xviii" + defaultConfig.versionName)
+        project.ext.set("archivesBaseName", "XIX-" + defaultConfig.versionName)
 
         javaCompileOptions {
             annotationProcessorOptions {
