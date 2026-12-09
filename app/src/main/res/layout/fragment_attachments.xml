@@ -22,8 +22,13 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
+    <Button android:id="@+id/searchAttachments"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/search_attachments" android:visibility="gone" />
+
     <ru.dm1sh.xix.views.XviiSwipeRefreshLayout
         android:id="@+id/swipeRefresh"
+        android:layout_below="@id/searchAttachments"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 

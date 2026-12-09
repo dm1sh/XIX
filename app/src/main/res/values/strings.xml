@@ -18,6 +18,12 @@
   -->
 
 <resources>
+    <string name="search_attachments">search attachments</string>
+    <string name="search_files">search file names</string>
+    <string name="search_links">search links</string>
+    <string name="search_attachments_hint">search the full attachment history</string>
+    <string name="search_attachments_matches">%1$d matches</string>
+    <string name="search_repeated_cursor">search stopped: VK repeated a page cursor</string>
     <string name="search_messages">search messages</string>
     <string name="search_messages_hint">search messages in VK</string>
     <string name="search_loading">searching…</string>
