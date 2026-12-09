@@ -33,6 +33,7 @@ import ru.dm1sh.xix.chats.attachments.AttachmentsInflater
 import ru.dm1sh.xix.chats.messages.Interaction
 import ru.dm1sh.xix.databinding.FragmentChatBinding
 import ru.dm1sh.xix.dialogs.fragments.DialogsForwardFragment
+import ru.dm1sh.xix.managers.Prefs
 import ru.dm1sh.xix.model.Wrapper
 import ru.dm1sh.xix.utils.applyCompletableSchedulers
 import ru.dm1sh.xix.utils.getDate
@@ -91,9 +92,9 @@ abstract class BaseMessagesFragment<VM : BaseMessagesViewModel> : BaseFragment<F
         initMultiAction()
         viewModel = ViewModelProviders.of(this, viewModelFactory)[getViewModelClass()]
         prepareViewModel()
-        adapter.startLoading()
+        if (Prefs.automaticNetwork) adapter.startLoading()
 
-        binding.progressBar.show()
+        if (Prefs.automaticNetwork) binding.progressBar.show() else binding.progressBar.hide()
         binding.xviiToolbar.isLifted = true
         binding.swipeContainer.setOnRefreshListener {
             loadMore(0)
@@ -105,7 +106,7 @@ abstract class BaseMessagesFragment<VM : BaseMessagesViewModel> : BaseFragment<F
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
         viewModel.getInteraction().observe(viewLifecycleOwner, ::updateMessages2)
-        viewModel.loadMessages()
+        if (Prefs.automaticNetwork) viewModel.loadMessages()
     }
 
     protected fun getSelectedMessageIds() = adapter.multiSelect

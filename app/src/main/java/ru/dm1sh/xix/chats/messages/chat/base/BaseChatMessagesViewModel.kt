@@ -189,7 +189,7 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     }
 
     private fun markAsRead(messageId: Int) {
-        if (Prefs.markAsRead && isShown) {
+        if (Prefs.automaticNetwork && Prefs.markAsRead && isShown) {
             api.markAsRead(peerId)
                     .subscribeSmart({
                         lastMarkedAsReadId = messageId

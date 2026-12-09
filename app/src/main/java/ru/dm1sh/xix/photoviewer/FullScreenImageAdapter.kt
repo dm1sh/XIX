@@ -93,7 +93,7 @@ class FullScreenImageAdapter(
         tivManager.saveTiv(position, imgDisplay)
         imgDisplay.callback = callback
 
-        imgDisplay.load(urls[position], placeholder = false) {
+        imgDisplay.load(urls[position], placeholder = false, explicit = true) {
             if (fromFile) {
                 var (width, height) = getImageSize(url)
                 val ratio = width.toFloat() / height.toFloat()

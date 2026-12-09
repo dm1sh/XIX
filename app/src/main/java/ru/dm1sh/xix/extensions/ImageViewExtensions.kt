@@ -23,11 +23,17 @@ import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import com.bumptech.glide.RequestBuilder
 import ru.dm1sh.xix.R
+import ru.dm1sh.xix.managers.Prefs
 import ru.dm1sh.xix.utils.ColorManager
 import ru.dm1sh.xix.uikit.extensions.load
 
-fun ImageView.load(url: String?, placeholder: Boolean = true,
+fun ImageView.load(url: String?, placeholder: Boolean = true, explicit: Boolean = false,
                    block: RequestBuilder<Drawable>.() -> RequestBuilder<Drawable> = { this }) {
+    if (!Prefs.automaticNetwork && !explicit && (url == null || url.startsWith("http://") || url.startsWith("https://"))) {
+        com.bumptech.glide.Glide.with(this).clear(this)
+        setImageResource(R.drawable.placeholder)
+        return
+    }
     val stubColorUrl = ColorManager.getPhotoStub()
     val placeholderColor = ContextCompat.getColor(context, R.color.placeholder)
     load(url, stubColorUrl, placeholderColor, placeholder, block)

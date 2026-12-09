@@ -59,7 +59,7 @@ class SearchViewModel(private val api: ApiService) : ViewModel() {
         if (q != currentQuery) return
         request?.dispose()
         if (q.isEmpty()) {
-            if (Prefs.suggestPeople) {
+            if (Prefs.suggestPeople && Prefs.automaticNetwork) {
                 request = api.searchUsers(q, User.FIELDS, COUNT, 0)
                         .subscribeSmart({ response ->
                             if (q == currentQuery) resultLiveData.value = Wrapper(ArrayList(response.items.map { createFromUser(it) }))

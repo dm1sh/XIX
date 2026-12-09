@@ -134,7 +134,7 @@ abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMe
         if (!peerId.matchesUserId()) {
             onOnlineChanged(Triple(false, 0, 0))
         }
-        if (peerId.matchesChatId()) {
+        if (Prefs.automaticNetwork && peerId.matchesChatId()) {
             viewModel.loadMembers()
         }
         binding.xviiToolbar.onClick = {
