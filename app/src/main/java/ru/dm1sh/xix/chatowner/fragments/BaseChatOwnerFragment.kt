@@ -67,6 +67,8 @@ import ru.dm1sh.xix.uikit.extensions.show
 
 abstract class BaseChatOwnerFragment<T : ChatOwner, VB : ViewBinding> : BaseFragment<VB>() {
 
+    private var openAvatarWhenLoaded = false
+
     private val peerId by lazy {
         arguments?.getInt(ARG_PEER_ID) ?: 0
     }
@@ -148,7 +150,7 @@ abstract class BaseChatOwnerFragment<T : ChatOwner, VB : ViewBinding> : BaseFrag
                 binding.root.findViewById<XviiSwitch>(R.id.swNotifications).isChecked = viewModel.getShowNotifications(getPeerId())
                 resetValues()
                 bindChatOwner(this as? T)
-                viewModel.loadPhotos(getPeerId(), getChatOwnerClass())
+                if (Prefs.automaticNetwork) viewModel.loadPhotos(getPeerId(), getChatOwnerClass())
             }
         } else {
             showError(context, data.error ?: "")
@@ -156,7 +158,12 @@ abstract class BaseChatOwnerFragment<T : ChatOwner, VB : ViewBinding> : BaseFrag
     }
 
     private fun onPhotosLoaded(photos: List<Photo>) {
-        if (photos.isNotEmpty()) {
+        if (openAvatarWhenLoaded) {
+            openAvatarWhenLoaded = false
+            if (photos.isNotEmpty()) ImageViewerActivity.viewImages(context, ArrayList(photos))
+            return
+        }
+        if (Prefs.automaticNetwork && photos.isNotEmpty()) {
             binding.root.findViewById<ImageView>(R.id.ivAvatar)?.postDelayed({
                 loadHighResWithAnimation(photos[0].getOptimalPhoto()?.url)
             }, 1000L)
@@ -169,6 +176,11 @@ abstract class BaseChatOwnerFragment<T : ChatOwner, VB : ViewBinding> : BaseFrag
     }
 
     private fun onAvatarClicked(v: View) {
+        if (!Prefs.automaticNetwork && viewModel.photos.value.isNullOrEmpty()) {
+            openAvatarWhenLoaded = true
+            viewModel.loadPhotos(peerId, getChatOwnerClass())
+            return
+        }
         viewModel.photos.value?.also { photos ->
             if (photos.isNotEmpty()) {
                 ImageViewerActivity.viewImages(context, ArrayList(photos))
