@@ -73,17 +73,7 @@ class DialogsViewModel(
     @SuppressLint("CheckResult")
     fun loadDialogs(offset: Int = 0) {
         if (!isOnline()) {
-            if (offset == 0) {
-                appDb.dialogsDao().getDialogs()
-                        .compose(applySingleSchedulers())
-                        .subscribe({ dialogs ->
-                            dialogsLiveData.value = Wrapper(ArrayList(dialogs))
-                        }, {
-                            it.printStackTrace()
-                            lw("error loading from cache: ${it.message}")
-                            dialogsLiveData.value = Wrapper(error = it.message)
-                        })
-            }
+            if (offset == 0) loadCachedDialogs()
             return
         }
 
@@ -104,6 +94,15 @@ class DialogsViewModel(
                     isLoadingDialogs.set(false)
                     handleEventQueue()
                 }, ::onErrorOccurred)
+    }
+
+    fun loadCachedDialogs() {
+        appDb.dialogsDao().getDialogs()
+                .compose(applySingleSchedulers())
+                .subscribe({ dialogs -> dialogsLiveData.value = Wrapper(ArrayList(dialogs)) }, {
+                    lw("error loading from cache: ${it.message}")
+                    dialogsLiveData.value = Wrapper(error = it.message)
+                })
     }
 
     fun readDialog(dialog: Dialog) {
@@ -185,7 +184,7 @@ class DialogsViewModel(
     }
 
     private fun setOffline() {
-        if (Prefs.beOffline) {
+        if (Prefs.automaticNetwork && Prefs.beOffline) {
             api.setOffline()
                     .subscribeSmart({}, {})
         }

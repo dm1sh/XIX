@@ -86,16 +86,6 @@
 
                 </LinearLayout>
 
-                <ImageView
-                    android:id="@+id/ivProfileEdit"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
-                    android:padding="12dp"
-                    android:src="@drawable/ic_settings"
-                    android:tag="main" />
-
                 <View
                     android:layout_marginStart="56dp"
                     android:layout_alignParentBottom="true"
@@ -196,20 +186,6 @@
                 android:layout_height="wrap_content"
                 app:itemTitle="@string/feedback"
                 app:itemIcon="@drawable/ic_support" />
-
-            <ru.dm1sh.xix.uikit.XviiItem
-                android:id="@+id/xiRate"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:itemTitle="@string/rate"
-                app:itemIcon="@drawable/ic_star" />
-
-            <ru.dm1sh.xix.uikit.XviiItem
-                android:id="@+id/xiShare"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:itemTitle="@string/share_on_wall"
-                app:itemIcon="@drawable/ic_share" />
 
             <ru.dm1sh.xix.uikit.XviiItem
                 android:id="@+id/xiPrivacy"

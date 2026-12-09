@@ -51,6 +51,13 @@
                 android:text="@string/general_stealth" />
 
             <ru.dm1sh.xix.views.XviiSwitch
+                android:id="@+id/switchAutomaticNetwork"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/automatic_network"
+                android:hint="@string/automatic_network_hint" />
+
+            <ru.dm1sh.xix.views.XviiSwitch
                 android:id="@+id/switchHideStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

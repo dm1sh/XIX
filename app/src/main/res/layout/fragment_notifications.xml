@@ -197,6 +197,13 @@
                     android:text="@string/other" />
 
                 <ru.dm1sh.xix.views.XviiSwitch
+                    android:id="@+id/switchLongPoll"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/longpoll_enabled"
+                    android:hint="@string/longpoll_enabled_hint" />
+
+                <ru.dm1sh.xix.views.XviiSwitch
                     android:id="@+id/switchStylizeNotifications"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

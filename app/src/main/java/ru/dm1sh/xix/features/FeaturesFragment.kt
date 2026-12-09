@@ -53,7 +53,6 @@ import ru.dm1sh.xix.uikit.paint
 import ru.dm1sh.xix.utils.BrowsingUtils
 import ru.dm1sh.xix.utils.LastSeenUtils
 import ru.dm1sh.xix.utils.LegalLinksUtils
-import ru.dm1sh.xix.utils.rate
 import ru.dm1sh.xix.utils.showError
 import ru.dm1sh.xix.utils.showToast
 import ru.dm1sh.xix.utils.stylize
@@ -86,8 +85,6 @@ class FeaturesFragment : BaseFragment<FragmentFeaturesBinding>() {
             xiScheduledMessages.setOnClickListener { startFragment<ScheduledMessagesFragment>() }
             xiJournal.setOnClickListener { startFragment<JournalFragment>() }
 
-            ivProfileEdit.paint(Munch.color.color50)
-            ivProfileEdit.setOnClickListener { BrowsingUtils.openUrl(context, EDIT_PROFILE_URL) }
             rlAccounts.setOnClickListener {
                 ChatOwnerFactory.launch(
                     context,
@@ -109,15 +106,7 @@ class FeaturesFragment : BaseFragment<FragmentFeaturesBinding>() {
             }
             xiSecurity.setOnClickListener { startFragment<SecurityFragment>() }
 
-            xiSupport.setOnClickListener {
-                ChatActivity.launch(
-                    context,
-                    -App.GROUP,
-                    getString(R.string.app_name)
-                )
-            }
-            xiRate.setOnClickListener { context?.also { rate(it) } }
-            xiShare.setOnClickListener { share() }
+            xiSupport.setOnClickListener { BrowsingUtils.openUrl(context, "$GITHUB_URL/issues") }
             xiPrivacy.setOnClickListener {
                 BrowsingUtils.openUrl(
                     context,
@@ -153,7 +142,7 @@ class FeaturesFragment : BaseFragment<FragmentFeaturesBinding>() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.setOfflineIfNeededAndUpdateLastSeen()
+        if (Prefs.automaticNetwork) viewModel.setOfflineIfNeededAndUpdateLastSeen()
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {

@@ -18,6 +18,7 @@
 
 package ru.dm1sh.xix.chats.attachments.stickersemoji
 
+import ru.dm1sh.xix.managers.Prefs
 import ru.dm1sh.xix.App
 import ru.dm1sh.xix.lg.L
 import ru.dm1sh.xix.network.ApiService
@@ -62,7 +63,7 @@ class StickersEmojiRepository {
         // load from db
         val fromDb = loadStickersFromDb()
                 .flatMap { stickers ->
-                    if (stickers.isEmpty()) { // if empty, load from net
+                    if (stickers.isEmpty() && Prefs.automaticNetwork) { // if empty, load from net
                         loadFromNetAndCache()
                     } else { // else continue with data from db
                         Single.just(stickers)

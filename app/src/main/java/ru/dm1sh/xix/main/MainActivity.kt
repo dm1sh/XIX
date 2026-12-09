@@ -81,7 +81,7 @@ class MainActivity : BaseActivity() {
             bottomNavView.selectedItemId = R.id.menu_dialogs
 
             startNotificationAlarm(this@MainActivity)
-            apiUtils.trackVisitor()
+            if (Prefs.automaticNetwork) apiUtils.trackVisitor()
             bottomNavView.paint(Munch.color.color)
             StatTool.get()?.incLaunch()
 

@@ -31,6 +31,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.CompoundButton
 import ru.dm1sh.xix.BuildConfig
+import ru.dm1sh.xix.background.longpoll.services.NotificationService
+import ru.dm1sh.xix.utils.startNotificationService
 import ru.dm1sh.xix.base.BaseFragment
 import ru.dm1sh.xix.base.FragmentPlacementActivity.Companion.startFragment
 import ru.dm1sh.xix.databinding.FragmentNotificationsBinding
@@ -77,6 +79,12 @@ class NotificationsFragment : BaseFragment<FragmentNotificationsBinding>() {
             switchVibrateChats.isEnabled = false
             switchSoundChats.isEnabled = false
             switchContentChats.isEnabled = false
+        }
+
+        switchLongPoll.isChecked = Prefs.longPollEnabled
+        switchLongPoll.onCheckedListener = CompoundButton.OnCheckedChangeListener { _, enabled ->
+            Prefs.longPollEnabled = enabled
+            context?.let { if (enabled) startNotificationService(it) else NotificationService.stop(it) }
         }
 
         switchMentionsMe.isChecked = Prefs.mentionsYou

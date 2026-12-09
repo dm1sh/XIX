@@ -26,6 +26,8 @@ import android.view.ViewGroup
 import android.widget.CompoundButton
 import androidx.fragment.app.viewModels
 import ru.dm1sh.xix.R
+import ru.dm1sh.xix.background.longpoll.services.NotificationService
+import ru.dm1sh.xix.utils.startNotificationService
 import ru.dm1sh.xix.base.BaseFragment
 import ru.dm1sh.xix.databinding.FragmentGeneralBinding
 import ru.dm1sh.xix.managers.Prefs
@@ -78,6 +80,11 @@ class GeneralFragment : BaseFragment<FragmentGeneralBinding>() {
 
     private fun initSwitches() {
         binding.apply {
+            switchAutomaticNetwork.isChecked = Prefs.automaticNetwork
+            switchAutomaticNetwork.onCheckedListener = CompoundButton.OnCheckedChangeListener { _, enabled ->
+                Prefs.automaticNetwork = enabled
+                context?.let { if (enabled) startNotificationService(it) else NotificationService.stop(it) }
+            }
             switchOffline.isChecked = Prefs.beOffline
             switchOnline.isChecked = Prefs.beOnline
             switchHideStatus.isChecked = Prefs.hideStatus

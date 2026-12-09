@@ -53,6 +53,8 @@ class SendMessageWorker(
     lateinit var appDb: AppDb
 
     override fun doWork(): Result {
+        // Preserve the pending job until automatic network access is re-enabled.
+        if (!Prefs.automaticNetwork) return Result.retry()
         val scheduledMessageId = inputData.getInt(ARG_MESSAGE_ID, NO_ID)
 
         if (scheduledMessageId == NO_ID) {

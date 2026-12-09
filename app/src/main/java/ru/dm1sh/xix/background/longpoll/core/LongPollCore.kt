@@ -67,7 +67,8 @@ class LongPollCore(private val context: Context) {
 
     private val unreadMessages = hashMapOf<Int, ArrayList<String>>()
     private val disposables = CompositeDisposable()
-    private var isRunning = false
+    @Volatile private var stopped = false
+    @Volatile private var isRunning = false
 
     @Inject
     lateinit var api: ApiService
@@ -81,10 +82,11 @@ class LongPollCore(private val context: Context) {
         isRunning = false
         runningCoreId = coreId
         l("launched core ...${coreId % 1000}")
-        while (true) {
-            while (isRunning) {
+        while (!stopped) {
+            while (isRunning && !stopped) {
                 Thread.sleep(WAIT_DELAY)
             }
+            if (stopped) return
             getUpdates()
 
             doOnNotCurrentCore {
@@ -365,6 +367,7 @@ class LongPollCore(private val context: Context) {
     }
 
     fun onDestroy() {
+        stopped = true
         disposables.dispose()
         isRunning = false
         l("service destroyed")

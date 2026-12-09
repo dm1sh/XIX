@@ -135,7 +135,7 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     fun getActivity() = (activityLiveData as LiveData<String>)
 
     protected fun setOffline() {
-        if (Prefs.beOffline) {
+        if (Prefs.automaticNetwork && Prefs.beOffline) {
             api.setOffline()
                     .subscribeSmart({}, {})
         }

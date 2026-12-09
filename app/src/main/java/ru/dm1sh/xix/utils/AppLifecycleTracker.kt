@@ -51,7 +51,7 @@ class AppLifecycleTracker : Application.ActivityLifecycleCallbacks {
             PinActivity.launch(context, PinActivity.Action.ENTER)
         }
 
-        if (Prefs.beOnline) {
+        if (Prefs.automaticNetwork && Prefs.beOnline) {
             startOnline()
         }
     }
@@ -94,6 +94,7 @@ class AppLifecycleTracker : Application.ActivityLifecycleCallbacks {
         initApiIfNeeded()
         L.tag(TAG_ONLINE).log("start")
         disposable = Flowable.interval(0L, ONLINE_INTERVAL, TimeUnit.SECONDS)
+                .filter { Prefs.automaticNetwork }
                 .flatMap {
                     api.setOnline()
                 }

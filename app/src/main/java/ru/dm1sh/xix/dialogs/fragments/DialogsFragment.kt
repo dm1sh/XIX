@@ -35,6 +35,7 @@ import ru.dm1sh.xix.chats.messages.chat.usual.ChatActivity
 import ru.dm1sh.xix.databinding.FragmentDialogsBinding
 import ru.dm1sh.xix.dialogs.adapters.DialogsAdapter
 import ru.dm1sh.xix.dialogs.viewmodels.DialogsViewModel
+import ru.dm1sh.xix.managers.Prefs
 import ru.dm1sh.xix.model.Wrapper
 import ru.dm1sh.xix.utils.AppBarLifter
 import ru.dm1sh.xix.utils.FakeData
@@ -89,8 +90,12 @@ open class DialogsFragment : BaseFragment<FragmentDialogsBinding>() {
         viewModel = ViewModelProviders.of(this, viewModelFactory)[DialogsViewModel::class.java]
         viewModel.getDialogs().observe(viewLifecycleOwner, Observer(::updateDialogs))
         viewModel.getTypingPeerIds().observe(viewLifecycleOwner) { adapter.typingPeerIds = it }
-        viewModel.loadDialogs()
-        adapter.startLoading()
+        if (Prefs.automaticNetwork) {
+            viewModel.loadDialogs()
+            adapter.startLoading()
+        } else {
+            viewModel.loadCachedDialogs()
+        }
 
         LegalAlertDialog(requireContext()).showIfNotAccepted()
     }

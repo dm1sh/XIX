@@ -32,6 +32,7 @@ import ru.dm1sh.xix.chatowner.ChatOwnerFactory
 import ru.dm1sh.xix.databinding.FragmentFriendsBinding
 import ru.dm1sh.xix.friends.adapters.FriendsAdapter
 import ru.dm1sh.xix.friends.viewmodel.FriendsViewModel
+import ru.dm1sh.xix.managers.Prefs
 import ru.dm1sh.xix.model.User
 import ru.dm1sh.xix.model.Wrapper
 import ru.dm1sh.xix.utils.AppBarLifter
@@ -59,10 +60,10 @@ class FriendsFragment : BaseFragment<FragmentFriendsBinding>() {
         App.appComponent?.inject(this)
         viewModel = ViewModelProviders.of(this, viewModelFactory)[FriendsViewModel::class.java]
 
-        adapter.startLoading()
+        if (Prefs.automaticNetwork) adapter.startLoading()
 
         binding.apply {
-            progressBar.show()
+            if (Prefs.automaticNetwork) progressBar.show() else progressBar.hide()
             rvFriends.layoutManager = LinearLayoutManager(context)
             rvFriends.adapter = adapter
             rvFriends.addOnScrollListener(AppBarLifter(xviiToolbar))
@@ -79,7 +80,7 @@ class FriendsFragment : BaseFragment<FragmentFriendsBinding>() {
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
         viewModel.getFriends().observe(viewLifecycleOwner, ::updateFriends)
-        viewModel.loadFriends()
+        if (Prefs.automaticNetwork) viewModel.loadFriends()
     }
 
     private fun updateFriends(data: Wrapper<ArrayList<User>>) {

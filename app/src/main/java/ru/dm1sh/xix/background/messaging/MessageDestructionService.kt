@@ -24,6 +24,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import ru.dm1sh.xix.managers.Prefs
 import ru.dm1sh.xix.App
 import ru.dm1sh.xix.R
 import ru.dm1sh.xix.lg.L
@@ -53,8 +54,8 @@ class MessageDestructionService : Service() {
                 .map { timeToLive - it }
                 .map { it.toInt() }
                 .subscribe { remain ->
-                    updateNotification(messageId, remain)
-                    if (remain == 0) {
+                    updateNotification(messageId, remain.coerceAtLeast(0))
+                    if (remain <= 0 && Prefs.automaticNetwork) {
                         doDestruction(messageId)
                     }
                 }

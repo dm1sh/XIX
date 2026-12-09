@@ -37,6 +37,9 @@ object Prefs {
     private const val FAKE_APP_TYPE = "fakeAppType"
     private const val MASK_VOICE = "maskVoice"
 
+    private const val LONGPOLL_ENABLED = "longpollEnabled"
+    private const val AUTOMATIC_NETWORK = "automaticNetwork"
+
     //general
     private const val BE_OFFLINE = "beOffline"
     private const val BE_ONLINE = "beOnline"
@@ -94,6 +97,14 @@ object Prefs {
     private val data: SharedPreferences by lazy {
         App.context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
     }
+
+    var longPollEnabled: Boolean
+        get() = data.getBoolean(LONGPOLL_ENABLED, true)
+        set(value) = data.edit().putBoolean(LONGPOLL_ENABLED, value).apply()
+
+    var automaticNetwork: Boolean
+        get() = data.getBoolean(AUTOMATIC_NETWORK, true)
+        set(value) = data.edit().putBoolean(AUTOMATIC_NETWORK, value).apply()
 
     var pin: String
         get() = data.getString(PIN, "") ?: ""

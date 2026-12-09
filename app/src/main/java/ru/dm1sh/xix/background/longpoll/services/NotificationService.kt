@@ -24,6 +24,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.IBinder
 import ru.dm1sh.xix.background.longpoll.core.LongPollCore
+import ru.dm1sh.xix.managers.Prefs
 
 
 class NotificationService : Service() {
@@ -31,6 +32,7 @@ class NotificationService : Service() {
     companion object {
 
         fun launch(context: Context, intent: Intent = Intent(context, NotificationService::class.java)) {
+            if (!Prefs.longPollEnabled || !Prefs.automaticNetwork) return
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
             } else {
@@ -46,6 +48,10 @@ class NotificationService : Service() {
     private var core: LongPollCore? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!Prefs.longPollEnabled || !Prefs.automaticNetwork) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
         val core = LongPollCore(applicationContext)
         Thread {
             core.run(intent)
@@ -58,7 +64,7 @@ class NotificationService : Service() {
     override fun onDestroy() {
         core?.onDestroy()
         super.onDestroy()
-        launch(applicationContext)
+        if (Prefs.longPollEnabled && Prefs.automaticNetwork) launch(applicationContext)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

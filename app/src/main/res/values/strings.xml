@@ -18,6 +18,10 @@
   -->
 
 <resources>
+    <string name="longpoll_enabled">background message service</string>
+    <string name="longpoll_enabled_hint">receive message updates and notifications in the background</string>
+    <string name="automatic_network">automatic updates</string>
+    <string name="automatic_network_hint">when off, pull to refresh; background updates, scheduled sends and self-destruction are paused</string>
     <string name="app_name" translatable="false">xix</string>
     <string name="about_app">about</string>
     <string name="settings">settings</string>
