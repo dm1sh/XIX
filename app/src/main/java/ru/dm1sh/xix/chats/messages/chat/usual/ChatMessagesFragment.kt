@@ -75,6 +75,10 @@ class ChatMessagesFragment : BaseChatMessagesFragment<ChatMessagesViewModel>() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
+            R.id.menu_search_messages -> {
+                startFragment<ru.dm1sh.xix.search.MessageSearchFragment>(ru.dm1sh.xix.search.MessageSearchFragment.createArgs(peerId))
+                true
+            }
             R.id.menu_attachments -> {
                 startFragment<AttachmentsFragment>(AttachmentsFragment.createArgs(peerId))
                 true

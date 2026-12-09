@@ -18,6 +18,12 @@
   -->
 
 <resources>
+    <string name="search_messages">search messages</string>
+    <string name="search_messages_hint">search messages in VK</string>
+    <string name="search_loading">searching…</string>
+    <string name="search_matches">%1$d messages loaded</string>
+    <string name="search_more">load more</string>
+    <string name="search_peer_too_large">this conversation ID is not yet supported</string>
     <string name="use_monet">material you accent</string>
     <string name="use_monet_hint">use the system wallpaper accent on android 12 and newer; restart required</string>
     <string name="longpoll_enabled">background message service</string>

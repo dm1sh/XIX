@@ -85,6 +85,11 @@ class MainActivity : BaseActivity() {
             bottomNavView.paint(Munch.color.color)
             StatTool.get()?.incLaunch()
 
+            ivMessageSearch.setOnClickListener {
+                startFragment<ru.dm1sh.xix.search.MessageSearchFragment>()
+            }
+            ivMessageSearch.paint(Munch.color.color)
+            ivMessageSearch.applyTopInsetMargin()
             ivSearch.setOnClickListener {
                 startFragment<SearchFragment>()
             }
@@ -124,6 +129,7 @@ class MainActivity : BaseActivity() {
         flDialogs.setVisible(menuId == R.id.menu_dialogs)
         flFeatures.setVisible(menuId == R.id.menu_features)
         ivSearch.setVisible(menuId != R.id.menu_features)
+        ivMessageSearch.setVisible(menuId == R.id.menu_dialogs)
     }
 
     override fun getStatusBarColor() = ContextCompat.getColor(this, R.color.status_bar)
