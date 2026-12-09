@@ -23,6 +23,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.widget.doOnTextChanged
 import androidx.lifecycle.ViewModelProviders
 import androidx.recyclerview.widget.LinearLayoutManager
 import ru.dm1sh.xix.App
@@ -63,7 +64,13 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>() {
         viewModel = ViewModelProviders.of(this, viewModelFactory)[SearchViewModel::class.java]
 
         binding.apply {
+            search.etSearch.doOnTextChanged { text, _, _, _ -> viewModel.onQueryChanged(text?.toString().orEmpty()) }
             search.etSearch.subscribeSearch(true, viewModel::search)
+            search.etSearch.setOnEditorActionListener { _, _, _ ->
+                viewModel.search(search.etSearch.text.toString())
+                activity?.let { hideKeyboard(it) }
+                true
+            }
             search.ivDelete.setOnClickListener { search.etSearch.setText("") }
             ivEmptyView.paint(Munch.color.color50)
 

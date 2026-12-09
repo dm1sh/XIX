@@ -31,39 +31,55 @@ import ru.dm1sh.xix.network.response.ListResponse
 import ru.dm1sh.xix.network.response.SearchConversationsResponse
 import ru.dm1sh.xix.utils.subscribeSmart
 import ru.dm1sh.xix.data.dialogs.Dialog
+import io.reactivex.disposables.Disposable
 import io.reactivex.Flowable
 import io.reactivex.functions.Function3
 import javax.inject.Inject
 
 class SearchViewModel(private val api: ApiService) : ViewModel() {
 
+    private var request: Disposable? = null
+    private var currentQuery = ""
+
+    fun onQueryChanged(query: String) {
+        currentQuery = query
+        request?.dispose()
+    }
+
+    override fun onCleared() {
+        request?.dispose()
+        super.onCleared()
+    }
+
     private val resultLiveData = WrappedMutableLiveData<ArrayList<Dialog>>()
 
     fun getResult() = resultLiveData as WrappedLiveData<ArrayList<Dialog>>
 
     fun search(q: String) {
+        if (q != currentQuery) return
+        request?.dispose()
         if (q.isEmpty()) {
             if (Prefs.suggestPeople) {
-                api.searchUsers(q, User.FIELDS, COUNT, 0)
+                request = api.searchUsers(q, User.FIELDS, COUNT, 0)
                         .subscribeSmart({ response ->
-                            resultLiveData.value = Wrapper(ArrayList(response.items.map { createFromUser(it) }))
+                            if (q == currentQuery) resultLiveData.value = Wrapper(ArrayList(response.items.map { createFromUser(it) }))
                         }, { error ->
-                            resultLiveData.value = Wrapper(error = error)
+                            if (q == currentQuery) resultLiveData.value = Wrapper(error = error)
                         })
             } else {
                 resultLiveData.value = Wrapper(arrayListOf())
             }
         } else {
-            Flowable.zip(
+            request = Flowable.zip(
                     api.searchFriends(q, User.FIELDS, COUNT, 0),
                     api.searchUsers(q, User.FIELDS, COUNT, 0),
                     api.searchConversations(q, COUNT),
                     ResponseCombinerFunction()
             )
                     .subscribeSmart({ response ->
-                        resultLiveData.value = Wrapper(ArrayList(response.distinctBy { it.peerId }))
+                        if (q == currentQuery) resultLiveData.value = Wrapper(ArrayList(response.distinctBy { it.peerId }))
                     }, { error ->
-                        resultLiveData.value = Wrapper(error = error)
+                        if (q == currentQuery) resultLiveData.value = Wrapper(error = error)
                     })
         }
     }
