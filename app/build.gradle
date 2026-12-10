@@ -138,6 +138,7 @@ dependencies {
     implementation reactiveX.rxBinding
 
     kapt dagger.compiler
+    kaptTest "javax.annotation:javax.annotation-api:1.3.2"
     implementation dagger.dagger
     compileOnly dagger.jsr
 
