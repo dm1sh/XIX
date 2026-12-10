@@ -45,7 +45,7 @@ abstract class BaseAttachmentsAdapter<T : Any, VB : ViewBinding, VH : BaseAttach
     override fun bind(holder: VH, item: T) {
         (holder as? BaseAttachmentViewHolder<T, VB>)?.bind(item)
         holder.itemView.setOnLongClickListener {
-            val current = holder.bindingAdapterPosition
+            val current = holder.adapterPosition
             val selected = items.getOrNull(current)
             if (selected != null && onItemLongClick != null) {
                 onItemLongClick?.invoke(selected)
