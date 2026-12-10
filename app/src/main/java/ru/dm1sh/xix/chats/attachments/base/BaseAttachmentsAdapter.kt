@@ -31,7 +31,7 @@ abstract class BaseAttachmentsAdapter<T : Any, VB : ViewBinding, VH : BaseAttach
         loader: (Int) -> Unit
 ) : BaseReachAdapter<T, VH>(context, loader) {
 
-    var onItemLongClick: ((T) -> Unit)? = null
+    var onItemLongClick: ((Int) -> Unit)? = null
 
     abstract fun getViewHolder(binding: VB): BaseAttachmentViewHolder<T, VB>
 
@@ -48,7 +48,7 @@ abstract class BaseAttachmentsAdapter<T : Any, VB : ViewBinding, VH : BaseAttach
             val current = holder.adapterPosition
             val selected = items.getOrNull(current)
             if (selected != null && onItemLongClick != null) {
-                onItemLongClick?.invoke(selected)
+                onItemLongClick?.invoke(current)
                 true
             } else false
         }

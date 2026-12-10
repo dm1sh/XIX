@@ -39,9 +39,9 @@ abstract class BaseAttachmentsViewModel<T : Any>(protected val api: ApiService) 
 
     protected val attachmentsLiveData = WrappedMutableLiveData<ArrayList<T>>()
     private var startFrom: String? = null
-    private val sourceMessageIds = mutableMapOf<T, Long>()
+    private val sourceMessageIds = arrayListOf<Long>()
 
-    fun sourceMessageId(item: T): Long? = sourceMessageIds[item]
+    fun sourceMessageId(position: Int): Long? = sourceMessageIds.getOrNull(position)?.takeIf { it > 0L }
 
     var peerId: Int = 0
         set(value) {
@@ -70,17 +70,23 @@ abstract class BaseAttachmentsViewModel<T : Any>(protected val api: ApiService) 
 
     private fun onAttachmentsLoaded(response: AttachmentsResponse) {
         val existing = if (startFrom.isNullOrEmpty()) {
+            sourceMessageIds.clear()
             arrayListOf()
         } else {
             attachmentsLiveData.value?.data ?: arrayListOf()
         }
         startFrom = response.nextFrom
-        val attachments = response.items.mapNotNull { container ->
-            convert(container.attachment)?.also { item ->
-                if (container.messageId > 0L) sourceMessageIds.putIfAbsent(item, container.messageId)
+        // Preserve the existing per-page deduplication while keeping each displayed
+        // occurrence paired with the message it came from, including across pages.
+        val seen = mutableSetOf<T>()
+        response.items.forEach { container ->
+            val item = convert(container.attachment) ?: return@forEach
+            if (seen.add(item)) {
+                existing.add(item)
+                sourceMessageIds.add(container.messageId)
             }
-        }.distinct()
-        attachmentsLiveData.value = Wrapper(existing.apply { addAll(attachments) })
+        }
+        attachmentsLiveData.value = Wrapper(existing)
     }
 
     companion object {
