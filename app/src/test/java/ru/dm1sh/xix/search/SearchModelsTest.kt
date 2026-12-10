@@ -21,4 +21,12 @@ class SearchModelsTest {
         assertEquals(200000550652L, item.id)
         assertTrue(item.peerId > Int.MAX_VALUE)
     }
+    @Test fun searchUsesExplicitPeerTypeRatherThanNumericThreshold() {
+        val response = Gson().fromJson(
+            """{"items":[{"peer":{"id":200000550652,"type":"user"}}],"profiles":[{"id":200000550652,"first_name":"Large"}]}""",
+            SearchConversations::class.java)
+        assertEquals("Large", response.toResults().single().title)
+        assertEquals(200000550652L, response.toResults().single().peerId)
+    }
+
 }

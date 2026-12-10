@@ -32,6 +32,7 @@ import ru.dm1sh.xix.R
 import ru.dm1sh.xix.base.BaseFragment
 import ru.dm1sh.xix.chatowner.ChatOwnerFactory
 import ru.dm1sh.xix.databinding.FragmentSearchBinding
+import ru.dm1sh.xix.data.dialogs.Dialog
 import ru.dm1sh.xix.model.Wrapper
 import ru.dm1sh.xix.uikit.Munch
 import ru.dm1sh.xix.uikit.paint
@@ -104,7 +105,13 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>() {
         }
     }
 
-    private fun onLongClick(dialog: SearchResult) = Unit
+    private fun onLongClick(dialog: SearchResult) {
+        if (BuildConfig.DEBUG && dialog.peerId in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong()) {
+            val original = Dialog(dialog.peerId.toInt(), 0, dialog.title, dialog.photo, "", 0,
+                false, true, 0, dialog.isOnline, false, false, null)
+            NotificationUtils.showTestMessageNotification(requireContext(), original)
+        }
+    }
 
     private fun initRecycler() = with(binding) {
         rvSearch.layoutManager = LinearLayoutManager(context)
