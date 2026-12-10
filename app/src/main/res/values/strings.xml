@@ -18,6 +18,8 @@
   -->
 
 <resources>
+    <string name="search_context_read_only">message context (read only for large IDs)</string>
+    <string name="search_context_unavailable">message not found in the returned context</string>
     <string name="search_attachments">search attachments</string>
     <string name="search_files">search file names</string>
     <string name="search_links">search links</string>
