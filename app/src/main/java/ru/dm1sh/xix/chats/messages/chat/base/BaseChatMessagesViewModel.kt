@@ -106,7 +106,9 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
             if (field) {
                 val message = messages.lastOrNull()?.message ?: return
 
-                if (message.id != lastMarkedAsReadId) {
+                // An anchored history page is not necessarily the newest page.
+                // markAsRead(peer_id) without a bound would mark the entire dialog read.
+                if (historyAnchor == null && message.id != lastMarkedAsReadId) {
                     markAsRead(message.id)
                 }
             }
@@ -416,7 +418,7 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
                     val messages = if (olderAnchor != null)
                         ArrayList(loaded.filter { it.id.toLong() != olderAnchor }) else loaded
                     onMessagesLoaded(messages, offset)
-                    if (offset == 0 && messages.isNotEmpty()) {
+                    if (offset == 0 && historyAnchor == null && messages.isNotEmpty()) {
                         markAsRead(messages[0].id)
                     }
                 }, ::onErrorOccurred)
