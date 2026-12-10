@@ -39,17 +39,17 @@ class CryptoEngineUseCase(
     /**
      * the key for current [peerId]
      */
-    private val keysMap = hashMapOf<Long, ByteArray>()
+    private val keysMap = hashMapOf<Int, ByteArray>()
 
     /**
      * provides asymmetric key exchange
      */
-    private val dhMap = hashMapOf<Long, DiffieHellman>()
+    private val dhMap = hashMapOf<Int, DiffieHellman>()
 
     /**
      * peer ids for exchanges that are started but not yet finished
      */
-    private val pendingExchanges = arrayListOf<Long>()
+    private val pendingExchanges = arrayListOf<Int>()
 
     fun isNewExchange(keyEx: String): Boolean {
         return try {
@@ -63,20 +63,20 @@ class CryptoEngineUseCase(
     /**
      * used to check if [CryptoEngineUseCase] can be used
      */
-    fun isKeyRequired(peerId: Long): Boolean = try {
+    fun isKeyRequired(peerId: Int): Boolean = try {
         getKeyOrThrow(peerId)
         false
     } catch (e: IllegalStateException) {
         true
     }
 
-    fun isExchangeStarted(peerId: Long) = peerId in pendingExchanges
+    fun isExchangeStarted(peerId: Int) = peerId in pendingExchanges
 
     /**
      * check if [key] is set
      * @throws IllegalStateException if key is not set
      */
-    private fun getKeyOrThrow(peerId: Long): ByteArray {
+    private fun getKeyOrThrow(peerId: Int): ByteArray {
         return keysMap.getOrPut(peerId) {
             cryptoEngineRepo.getKeyOrNull(peerId)
                     ?: throw IllegalStateException("Key not found for peer $peerId!")
@@ -87,7 +87,7 @@ class CryptoEngineUseCase(
      * derives secure key from [userKey]
      * saves as [key] and into [cryptoEngineRepo]
      */
-    fun setKey(peerId: Long, userKey: String, save: Boolean = true) {
+    fun setKey(peerId: Int, userKey: String, save: Boolean = true) {
         val key = Pbkdf2HmacSha1.deriveFromKey(userKey)
         keysMap[peerId] = key
         if (save) {
@@ -109,7 +109,7 @@ class CryptoEngineUseCase(
      * @see [DiffieHellman.Data], [DiffieHellman]
      */
     @SuppressLint("CheckResult")
-    fun startExchange(peerId: Long): String {
+    fun startExchange(peerId: Int): String {
         val dh = DiffieHellman(safePrimeUseCase.loadSafePrime())
         dhMap[peerId] = dh
         val data = dh.getData()
@@ -121,7 +121,7 @@ class CryptoEngineUseCase(
      * supports exchange, receives [DiffieHellman.Data], obtains [key]
      * returns own public nonce
      */
-    fun supportExchange(peerId: Long, keyEx: String): String {
+    fun supportExchange(peerId: Int, keyEx: String): String {
         val dhData = unwrapKey(keyEx).deserialize()
         val dh = DiffieHellman(dhData)
         dhMap[peerId] = dh
@@ -132,7 +132,7 @@ class CryptoEngineUseCase(
     /**
      * finishes the exchange, receive other public nonce, obtains [key]
      */
-    fun finishExchange(peerId: Long, publicOtherWrapped: String) {
+    fun finishExchange(peerId: Int, publicOtherWrapped: String) {
         val publicOther = strToNum(unwrapKey(publicOtherWrapped))
         val dh = dhMap[peerId] ?: return
         dh.publicOther = publicOther
@@ -144,7 +144,7 @@ class CryptoEngineUseCase(
      * encrypts [message]
      * @return
      */
-    fun encrypt(peerId: Long, message: String): String {
+    fun encrypt(peerId: Int, message: String): String {
         val key = getKeyOrThrow(peerId)
 
         val enc = Cipher.encrypt(message.toByteArray(), key)
@@ -156,7 +156,7 @@ class CryptoEngineUseCase(
      * @return decrypted message, or null if corrupted
      * @throws IllegalStateException if key is not set
      */
-    fun decrypt(peerId: Long, message: String): String? {
+    fun decrypt(peerId: Int, message: String): String? {
         val key = getKeyOrThrow(peerId)
 
         val cipherResult = try {
@@ -173,7 +173,7 @@ class CryptoEngineUseCase(
      * encrypts content of [file] and saves it into new one
      * @return new file or null in case of failure
      */
-    fun encryptFile(peerId: Long, file: File): File? {
+    fun encryptFile(peerId: Int, file: File): File? {
         val key = getKeyOrThrow(peerId)
 
         val plainBytes = cryptoEngineFileSource.readFromFile(file) ?: return null
@@ -188,7 +188,7 @@ class CryptoEngineUseCase(
      * @return file in case of success, or null otherwise
      */
     @SuppressLint("CheckResult")
-    fun decryptFile(peerId: Long, file: File): File? {
+    fun decryptFile(peerId: Int, file: File): File? {
         val key = getKeyOrThrow(peerId)
 
         val cipherBytes = cryptoEngineFileSource.readFromFile(file) ?: return null
@@ -203,7 +203,7 @@ class CryptoEngineUseCase(
     /**
      * returns hash of key as its fingerprint
      */
-    fun getFingerPrint(peerId: Long): ByteArray = CryptoUtils.sha256(getKeyOrThrow(peerId))
+    fun getFingerPrint(peerId: Int): ByteArray = CryptoUtils.sha256(getKeyOrThrow(peerId))
 
     private fun <T> Cipher.Result.ifVerifiedOrNull(runnable: (ByteArray) -> T): T? {
         return when {
@@ -259,6 +259,6 @@ class CryptoEngineUseCase(
         /**
          * invoked when a key is set for [peerId]
          */
-        fun onKeySet(peerId: Long)
+        fun onKeySet(peerId: Int)
     }
 }

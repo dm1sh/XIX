@@ -55,7 +55,7 @@ class KeyExchangeHandler {
         if (!event.isOut()) {
             if (!crypto.isNewExchange(exchange)) {
                 l("receive exchange support: ${exchange.takeLast(8)}")
-                crypto.finishExchange(peerId.toLong(), exchange)
+                crypto.finishExchange(peerId, exchange)
             } else {
                 l("receive exchange: ${exchange.takeLast(8)}")
 
@@ -112,7 +112,7 @@ class KeyExchangeHandler {
             val exchangeText = intent.extras?.getString(ARG_EXCHANGE_TEXT) ?: return
             val peerId = intent.extras?.getInt(ARG_PEER_ID) ?: return
 
-            val ownKeys = CryptoEngine.common.supportExchange(peerId.toLong(), exchangeText)
+            val ownKeys = CryptoEngine.common.supportExchange(peerId, exchangeText)
             sendData(peerId, ownKeys)
             context?.also(NotificationUtils::hideAllExchangeNotifications)
         }
