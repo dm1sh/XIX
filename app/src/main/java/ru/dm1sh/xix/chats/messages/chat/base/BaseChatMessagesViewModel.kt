@@ -93,11 +93,6 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     private var historyAnchor: Long? = null
     private var historyRequest: Disposable? = null
 
-    override fun onCleared() {
-        historyRequest?.dispose()
-        super.onCleared()
-    }
-
     var peerId: Int = 0
         set(value) {
             if (field == 0) {
@@ -655,6 +650,7 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     }
 
     override fun onCleared() {
+        historyRequest?.dispose()
         super.onCleared()
         eventsDisposable.dispose()
         repo.destroy()
