@@ -14,6 +14,7 @@ import ru.dm1sh.xix.App
 import ru.dm1sh.xix.R
 import ru.dm1sh.xix.base.BaseFragment
 import ru.dm1sh.xix.databinding.FragmentMessageSearchBinding
+import ru.dm1sh.xix.chats.messages.chat.usual.ChatActivity
 import ru.dm1sh.xix.network.ApiService
 import ru.dm1sh.xix.utils.BrowsingUtils
 import ru.dm1sh.xix.utils.hideKeyboard
@@ -27,7 +28,7 @@ class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
     private var pending: Runnable? = null
     private var generation = 0
     private var query = ""
-    private val matches = arrayListOf<Pair<String, String>>()
+    private val matches = arrayListOf<Triple<String, String, Long>>()
     private val seenCursors = mutableSetOf<String>()
     private lateinit var listAdapter: ArrayAdapter<String>
     private val peerId get() = arguments?.getInt(ARG_PEER_ID) ?: 0
@@ -75,6 +76,13 @@ class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
         binding.results.setOnItemClickListener { _, _, index, _ ->
             matches.getOrNull(index)?.second?.let { BrowsingUtils.openUrl(context, it) }
         }
+        binding.results.setOnItemLongClickListener { _, _, index, _ ->
+            val id = matches.getOrNull(index)?.third ?: 0L
+            if (id > 0L) {
+                ChatActivity.openAtMessage(context, peerId, id)
+                true
+            } else false
+        }
     }
 
     private fun scan(cursor: String?, token: Int) {
@@ -93,8 +101,10 @@ class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
                 } else {
                     attachment.link?.let { (listOf(it.title, it.caption, it.url).filterNotNull().joinToString(" · ") to it.url.orEmpty()) }
                 }
-                if (item != null && item.first.contains(text, ignoreCase = true) && item.second.isNotBlank() && item !in matches) {
-                    matches.add(item)
+                if (item != null && item.first.contains(text, ignoreCase = true) && item.second.isNotBlank()) {
+                    val match = Triple(item.first, item.second, container.messageId)
+                    if (match in matches) return@forEach
+                    matches.add(match)
                     listAdapter.add(item.first)
                 }
             }

@@ -39,6 +39,9 @@ abstract class BaseAttachmentsViewModel<T : Any>(protected val api: ApiService) 
 
     protected val attachmentsLiveData = WrappedMutableLiveData<ArrayList<T>>()
     private var startFrom: String? = null
+    private val sourceMessageIds = mutableMapOf<T, Long>()
+
+    fun sourceMessageId(item: T): Long? = sourceMessageIds[item]
 
     var peerId: Int = 0
         set(value) {
@@ -61,6 +64,7 @@ abstract class BaseAttachmentsViewModel<T : Any>(protected val api: ApiService) 
     }
 
     fun reset() {
+        sourceMessageIds.clear()
         startFrom = null
     }
 
@@ -71,7 +75,11 @@ abstract class BaseAttachmentsViewModel<T : Any>(protected val api: ApiService) 
             attachmentsLiveData.value?.data ?: arrayListOf()
         }
         startFrom = response.nextFrom
-        val attachments = response.items.mapNotNull { convert(it.attachment) }.distinct()
+        val attachments = response.items.mapNotNull { container ->
+            convert(container.attachment)?.also { item ->
+                if (container.messageId > 0L) sourceMessageIds.putIfAbsent(item, container.messageId)
+            }
+        }.distinct()
         attachmentsLiveData.value = Wrapper(existing.apply { addAll(attachments) })
     }
 

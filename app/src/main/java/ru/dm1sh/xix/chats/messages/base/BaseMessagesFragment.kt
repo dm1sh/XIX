@@ -78,6 +78,8 @@ abstract class BaseMessagesFragment<VM : BaseMessagesViewModel> : BaseFragment<F
     abstract fun getAdapterSettings(): MessagesAdapter.Settings
 
     protected open fun prepareViewModel() {}
+    protected open fun initialMessageId(): Long = 0L
+    private var didScrollToTarget = false
 
     /**
      * handle 'scrolled to bottom' events
@@ -92,9 +94,9 @@ abstract class BaseMessagesFragment<VM : BaseMessagesViewModel> : BaseFragment<F
         initMultiAction()
         viewModel = ViewModelProviders.of(this, viewModelFactory)[getViewModelClass()]
         prepareViewModel()
-        if (Prefs.automaticNetwork) adapter.startLoading()
+        if (Prefs.automaticNetwork || initialMessageId() > 0L) adapter.startLoading()
 
-        if (Prefs.automaticNetwork) binding.progressBar.show() else binding.progressBar.hide()
+        if (Prefs.automaticNetwork || initialMessageId() > 0L) binding.progressBar.show() else binding.progressBar.hide()
         binding.xviiToolbar.isLifted = true
         binding.swipeContainer.setOnRefreshListener {
             loadMore(0)
@@ -106,7 +108,7 @@ abstract class BaseMessagesFragment<VM : BaseMessagesViewModel> : BaseFragment<F
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
         viewModel.getInteraction().observe(viewLifecycleOwner, ::updateMessages2)
-        if (Prefs.automaticNetwork) viewModel.loadMessages()
+        if (Prefs.automaticNetwork || initialMessageId() > 0L) viewModel.loadMessages()
     }
 
     protected fun getSelectedMessageIds() = adapter.multiSelect
@@ -144,6 +146,14 @@ abstract class BaseMessagesFragment<VM : BaseMessagesViewModel> : BaseFragment<F
                         }
                         isAtEnd -> {
                             binding.rvChatList.scrollToPosition(adapter.itemCount - 1)
+                        }
+                    }
+                    val target = initialMessageId()
+                    if (!didScrollToTarget && target > 0L) {
+                        val position = adapter.items.indexOfFirst { it.message.id.toLong() == target }
+                        if (position >= 0) {
+                            didScrollToTarget = true
+                            binding.rvChatList.post { binding.rvChatList.scrollToPosition(position) }
                         }
                     }
                 }

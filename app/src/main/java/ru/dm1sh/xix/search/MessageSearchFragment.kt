@@ -67,7 +67,7 @@ class MessageSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
             if (item.peerId !in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong()) {
                 binding.status.setText(R.string.search_peer_too_large)
             } else {
-                ChatActivity.launch(context, item.peerId.toInt(), "id${item.peerId}")
+                ChatActivity.openAtMessage(context, item.peerId.toInt(), item.id)
             }
         }
     }

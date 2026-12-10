@@ -68,6 +68,8 @@ import ru.dm1sh.xix.uikit.utils.ExtensionUtils
 abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMessagesFragment<VM>() {
 
     protected val peerId by lazy { arguments?.getInt(ARG_PEER_ID) ?: 0 }
+    private val targetMessageId by lazy { arguments?.getLong(ARG_TARGET_MESSAGE_ID, 0L) ?: 0L }
+    override fun initialMessageId(): Long = targetMessageId
     protected val title by lazy { arguments?.getString(ARG_TITLE) ?: "" }
     protected val photo by lazy { arguments?.getString(ARG_PHOTO) ?: "" }
     private val forwardedMessages by lazy { arguments?.getString(ARG_FORWARDED) }
@@ -99,6 +101,7 @@ abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMe
 
     override fun prepareViewModel() {
         viewModel.peerId = peerId
+        viewModel.initialMessageId = targetMessageId
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -431,6 +434,7 @@ abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMe
 
         const val MEMBERS_MAX = 5
 
+        const val ARG_TARGET_MESSAGE_ID = "targetMessageId"
         const val ARG_PEER_ID = "peerId"
         const val ARG_TITLE = "title"
         const val ARG_FORWARDED = "forwarded"

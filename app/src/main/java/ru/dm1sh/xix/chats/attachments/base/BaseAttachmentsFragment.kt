@@ -30,6 +30,7 @@ import ru.dm1sh.xix.R
 import ru.dm1sh.xix.base.BaseFragment
 import ru.dm1sh.xix.base.FragmentPlacementActivity.Companion.startFragment
 import ru.dm1sh.xix.search.AttachmentSearchFragment
+import ru.dm1sh.xix.chats.messages.chat.usual.ChatActivity
 import ru.dm1sh.xix.databinding.FragmentAttachmentsBinding
 import ru.dm1sh.xix.model.Wrapper
 import ru.dm1sh.xix.utils.showError
@@ -63,6 +64,9 @@ abstract class BaseAttachmentsFragment<T : Any, VB : ViewBinding> : BaseFragment
         viewModel = ViewModelProviders.of(this, viewModelFactory)[getViewModelClass()]
         viewModel.peerId = peerId
         initRecycler()
+        adapter.onItemLongClick = { item ->
+            viewModel.sourceMessageId(item)?.let { ChatActivity.openAtMessage(context, peerId, it) }
+        }
 
         adapter.startLoading()
 

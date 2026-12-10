@@ -88,6 +88,9 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     val mentionedMembers: LiveData<List<User>>
         get() = mentionedMembersLiveData
 
+    var initialMessageId: Long = 0L
+    private var historyAnchor: Long? = null
+
     var peerId: Int = 0
         set(value) {
             if (field == 0) {
@@ -392,7 +395,12 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     }
 
     override fun loadMessages(offset: Int) {
-        api.getMessages(peerId, COUNT, offset)
+        if (offset == 0) {
+            historyAnchor = initialMessageId.takeIf { it > 0L }
+            initialMessageId = 0L
+        }
+        val startOffset = if (historyAnchor != null) offset - ANCHOR_CONTEXT else offset
+        api.getMessages(peerId, COUNT, startOffset, startMessageId = historyAnchor)
                 .map { convert(it) }
                 .subscribeSmart({ messages ->
                     onMessagesLoaded(messages, offset)
@@ -643,6 +651,7 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     }
 
     companion object {
+        private const val ANCHOR_CONTEXT = 20
 
         val USER_ALL = User(
                 domain = "all",

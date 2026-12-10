@@ -49,7 +49,7 @@ class ChatActivity : ContentActivity() {
             isPinned = false,
             alias = null
         )
-        return ChatMessagesFragment.newInstance(dialog, forwarded, shareText, shareImages)
+        return ChatMessagesFragment.newInstance(dialog, forwarded, shareText, shareImages, args?.getLong(TARGET_MESSAGE_ID, 0L) ?: 0L)
     }
 
     override fun getDraggableBottomMargin(): Int = 200
@@ -57,6 +57,7 @@ class ChatActivity : ContentActivity() {
     override fun getNavigationBarColor() = Color.TRANSPARENT
 
     companion object {
+        const val TARGET_MESSAGE_ID = "targetMessageId"
         const val DIALOG = "dialog"
         const val FORWARDED = "forwarded"
         const val SHARE_TEXT = "shareText"
@@ -104,7 +105,7 @@ class ChatActivity : ContentActivity() {
 
         fun launch(context: Context?, dialog: Dialog,
                    forwarded: String? = null, shareText: String? = null,
-                   shareImages: List<String> = emptyList()) {
+                   shareImages: List<String> = emptyList(), targetMessageId: Long = 0L) {
             context ?: return
 
             context.startActivity(Intent(context, ChatActivity::class.java).apply {
@@ -118,8 +119,15 @@ class ChatActivity : ContentActivity() {
                     putStringArrayListExtra(SHARE_IMAGE, ArrayList(shareImages))
                 }
                 putExtra(DIALOG, dialog)
+                if (targetMessageId > 0L) putExtra(TARGET_MESSAGE_ID, targetMessageId)
                 flags = flags or Intent.FLAG_ACTIVITY_CLEAR_TOP
             })
+        }
+
+        fun openAtMessage(context: Context?, peerId: Int, messageId: Long) {
+            if (messageId <= 0L) return
+            val dialog = Dialog(peerId, 0, "id$peerId", null, "", 0, false, true, 0, false, false, false, null)
+            launch(context, dialog, targetMessageId = messageId)
         }
 
         fun launch(context: Context?, user: User) {

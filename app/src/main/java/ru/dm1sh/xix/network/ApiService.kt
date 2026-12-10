@@ -62,7 +62,8 @@ interface ApiService {
             @Query("peer_id") peerId: Int,
             @Query("count") count: Int,
             @Query("offset") offset: Int = 0,
-            @Query("fields") fields: String = User.FIELDS
+            @Query("fields") fields: String = User.FIELDS,
+            @Query("start_message_id") startMessageId: Long? = null
     ): Flowable<BaseResponse<MessagesHistoryResponse>>
 
     @GET("messages.getHistory")

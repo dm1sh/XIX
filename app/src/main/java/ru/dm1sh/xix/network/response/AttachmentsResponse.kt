@@ -30,7 +30,7 @@ class AttachmentsResponse {
 
     inner class AttachmentsContainer {
         @SerializedName("message_id")
-        var messageId: Int = 0
+        var messageId: Long = 0L
         var attachment: Attachment? = null
     }
 

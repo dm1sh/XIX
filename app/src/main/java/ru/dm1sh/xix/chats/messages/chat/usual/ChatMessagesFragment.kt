@@ -105,10 +105,12 @@ class ChatMessagesFragment : BaseChatMessagesFragment<ChatMessagesViewModel>() {
     companion object {
 
         fun newInstance(dialog: Dialog, forwarded: String? = null,
-                        shareText: String? = null, shareImages: List<String> = emptyList()): ChatMessagesFragment {
+                        shareText: String? = null, shareImages: List<String> = emptyList(),
+                        targetMessageId: Long = 0L): ChatMessagesFragment {
             val fragment = ChatMessagesFragment()
             fragment.arguments = Bundle().apply {
                 putInt(ARG_PEER_ID, dialog.peerId)
+                if (targetMessageId > 0L) putLong(ARG_TARGET_MESSAGE_ID, targetMessageId)
                 putString(ARG_TITLE, dialog.aliasOrTitle)
                 putString(ARG_PHOTO, dialog.photo)
                 if (!forwarded.isNullOrEmpty()) {

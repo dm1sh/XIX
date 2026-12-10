@@ -31,6 +31,8 @@ abstract class BaseAttachmentsAdapter<T : Any, VB : ViewBinding, VH : BaseAttach
         loader: (Int) -> Unit
 ) : BaseReachAdapter<T, VH>(context, loader) {
 
+    var onItemLongClick: ((T) -> Unit)? = null
+
     abstract fun getViewHolder(binding: VB): BaseAttachmentViewHolder<T, VB>
 
     abstract fun inflateBinding(inflater: LayoutInflater, parent: ViewGroup, attachToParent: Boolean): VB
@@ -42,6 +44,14 @@ abstract class BaseAttachmentsAdapter<T : Any, VB : ViewBinding, VH : BaseAttach
 
     override fun bind(holder: VH, item: T) {
         (holder as? BaseAttachmentViewHolder<T, VB>)?.bind(item)
+        holder.itemView.setOnLongClickListener {
+            val current = holder.bindingAdapterPosition
+            val selected = items.getOrNull(current)
+            if (selected != null && onItemLongClick != null) {
+                onItemLongClick?.invoke(selected)
+                true
+            } else false
+        }
     }
 
     abstract class BaseAttachmentViewHolder<T, VB : ViewBinding>(private val binding: VB) : RecyclerView.ViewHolder(binding.root) {
