@@ -48,7 +48,9 @@ object CryptoEngine {
         )
     }
 
-    class OnePeerUseCase(private val peerId: Int) {
+    class OnePeerUseCase(private val peerId: Long) {
+
+        constructor(peerId: Int) : this(peerId.toLong())
 
         fun isKeyRequired() = common.isKeyRequired(peerId)
 

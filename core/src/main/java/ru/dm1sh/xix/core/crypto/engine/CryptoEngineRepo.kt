@@ -20,9 +20,9 @@ package ru.dm1sh.xix.core.crypto.engine
 
 interface CryptoEngineRepo {
 
-    fun getKeyOrNull(peerId: Int): ByteArray?
+    fun getKeyOrNull(peerId: Long): ByteArray?
 
-    fun setKey(peerId: Int, key: ByteArray)
+    fun setKey(peerId: Long, key: ByteArray)
 
     fun clearAll()
 

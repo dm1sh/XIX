@@ -24,3 +24,8 @@ private const val CONVERSION_RADIX = 36
 fun Int.toByteArray(): ByteArray = toString(CONVERSION_RADIX).toByteArray()
 
 fun ByteArray.toInt(): Int = String(this).toIntOrNull(CONVERSION_RADIX) ?: 0
+
+/** Uses the same radix representation as historic Int IDs, preserving encrypted keys. */
+fun Long.toByteArray(): ByteArray = toString(CONVERSION_RADIX).toByteArray()
+
+fun ByteArray.toLong(): Long = String(this).toLongOrNull(CONVERSION_RADIX) ?: 0L

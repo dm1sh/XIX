@@ -33,7 +33,7 @@ class PreferencesCryptoEngineRepo(
         context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
     }
 
-    override fun getKeyOrNull(peerId: Int): ByteArray? {
+    override fun getKeyOrNull(peerId: Long): ByteArray? {
         val prefKey = getPeerKey(peerId)
         return if (preferences.contains(prefKey)) {
             try {
@@ -46,7 +46,7 @@ class PreferencesCryptoEngineRepo(
         }
     }
 
-    override fun setKey(peerId: Int, key: ByteArray) {
+    override fun setKey(peerId: Long, key: ByteArray) {
         preferences.edit {
             putString(getPeerKey(peerId), cryptoEngineEncoder.encode(key))
         }
@@ -58,7 +58,7 @@ class PreferencesCryptoEngineRepo(
         }
     }
 
-    private fun getPeerKey(peerId: Int) = "peer$peerId"
+    private fun getPeerKey(peerId: Long) = "peer$peerId"
 
     companion object {
         private const val NAME = "cryptoStorage"
