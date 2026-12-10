@@ -67,14 +67,6 @@ interface ApiService {
     ): Flowable<BaseResponse<MessagesHistoryResponse>>
 
     @GET("messages.getHistory")
-    fun getLargeIdMessageContext(
-            @Query("peer_id") peerId: Long,
-            @Query("start_message_id") messageId: Long,
-            @Query("count") count: Int,
-            @Query("offset") offset: Int
-    ): Flowable<BaseResponse<ListResponse<ru.dm1sh.xix.search.MessageSearchItem>>>
-
-    @GET("messages.getHistory")
     fun getMessagesLite(
             @Query("peer_id") peerId: Int,
             @Query("count") count: Int,

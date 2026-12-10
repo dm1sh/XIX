@@ -21,10 +21,10 @@ package ru.dm1sh.xix.chats.messages.chat.usual
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.widget.Toast
+import ru.dm1sh.xix.R
 import androidx.fragment.app.Fragment
 import ru.dm1sh.xix.base.ContentActivity
-import ru.dm1sh.xix.base.FragmentPlacementActivity
-import ru.dm1sh.xix.search.LargeIdMessageContextFragment
 import ru.dm1sh.xix.chatowner.model.ChatOwner
 import ru.dm1sh.xix.model.User
 import ru.dm1sh.xix.data.dialogs.Dialog
@@ -129,8 +129,7 @@ class ChatActivity : ContentActivity() {
         fun openAtMessage(context: Context?, peerId: Int, messageId: Long) {
             if (messageId <= 0L) return
             if (messageId > Int.MAX_VALUE) {
-                FragmentPlacementActivity.launch(context, LargeIdMessageContextFragment::class.java,
-                    LargeIdMessageContextFragment.createArgs(peerId.toLong(), messageId))
+                context?.let { Toast.makeText(it, R.string.search_message_too_large, Toast.LENGTH_LONG).show() }
                 return
             }
             val dialog = Dialog(peerId, 0, "id$peerId", null, "", 0, false, true, 0, false, false, false, null)

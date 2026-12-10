@@ -13,12 +13,12 @@ import javax.inject.Inject
 import ru.dm1sh.xix.App
 import ru.dm1sh.xix.R
 import ru.dm1sh.xix.base.BaseFragment
-import ru.dm1sh.xix.base.FragmentPlacementActivity.Companion.startFragment
 import ru.dm1sh.xix.chats.messages.chat.usual.ChatActivity
 import ru.dm1sh.xix.databinding.FragmentMessageSearchBinding
 import ru.dm1sh.xix.network.ApiService
 import ru.dm1sh.xix.utils.hideKeyboard
 import ru.dm1sh.xix.utils.subscribeSmart
+import ru.dm1sh.xix.utils.showError
 
 /** VK message search. Requests and results are tied to the current query. */
 class MessageSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
@@ -65,8 +65,8 @@ class MessageSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
         binding.more.setOnClickListener { if (hasMore) search(entries.size, generation) }
         binding.results.setOnItemClickListener { _, _, index, _ ->
             val item = entries.getOrNull(index) ?: return@setOnItemClickListener
-            if (item.peerId !in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong() || item.id > Int.MAX_VALUE) {
-                startFragment<LargeIdMessageContextFragment>(LargeIdMessageContextFragment.createArgs(item.peerId, item.id))
+            if (item.peerId !in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong()) {
+                showError(context, getString(R.string.search_peer_too_large))
             } else {
                 ChatActivity.openAtMessage(context, item.peerId.toInt(), item.id)
             }

@@ -104,7 +104,6 @@ interface AppComponent {
     fun inject(searchFragment: SearchFragment)
     fun inject(messageSearchFragment: ru.dm1sh.xix.search.MessageSearchFragment)
     fun inject(attachmentSearchFragment: ru.dm1sh.xix.search.AttachmentSearchFragment)
-    fun inject(largeIdMessageContextFragment: ru.dm1sh.xix.search.LargeIdMessageContextFragment)
     fun inject(analyzeDialogFragment: AnalyzeDialogFragment)
     fun inject(pollFragment: PollFragment)
 
