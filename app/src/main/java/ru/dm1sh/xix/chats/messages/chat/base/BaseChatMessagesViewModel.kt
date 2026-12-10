@@ -20,6 +20,7 @@ package ru.dm1sh.xix.chats.messages.chat.base
 
 import android.annotation.SuppressLint
 import android.content.Context
+import io.reactivex.disposables.Disposable
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import ru.dm1sh.xix.App
@@ -90,6 +91,12 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
 
     var initialMessageId: Long = 0L
     private var historyAnchor: Long? = null
+    private var historyRequest: Disposable? = null
+
+    override fun onCleared() {
+        historyRequest?.dispose()
+        super.onCleared()
+    }
 
     var peerId: Int = 0
         set(value) {
@@ -397,6 +404,8 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     }
 
     override fun loadMessages(offset: Int) {
+        historyRequest?.dispose()
+        val previousAnchor = historyAnchor
         if (offset == 0) {
             historyAnchor = initialMessageId.takeIf { it > 0L }
             initialMessageId = 0L
@@ -412,7 +421,7 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
             else -> offset
         }
         val count = if (olderAnchor != null) COUNT + 1 else COUNT
-        api.getMessages(peerId, count, startOffset, startMessageId = startId)
+        historyRequest = api.getMessages(peerId, count, startOffset, startMessageId = startId)
                 .map { convert(it) }
                 .subscribeSmart({ loaded ->
                     val messages = if (olderAnchor != null)
@@ -421,7 +430,10 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
                     if (offset == 0 && historyAnchor == null && messages.isNotEmpty()) {
                         markAsRead(messages[0].id)
                     }
-                }, ::onErrorOccurred)
+                }, { error ->
+                    historyAnchor = previousAnchor
+                    onErrorOccurred(error)
+                })
     }
 
     fun onResume(lastMessage: Message? = null) {

@@ -270,8 +270,15 @@ class MessagesAdapter(context: Context,
                 message.replyMessage?.let { reply ->
                     val replyView = messageInflater.getRepliedMessageView(reply)
                     addView(replyView)
-                    ItemMessageRepliedBinding.bind(replyView).llRepliedMessage
-                            .stylizeAsMessage(level + paintDelta + 1)
+                    val replyContent = ItemMessageRepliedBinding.bind(replyView).llRepliedMessage
+                    replyContent.stylizeAsMessage(level + paintDelta + 1)
+                    if (settings.canJumpToReply && level == 0) {
+                        replyContent.setOnClickListener {
+                            if (multiSelectMode) onClick(wrappedMessage)
+                            else messageCallback.onReplyClicked(message, reply)
+                        }
+                        replyContent.setOnLongClickListener { onLongClick(wrappedMessage) }
+                    }
                 }
 
                 if (hasAttachments) {
@@ -501,6 +508,7 @@ class MessagesAdapter(context: Context,
     interface Callback {
         fun onClicked(message: Message)
         fun onUserClicked(userId: Int)
+        fun onReplyClicked(message: Message, reply: Message) {}
     }
 
     data class Settings(
@@ -509,7 +517,8 @@ class MessagesAdapter(context: Context,
             /**
              * if true forwarded messages shown as is. used in [DeepForwardedFragment]
              */
-            val fullDeepness: Boolean = false
+            val fullDeepness: Boolean = false,
+            val canJumpToReply: Boolean = false
     )
 
     companion object {

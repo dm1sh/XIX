@@ -79,7 +79,27 @@ abstract class BaseMessagesFragment<VM : BaseMessagesViewModel> : BaseFragment<F
 
     protected open fun prepareViewModel() {}
     protected open fun initialMessageId(): Long = 0L
-    private var didScrollToTarget = false
+    private var pendingScrollTarget: Long = 0L
+
+    protected fun scrollToMessage(messageId: Long): Boolean {
+        val position = adapter.items.indexOfFirst { it.message.id.toLong() == messageId }
+        if (position < 0) return false
+        val list = binding.rvChatList
+        list.post {
+            if (_binding?.rvChatList !== list) return@post
+            val currentPosition = adapter.items.indexOfFirst { it.message.id.toLong() == messageId }
+            if (currentPosition >= 0) {
+                (list.layoutManager as? LinearLayoutManager)
+                    ?.scrollToPositionWithOffset(currentPosition, list.height / 3)
+            }
+        }
+        return true
+    }
+
+    protected fun expectMessageAfterLoad(messageId: Long) {
+        pendingScrollTarget = messageId
+        binding.progressBar.show()
+    }
 
     /**
      * handle 'scrolled to bottom' events
@@ -94,6 +114,7 @@ abstract class BaseMessagesFragment<VM : BaseMessagesViewModel> : BaseFragment<F
         initMultiAction()
         viewModel = ViewModelProviders.of(this, viewModelFactory)[getViewModelClass()]
         prepareViewModel()
+        pendingScrollTarget = initialMessageId()
         if (Prefs.automaticNetwork || initialMessageId() > 0L) adapter.startLoading()
 
         if (Prefs.automaticNetwork || initialMessageId() > 0L) binding.progressBar.show() else binding.progressBar.hide()
@@ -118,6 +139,7 @@ abstract class BaseMessagesFragment<VM : BaseMessagesViewModel> : BaseFragment<F
         binding.swipeContainer.isRefreshing = false
         binding.progressBar.hide()
         if (data.data == null) {
+            pendingScrollTarget = 0L
             showError(context, data.error)
         }
         val interaction = data.data ?: return
@@ -148,12 +170,11 @@ abstract class BaseMessagesFragment<VM : BaseMessagesViewModel> : BaseFragment<F
                             binding.rvChatList.scrollToPosition(adapter.itemCount - 1)
                         }
                     }
-                    val target = initialMessageId()
-                    if (!didScrollToTarget && target > 0L) {
-                        val position = adapter.items.indexOfFirst { it.message.id.toLong() == target }
-                        if (position >= 0) {
-                            didScrollToTarget = true
-                            binding.rvChatList.post { binding.rvChatList.scrollToPosition(position) }
+                    if (firstLoad && pendingScrollTarget > 0L) {
+                        val target = pendingScrollTarget
+                        pendingScrollTarget = 0L
+                        if (!scrollToMessage(target)) {
+                            showError(context, getString(R.string.reply_message_unavailable))
                         }
                     }
                 }

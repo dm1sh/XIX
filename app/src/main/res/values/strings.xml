@@ -18,6 +18,7 @@
   -->
 
 <resources>
+    <string name="reply_message_unavailable">replied message is unavailable</string>
     <string name="search_attachments">search attachments</string>
     <string name="search_files">search file names</string>
     <string name="search_links">search links</string>

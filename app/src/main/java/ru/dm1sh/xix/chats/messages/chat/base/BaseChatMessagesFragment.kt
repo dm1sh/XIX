@@ -423,7 +423,8 @@ abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMe
     }
 
     override fun getAdapterSettings() = MessagesAdapter.Settings(
-            isImportant = false
+            isImportant = false,
+            canJumpToReply = true
     )
 
     override fun getAdapterCallback() = MessageCallback()
@@ -446,6 +447,19 @@ abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMe
     }
 
     inner class MessageCallback : MessagesAdapter.Callback {
+        override fun onReplyClicked(message: Message, reply: Message) {
+            val id = replyTargetId(peerId, reply.id, reply.peerId)
+            if (id == null) {
+                showError(context, getString(R.string.reply_message_unavailable))
+                return
+            }
+            if (!scrollToMessage(id)) {
+                expectMessageAfterLoad(id)
+                viewModel.initialMessageId = id
+                viewModel.loadMessages()
+            }
+        }
+
         override fun onClicked(message: Message) {
             val items = arrayListOf(
                     ContextPopupItem(R.drawable.ic_copy_popup, R.string.copy) {
