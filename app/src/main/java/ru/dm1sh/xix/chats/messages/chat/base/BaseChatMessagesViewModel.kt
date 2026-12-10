@@ -399,10 +399,22 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
             historyAnchor = initialMessageId.takeIf { it > 0L }
             initialMessageId = 0L
         }
-        val startOffset = if (historyAnchor != null) offset - ANCHOR_CONTEXT else offset
-        api.getMessages(peerId, COUNT, startOffset, startMessageId = historyAnchor)
+        // VK requires offset <= 0 whenever start_message_id is present. For later
+        // pages, anchor at the oldest loaded message and drop that duplicate.
+        val olderAnchor = if (historyAnchor != null && offset > 0)
+            messages.firstOrNull()?.message?.id?.toLong() else null
+        val startId = olderAnchor ?: historyAnchor
+        val startOffset = when {
+            olderAnchor != null -> 0
+            historyAnchor != null -> -ANCHOR_CONTEXT
+            else -> offset
+        }
+        val count = if (olderAnchor != null) COUNT + 1 else COUNT
+        api.getMessages(peerId, count, startOffset, startMessageId = startId)
                 .map { convert(it) }
-                .subscribeSmart({ messages ->
+                .subscribeSmart({ loaded ->
+                    val messages = if (olderAnchor != null)
+                        ArrayList(loaded.filter { it.id.toLong() != olderAnchor }) else loaded
                     onMessagesLoaded(messages, offset)
                     if (offset == 0 && messages.isNotEmpty()) {
                         markAsRead(messages[0].id)
