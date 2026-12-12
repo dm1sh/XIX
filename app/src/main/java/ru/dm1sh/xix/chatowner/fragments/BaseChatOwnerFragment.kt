@@ -36,6 +36,9 @@ import androidx.fragment.app.viewModels
 import androidx.viewbinding.ViewBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import ru.dm1sh.xix.R
+import android.view.MenuItem
+import ru.dm1sh.xix.base.FragmentPlacementActivity.Companion.startFragment
+import ru.dm1sh.xix.chats.attachments.attachments.AttachmentsFragment
 import ru.dm1sh.xix.base.BaseFragment
 import ru.dm1sh.xix.chatowner.ChatOwnerViewModel
 import ru.dm1sh.xix.chatowner.model.ChatOwner
@@ -123,6 +126,14 @@ abstract class BaseChatOwnerFragment<T : ChatOwner, VB : ViewBinding> : BaseFrag
     }
 
     @Suppress("UNCHECKED_CAST")
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.menu_attachments) {
+            if (peerId != 0) startFragment<AttachmentsFragment>(AttachmentsFragment.createArgs(peerId))
+            return true
+        }
+        return super.onOptionsItemSelected(item)
+    }
+
     protected fun getChatOwner(): T? = viewModel.chatOwner.value?.data as? T
 
     @Suppress("UNCHECKED_CAST")
