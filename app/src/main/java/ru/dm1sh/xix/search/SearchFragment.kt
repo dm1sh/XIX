@@ -78,7 +78,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>() {
             search.ivDelete.paint(Munch.color.colorDark(50))
             search.ivBack.paint(Munch.color.colorDark(50))
             search.ivBack.setOnClickListener { onBackPressed() }
-            search.rlSearch.background.paint(Munch.color.color20)
+            search.rlSearch.background.mutate().paint(Munch.color.color20)
 
             rvSearch.applyBottomInsetPadding()
             if (arguments?.getBoolean("embedded") != true) search.rlSearch.applyTopInsetMargin()

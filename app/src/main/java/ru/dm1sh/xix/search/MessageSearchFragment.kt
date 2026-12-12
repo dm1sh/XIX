@@ -67,7 +67,7 @@ class MessageSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
         binding.results.applyBottomInsetPadding()
         binding.status.visibility = View.GONE
         binding.more.visibility = View.GONE
-        binding.search.rlSearch.background.paint(Munch.color.color20)
+        binding.search.rlSearch.background.mutate().paint(Munch.color.color20)
         binding.search.ivDelete.paint(Munch.color.colorDark(50))
         binding.search.ivBack.paint(Munch.color.colorDark(50))
         binding.results.adapter = rows

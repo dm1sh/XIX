@@ -55,7 +55,7 @@ class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
         binding.results.adapter = listAdapter
         binding.search.etSearch.setHint(when (kind) { "doc" -> R.string.search_files; "link" -> R.string.search_links; else -> R.string.search_hint })
         binding.status.visibility = View.GONE
-        binding.search.rlSearch.background.paint(Munch.color.color20)
+        binding.search.rlSearch.background.mutate().paint(Munch.color.color20)
         binding.search.ivDelete.paint(Munch.color.colorDark(50))
         binding.search.ivBack.paint(Munch.color.colorDark(50))
         binding.search.ivBack.setOnClickListener { onBackPressed() }

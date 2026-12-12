@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import com.google.android.material.tabs.TabLayout
 import androidx.core.widget.doOnTextChanged
+import androidx.core.content.ContextCompat
 import ru.dm1sh.xix.uikit.paint
 import ru.dm1sh.xix.utils.hideKeyboard
 import ru.dm1sh.xix.R
@@ -22,7 +23,7 @@ class SearchHubFragment : BaseFragment<FragmentSearchHubBinding>() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         binding.search.rlSearch.applyTopInsetMargin()
-        binding.search.rlSearch.background.paint(Munch.color.color20)
+        binding.search.rlSearch.background.mutate().paint(Munch.color.color20)
         binding.search.ivDelete.paint(Munch.color.colorDark(50))
         binding.search.ivBack.paint(Munch.color.colorDark(50))
         binding.search.ivBack.setOnClickListener { onBackPressed() }
@@ -34,6 +35,7 @@ class SearchHubFragment : BaseFragment<FragmentSearchHubBinding>() {
             true
         }
         binding.tabs.setSelectedTabIndicatorColor(Munch.color.color)
+        binding.tabs.setTabTextColors(ContextCompat.getColor(requireContext(), R.color.minor_text), Munch.color.color)
         binding.tabs.addTab(binding.tabs.newTab().setText(R.string.search_tab_messages))
         binding.tabs.addTab(binding.tabs.newTab().setText(R.string.search_tab_contacts))
         binding.tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
