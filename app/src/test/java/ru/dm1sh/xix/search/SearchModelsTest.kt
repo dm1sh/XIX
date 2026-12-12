@@ -29,4 +29,15 @@ class SearchModelsTest {
         assertEquals(200000550652L, response.toResults().single().peerId)
     }
 
+    @Test fun messageSearchUsesSenderAndConversationMetadata() {
+        val response = Gson().fromJson(
+            """{"count":1,"items":[{"id":42,"peer_id":2000000007,"from_id":8,"text":"hello"}],"profiles":[{"id":8,"first_name":"Ada","photo_100":"avatar"}],"conversations":[{"peer":{"id":2000000007,"type":"chat"},"chat_settings":{"title":"Group"}}]}""",
+            MessageSearchResponse::class.java)
+        val row = response.toRows().single()
+        assertEquals("Ada", row.title)
+        assertEquals("avatar", row.photo)
+        assertEquals("Group", row.conversationTitle)
+        assertEquals("Group · hello", row.body)
+    }
+
 }

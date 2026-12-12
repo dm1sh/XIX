@@ -126,13 +126,13 @@ class ChatActivity : ContentActivity() {
             })
         }
 
-        fun openAtMessage(context: Context?, peerId: Int, messageId: Long) {
+        fun openAtMessage(context: Context?, peerId: Int, messageId: Long, title: String? = null, photo: String? = null) {
             if (messageId <= 0L) return
             if (messageId > Int.MAX_VALUE) {
                 context?.let { Toast.makeText(it, R.string.search_message_too_large, Toast.LENGTH_LONG).show() }
                 return
             }
-            val dialog = Dialog(peerId, 0, "id$peerId", null, "", 0, false, true, 0, false, false, false, null)
+            val dialog = Dialog(peerId, 0, title.orEmpty(), photo, "", 0, false, true, 0, false, false, false, null)
             launch(context, dialog, targetMessageId = messageId)
         }
 

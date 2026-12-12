@@ -148,13 +148,13 @@ interface ApiService {
     ): Flowable<BaseResponse<AttachmentsResponse>>
 
 
-    @GET("messages.search")
+    @GET("messages.search?extended=1&fields=photo_100")
     fun searchMessages(
             @Query("q") query: String,
             @Query("peer_id") peerId: Int?,
             @Query("count") count: Int,
             @Query("offset") offset: Int
-    ): Flowable<BaseResponse<ListResponse<ru.dm1sh.xix.search.MessageSearchItem>>>
+    ): Flowable<BaseResponse<ru.dm1sh.xix.search.MessageSearchResponse>>
 
     @GET("messages.searchConversations?extended=1")
     fun searchConversations(
