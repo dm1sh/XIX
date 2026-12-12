@@ -42,6 +42,7 @@ import ru.dm1sh.xix.friends.fragments.FriendsFragment
 import ru.dm1sh.xix.lg.L
 import ru.dm1sh.xix.managers.Prefs
 import ru.dm1sh.xix.search.SearchHubFragment
+import ru.dm1sh.xix.search.SearchFragment
 import ru.dm1sh.xix.uikit.Munch
 import ru.dm1sh.xix.uikit.paint
 import ru.dm1sh.xix.utils.ApiUtils
@@ -86,7 +87,8 @@ class MainActivity : BaseActivity() {
             StatTool.get()?.incLaunch()
 
             ivSearch.setOnClickListener {
-                startFragment<SearchHubFragment>()
+                if (bottomNavView.selectedItemId == R.id.menu_friends) startFragment<SearchFragment>()
+                else startFragment<SearchHubFragment>()
             }
             ivSearch.paint(Munch.color.color)
             ivSearch.applyTopInsetMargin()

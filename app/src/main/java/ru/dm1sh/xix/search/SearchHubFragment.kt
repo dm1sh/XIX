@@ -5,6 +5,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.google.android.material.tabs.TabLayout
+import androidx.core.widget.doOnTextChanged
+import ru.dm1sh.xix.uikit.paint
+import ru.dm1sh.xix.utils.hideKeyboard
 import ru.dm1sh.xix.R
 import ru.dm1sh.xix.base.BaseFragment
 import ru.dm1sh.xix.databinding.FragmentSearchHubBinding
@@ -18,7 +21,18 @@ class SearchHubFragment : BaseFragment<FragmentSearchHubBinding>() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.tabs.applyTopInsetMargin()
+        binding.search.rlSearch.applyTopInsetMargin()
+        binding.search.rlSearch.background.paint(Munch.color.color20)
+        binding.search.ivDelete.paint(Munch.color.colorDark(50))
+        binding.search.ivBack.paint(Munch.color.colorDark(50))
+        binding.search.ivBack.setOnClickListener { onBackPressed() }
+        binding.search.ivDelete.setOnClickListener { binding.search.etSearch.setText("") }
+        binding.search.etSearch.setText(savedInstanceState?.getString("query").orEmpty())
+        binding.search.etSearch.doOnTextChanged { text, _, _, _ -> updateQuery(text?.toString().orEmpty()) }
+        binding.search.etSearch.setOnEditorActionListener { _, _, _ ->
+            activity?.let { hideKeyboard(it) }
+            true
+        }
         binding.tabs.setSelectedTabIndicatorColor(Munch.color.color)
         binding.tabs.addTab(binding.tabs.newTab().setText(R.string.search_tab_messages))
         binding.tabs.addTab(binding.tabs.newTab().setText(R.string.search_tab_contacts))
@@ -45,9 +59,19 @@ class SearchHubFragment : BaseFragment<FragmentSearchHubBinding>() {
             transaction.add(R.id.searchContent, fragment, tag)
         }
         transaction.commitNow()
+        updateQuery(binding.search.etSearch.text?.toString().orEmpty())
+    }
+
+    private fun updateQuery(query: String) {
+        val tag = if (binding.tabs.selectedTabPosition == 0) "messages" else "contacts"
+        when (val child = childFragmentManager.findFragmentByTag(tag)) {
+            is MessageSearchFragment -> child.setQuery(query)
+            is SearchFragment -> child.setQuery(query)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("query", _binding?.search?.etSearch?.text?.toString().orEmpty())
         outState.putInt("selected", _binding?.tabs?.selectedTabPosition?.coerceAtLeast(0) ?: 0)
         super.onSaveInstanceState(outState)
     }

@@ -19,6 +19,8 @@ import ru.dm1sh.xix.network.ApiService
 import ru.dm1sh.xix.utils.hideKeyboard
 import ru.dm1sh.xix.utils.subscribeSmart
 import ru.dm1sh.xix.utils.showError
+import ru.dm1sh.xix.uikit.Munch
+import ru.dm1sh.xix.uikit.paint
 import ru.dm1sh.xix.uikit.extensions.applyTopInsetMargin
 import ru.dm1sh.xix.uikit.extensions.applyBottomInsetPadding
 
@@ -41,10 +43,14 @@ class MessageSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         App.appComponent?.inject(this)
+        if (arguments?.getBoolean("embedded") == true) binding.search.rlSearch.visibility = View.GONE
         if (arguments?.getBoolean("embedded") != true) binding.search.rlSearch.applyTopInsetMargin()
         binding.results.applyBottomInsetPadding()
         listAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_2, android.R.id.text1, arrayListOf<String>())
         binding.results.adapter = listAdapter
+        binding.search.rlSearch.background.paint(Munch.color.color20)
+        binding.search.ivDelete.paint(Munch.color.colorDark(50))
+        binding.search.ivBack.paint(Munch.color.colorDark(50))
         binding.search.ivBack.setOnClickListener { onBackPressed() }
         binding.search.ivDelete.setOnClickListener { binding.search.etSearch.setText("") }
         binding.search.etSearch.doOnTextChanged { text, _, _, _ ->
@@ -75,6 +81,11 @@ class MessageSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
                 ChatActivity.openAtMessage(context, item.peerId.toInt(), item.id)
             }
         }
+    }
+
+    fun setQuery(query: String) {
+        val input = _binding?.search?.etSearch ?: return
+        if (input.text.toString() != query) input.setText(query)
     }
 
     private fun search(offset: Int, token: Int) {

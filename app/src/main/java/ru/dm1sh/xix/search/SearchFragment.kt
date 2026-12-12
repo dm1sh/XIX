@@ -61,6 +61,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>() {
         super.onViewCreated(view, savedInstanceState)
         initRecycler()
         App.appComponent?.inject(this)
+        if (arguments?.getBoolean("embedded") == true) binding.search.rlSearch.visibility = View.GONE
         viewModel = ViewModelProviders.of(this, viewModelFactory)[SearchViewModel::class.java]
 
         binding.apply {
@@ -82,6 +83,11 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>() {
             rvSearch.applyBottomInsetPadding()
             if (arguments?.getBoolean("embedded") != true) search.rlSearch.applyTopInsetMargin()
         }
+    }
+
+    fun setQuery(query: String) {
+        val input = _binding?.search?.etSearch ?: return
+        if (input.text.toString() != query) input.setText(query)
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
