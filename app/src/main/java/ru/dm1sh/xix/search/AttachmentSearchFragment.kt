@@ -19,6 +19,8 @@ import ru.dm1sh.xix.network.ApiService
 import ru.dm1sh.xix.utils.BrowsingUtils
 import ru.dm1sh.xix.utils.hideKeyboard
 import ru.dm1sh.xix.utils.subscribeSmart
+import ru.dm1sh.xix.uikit.extensions.applyTopInsetMargin
+import ru.dm1sh.xix.uikit.extensions.applyBottomInsetPadding
 
 /** Searches all pages of a conversation's link or document history. */
 class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
@@ -40,6 +42,8 @@ class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         App.appComponent?.inject(this)
+        binding.search.rlSearch.applyTopInsetMargin()
+        binding.results.applyBottomInsetPadding()
         listAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, arrayListOf<String>())
         binding.results.adapter = listAdapter
         binding.search.etSearch.setHint(if (kind == "doc") R.string.search_files else R.string.search_links)

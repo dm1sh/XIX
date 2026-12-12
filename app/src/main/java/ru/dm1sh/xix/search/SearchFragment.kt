@@ -80,7 +80,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>() {
             search.rlSearch.background.paint(Munch.color.color20)
 
             rvSearch.applyBottomInsetPadding()
-            search.rlSearch.applyTopInsetMargin()
+            if (arguments?.getBoolean("embedded") != true) search.rlSearch.applyTopInsetMargin()
         }
     }
 

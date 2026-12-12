@@ -19,6 +19,8 @@ import ru.dm1sh.xix.network.ApiService
 import ru.dm1sh.xix.utils.hideKeyboard
 import ru.dm1sh.xix.utils.subscribeSmart
 import ru.dm1sh.xix.utils.showError
+import ru.dm1sh.xix.uikit.extensions.applyTopInsetMargin
+import ru.dm1sh.xix.uikit.extensions.applyBottomInsetPadding
 
 /** VK message search. Requests and results are tied to the current query. */
 class MessageSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
@@ -39,6 +41,8 @@ class MessageSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         App.appComponent?.inject(this)
+        if (arguments?.getBoolean("embedded") != true) binding.search.rlSearch.applyTopInsetMargin()
+        binding.results.applyBottomInsetPadding()
         listAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_2, android.R.id.text1, arrayListOf<String>())
         binding.results.adapter = listAdapter
         binding.search.ivBack.setOnClickListener { onBackPressed() }
