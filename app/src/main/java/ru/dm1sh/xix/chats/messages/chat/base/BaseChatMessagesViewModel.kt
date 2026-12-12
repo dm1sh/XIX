@@ -187,12 +187,21 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     }
 
     fun markAsRead(messageIds: List<Int>) {
+        val latestKnownId = messages.map { it.message.id }.filter { it > 0 }.maxOrNull()
+            ?: messageIds.maxOrNull() ?: return
         api.markAsRead(peerId)
-                .subscribeSmart({ _ ->
-                    messageIds.maxOrNull()?.also {
-                        lastMarkedAsReadId = it
+                .subscribeSmart({ result ->
+                    if (result == 1) {
+                        lastMarkedAsReadId = latestKnownId
+                        messages.forEach { wrapped ->
+                            if (!wrapped.message.isOut() && wrapped.message.id <= latestKnownId) wrapped.message.read = true
+                        }
+                        if (messages.isNotEmpty()) {
+                            interactionsLiveData.value = Wrapper(Interaction(Interaction.Type.UPDATE, 0, ArrayList(messages)))
+                        }
+                        EventBus.publishLongPollEventReceived(ReadIncomingEvent(peerId, latestKnownId))
                     }
-                }, {})
+                }, ::onErrorOccurred)
     }
 
     private fun markAsRead(messageId: Int) {

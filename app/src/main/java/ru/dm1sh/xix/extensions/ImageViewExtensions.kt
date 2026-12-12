@@ -19,6 +19,7 @@
 package ru.dm1sh.xix.extensions
 
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.ColorDrawable
 import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import com.bumptech.glide.RequestBuilder
@@ -31,7 +32,9 @@ fun ImageView.load(url: String?, placeholder: Boolean = true, explicit: Boolean 
                    block: RequestBuilder<Drawable>.() -> RequestBuilder<Drawable> = { this }) {
     if (!Prefs.automaticNetwork && !explicit && (url == null || url.startsWith("http://") || url.startsWith("https://"))) {
         com.bumptech.glide.Glide.with(this).clear(this)
-        setImageResource(R.drawable.placeholder)
+        // A shape drawable has no intrinsic dimensions; CircleImageView attempts
+        // to rasterize it at 0 x 0. A ColorDrawable uses its safe color path.
+        setImageDrawable(ColorDrawable(ContextCompat.getColor(context, R.color.placeholder)))
         return
     }
     val stubColorUrl = ColorManager.getPhotoStub()
