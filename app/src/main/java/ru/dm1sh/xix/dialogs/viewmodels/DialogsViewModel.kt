@@ -212,14 +212,14 @@ class DialogsViewModel(
         saveDialogAsync(dialog)
     }
 
-    private fun onReadStateChanged(peerId: Int, upToMessageId: Int? = null) {
+    private fun onReadStateChanged(peerId: Int, upToMessageId: Int? = null, outgoing: Boolean = false) {
         val dialog = dialogsLiveData.value?.data
                 ?.find { it.peerId == peerId } ?: return
         if (upToMessageId != null && dialog.messageId > upToMessageId) return
 
         with(dialog) {
-            if (!isOut) isRead = true
-            unreadCount = 0
+            if (isOut == outgoing) isRead = true
+            if (!outgoing) unreadCount = 0
         }
         notifyDialogsChanged()
         saveDialogAsync(dialog)
@@ -358,7 +358,7 @@ class DialogsViewModel(
         when (event) {
             is OnlineEvent -> onStatusChanged(event.userId, true)
             is OfflineEvent -> onStatusChanged(event.userId, false)
-            is ReadOutgoingEvent -> onReadStateChanged(event.peerId)
+            is ReadOutgoingEvent -> onReadStateChanged(event.peerId, event.mid, outgoing = true)
             is ReadIncomingEvent -> onReadStateChanged(event.peerId, event.mid)
             is NewMessageEvent -> onNewMessageAdded(event)
             is DeleteMessagesEvent -> onDialogRemoved(event.peerId)

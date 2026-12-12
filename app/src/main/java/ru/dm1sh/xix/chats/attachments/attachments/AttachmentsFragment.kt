@@ -38,6 +38,8 @@ import ru.dm1sh.xix.chats.attachments.photos.PhotoAttachmentsFragment
 import ru.dm1sh.xix.chats.attachments.videos.VideoAttachmentsFragment
 import ru.dm1sh.xix.databinding.FragmentAttachmentsHistoryBinding
 import ru.dm1sh.xix.uikit.base.adapters.BasePagerAdapter
+import ru.dm1sh.xix.uikit.Munch
+import ru.dm1sh.xix.uikit.paint
 
 class AttachmentsFragment : BaseFragment<FragmentAttachmentsHistoryBinding>() {
 
@@ -76,6 +78,7 @@ class AttachmentsFragment : BaseFragment<FragmentAttachmentsHistoryBinding>() {
         super.onCreateOptionsMenu(menu, inflater)
         menu.clear()
         inflater.inflate(R.menu.menu_attachment_search, menu)
+        menu.paint(Munch.color.color)
     }
 
     override fun onPrepareOptionsMenu(menu: Menu) {
