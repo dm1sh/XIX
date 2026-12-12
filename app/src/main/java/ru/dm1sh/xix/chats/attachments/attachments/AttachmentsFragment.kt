@@ -23,6 +23,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
+import android.view.MenuItem
+import androidx.viewpager.widget.ViewPager
+import ru.dm1sh.xix.base.FragmentPlacementActivity.Companion.startFragment
+import ru.dm1sh.xix.search.AttachmentSearchFragment
 import android.view.View
 import android.view.ViewGroup
 import ru.dm1sh.xix.R
@@ -62,12 +66,30 @@ class AttachmentsFragment : BaseFragment<FragmentAttachmentsHistoryBinding>() {
         binding.apply {
             viewPager.adapter = adapter
             xviiToolbar.setupWith(viewPager)
+            viewPager.addOnPageChangeListener(object : ViewPager.SimpleOnPageChangeListener() {
+                override fun onPageSelected(position: Int) { activity?.invalidateOptionsMenu() }
+            })
         }
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         super.onCreateOptionsMenu(menu, inflater)
         menu.clear()
+        inflater.inflate(R.menu.menu_attachment_search, menu)
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu) {
+        super.onPrepareOptionsMenu(menu)
+        menu.findItem(R.id.menu_attachment_search)?.isVisible = binding.viewPager.currentItem in 3..4
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.menu_attachment_search) {
+            val kind = when (binding.viewPager.currentItem) { 3 -> "link"; 4 -> "doc"; else -> return false }
+            startFragment<AttachmentSearchFragment>(AttachmentSearchFragment.createArgs(peerId, kind))
+            return true
+        }
+        return super.onOptionsItemSelected(item)
     }
 
     companion object {

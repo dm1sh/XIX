@@ -28,8 +28,6 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.viewbinding.ViewBinding
 import ru.dm1sh.xix.R
 import ru.dm1sh.xix.base.BaseFragment
-import ru.dm1sh.xix.base.FragmentPlacementActivity.Companion.startFragment
-import ru.dm1sh.xix.search.AttachmentSearchFragment
 import ru.dm1sh.xix.chats.messages.chat.usual.ChatActivity
 import ru.dm1sh.xix.databinding.FragmentAttachmentsBinding
 import ru.dm1sh.xix.model.Wrapper
@@ -71,12 +69,6 @@ abstract class BaseAttachmentsFragment<T : Any, VB : ViewBinding> : BaseFragment
         adapter.startLoading()
 
         binding.apply {
-            if (viewModel.mediaType == "doc" || viewModel.mediaType == "link") {
-                searchAttachments.show()
-                searchAttachments.setOnClickListener {
-                    startFragment<AttachmentSearchFragment>(AttachmentSearchFragment.createArgs(peerId, viewModel.mediaType))
-                }
-            }
             progressBar.show()
             swipeRefresh.setOnRefreshListener {
                 viewModel.reset()
