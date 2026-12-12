@@ -83,12 +83,12 @@ class AttachmentsFragment : BaseFragment<FragmentAttachmentsHistoryBinding>() {
 
     override fun onPrepareOptionsMenu(menu: Menu) {
         super.onPrepareOptionsMenu(menu)
-        menu.findItem(R.id.menu_attachment_search)?.isVisible = binding.viewPager.currentItem in 3..4
+        menu.findItem(R.id.menu_attachment_search)?.isVisible = binding.viewPager.currentItem in 1..4
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == R.id.menu_attachment_search) {
-            val kind = when (binding.viewPager.currentItem) { 3 -> "link"; 4 -> "doc"; else -> return false }
+            val kind = when (binding.viewPager.currentItem) { 1 -> "audio"; 2 -> "video"; 3 -> "link"; 4 -> "doc"; else -> return false }
             startFragment<AttachmentSearchFragment>(AttachmentSearchFragment.createArgs(peerId, kind))
             return true
         }

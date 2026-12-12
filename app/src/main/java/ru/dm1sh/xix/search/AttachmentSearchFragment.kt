@@ -16,6 +16,12 @@ import ru.dm1sh.xix.base.BaseFragment
 import ru.dm1sh.xix.databinding.FragmentMessageSearchBinding
 import ru.dm1sh.xix.chats.messages.chat.usual.ChatActivity
 import ru.dm1sh.xix.network.ApiService
+import ru.dm1sh.xix.model.attachments.Attachment
+import ru.dm1sh.xix.background.music.models.Track
+import ru.dm1sh.xix.background.music.services.MusicService
+import ru.dm1sh.xix.utils.showError
+import ru.dm1sh.xix.uikit.Munch
+import ru.dm1sh.xix.uikit.paint
 import ru.dm1sh.xix.utils.BrowsingUtils
 import ru.dm1sh.xix.utils.hideKeyboard
 import ru.dm1sh.xix.utils.subscribeSmart
@@ -30,7 +36,8 @@ class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
     private var pending: Runnable? = null
     private var generation = 0
     private var query = ""
-    private val matches = arrayListOf<Triple<String, String, Long>>()
+    private data class Match(val label: String, val url: String?, val messageId: Long, val attachment: Attachment)
+    private val matches = arrayListOf<Match>()
     private val seenCursors = mutableSetOf<String>()
     private lateinit var listAdapter: ArrayAdapter<String>
     private val peerId get() = arguments?.getInt(ARG_PEER_ID) ?: 0
@@ -44,10 +51,13 @@ class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
         App.appComponent?.inject(this)
         binding.search.rlSearch.applyTopInsetMargin()
         binding.results.applyBottomInsetPadding()
-        listAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, arrayListOf<String>())
+        listAdapter = ArrayAdapter(requireContext(), R.layout.item_search_text, android.R.id.text1, arrayListOf<String>())
         binding.results.adapter = listAdapter
-        binding.search.etSearch.setHint(if (kind == "doc") R.string.search_files else R.string.search_links)
-        binding.status.setText(R.string.search_attachments_hint)
+        binding.search.etSearch.setHint(when (kind) { "doc" -> R.string.search_files; "link" -> R.string.search_links; else -> R.string.search_hint })
+        binding.status.visibility = View.GONE
+        binding.search.rlSearch.background.paint(Munch.color.color20)
+        binding.search.ivDelete.paint(Munch.color.colorDark(50))
+        binding.search.ivBack.paint(Munch.color.colorDark(50))
         binding.search.ivBack.setOnClickListener { onBackPressed() }
         binding.search.ivDelete.setOnClickListener { binding.search.etSearch.setText("") }
         binding.search.etSearch.doOnTextChanged { text, _, _, _ ->
@@ -58,8 +68,7 @@ class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
             seenCursors.clear()
             matches.clear()
             listAdapter.clear()
-            if (query.isEmpty()) binding.status.setText(R.string.search_attachments_hint)
-            else {
+            if (query.isNotEmpty()) {
                 val token = generation
                 pending = Runnable { scan(null, token) }.also { handler.postDelayed(it, 400) }
             }
@@ -78,10 +87,25 @@ class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
             true
         }
         binding.results.setOnItemClickListener { _, _, index, _ ->
-            matches.getOrNull(index)?.second?.let { BrowsingUtils.openUrl(context, it) }
+            val match = matches.getOrNull(index) ?: return@setOnItemClickListener
+            when (kind) {
+                "audio" -> {
+                    val tracks = ArrayList(matches.mapNotNull { it.attachment.audio?.let { Track(it) } })
+                    val selected = match.attachment.audio?.let { Track(it) } ?: return@setOnItemClickListener
+                    MusicService.launch(context?.applicationContext, tracks, tracks.indexOf(selected))
+                }
+                "video" -> match.attachment.video?.let { video ->
+                    api.getVideos(video.videoId, video.accessKey).subscribeSmart({ result ->
+                        val player = result.items.firstOrNull()?.player
+                        if (player != null) BrowsingUtils.openUrl(context, player, ignoreNative = true)
+                        else showError(context, getString(R.string.not_playable_video))
+                    }, { showError(context, it) })
+                }
+                else -> match.url?.let { BrowsingUtils.openUrl(context, it) }
+            }
         }
         binding.results.setOnItemLongClickListener { _, _, index, _ ->
-            val id = matches.getOrNull(index)?.third ?: 0L
+            val id = matches.getOrNull(index)?.messageId ?: 0L
             if (id > 0L) {
                 ChatActivity.openAtMessage(context, peerId, id)
                 true
@@ -91,22 +115,23 @@ class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
 
     private fun scan(cursor: String?, token: Int) {
         if (cursor != null && !seenCursors.add(cursor)) {
-            binding.status.setText(R.string.search_repeated_cursor)
+            showError(context, getString(R.string.search_repeated_cursor))
             return
         }
         val text = query
-        binding.status.setText(R.string.search_loading)
         request = api.getHistoryAttachments(peerId, kind, 200, cursor).subscribeSmart({ response ->
             if (token != generation || text != query || _binding == null) return@subscribeSmart
             response.items.forEach { container ->
                 val attachment = container.attachment ?: return@forEach
-                val item = if (kind == "doc") {
-                    attachment.doc?.let { (it.title.orEmpty() to it.url.orEmpty()) }
-                } else {
-                    attachment.link?.let { (listOf(it.title, it.caption, it.url).filterNotNull().joinToString(" · ") to it.url.orEmpty()) }
+                val item = when (kind) {
+                    "doc" -> attachment.doc?.let { it.title.orEmpty() to it.url }
+                    "link" -> attachment.link?.let { listOf(it.title, it.caption, it.url).filterNotNull().joinToString(" · ") to it.url }
+                    "audio" -> attachment.audio?.let { listOfNotNull(it.artist, it.title).joinToString(" · ") to it.url }
+                    "video" -> attachment.video?.let { it.title.orEmpty() to it.link }
+                    else -> null
                 }
-                if (item != null && item.first.contains(text, ignoreCase = true) && item.second.isNotBlank()) {
-                    val match = Triple(item.first, item.second, container.messageId)
+                if (item != null && item.first.contains(text, ignoreCase = true)) {
+                    val match = Match(item.first, item.second, container.messageId, attachment)
                     if (match in matches) return@forEach
                     matches.add(match)
                     listAdapter.add(item.first)
@@ -114,9 +139,9 @@ class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
             }
             val next = response.nextFrom
             if (!next.isNullOrEmpty()) scan(next, token)
-            else binding.status.text = getString(R.string.search_attachments_matches, matches.size)
+
         }, { error ->
-            if (token == generation && _binding != null) binding.status.text = error
+            if (token == generation && _binding != null) showError(context, error)
         })
     }
 
