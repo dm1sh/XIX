@@ -19,8 +19,8 @@
 
 ext {
     androidApp = [
-            versionCode  : 194,
-            versionName  : "6.1.9",
+            versionCode  : 195,
+            versionName  : "7.0.0",
 
             applicationId: "ru.dm1sh.xix"
     ]
