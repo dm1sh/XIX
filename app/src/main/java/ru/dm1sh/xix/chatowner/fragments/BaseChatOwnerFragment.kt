@@ -91,7 +91,7 @@ abstract class BaseChatOwnerFragment<T : ChatOwner, VB : ViewBinding> : BaseFrag
         val behavior = BottomSheetBehavior.from(
             view.findViewById<NestedScrollView>(R.id.nsvContent)
         )
-        behavior.setBottomSheetCallback(ProfileBottomSheetCallback(activity ?: return))
+        behavior.addBottomSheetCallback(ProfileBottomSheetCallback(activity ?: return))
         view.findViewById<XviiFab>(R.id.fabOpenChat).setOnClickListener {
             chatOwner?.also {
                 ChatActivity.launch(context, it)

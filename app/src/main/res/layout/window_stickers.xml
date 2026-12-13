@@ -44,7 +44,7 @@
         android:background="@color/popup"
         android:elevation="6dp"
         app:tabBackground="@color/popup"
-        app:tabGravity="fill"
+        app:tabGravity="start"
         app:tabMaxWidth="0dp"
         app:tabMode="scrollable" />
 
