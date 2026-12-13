@@ -631,5 +631,16 @@
     <string name="magenta">magenta</string>
     <string name="white">white</string>
 
+    <string name="channel_downloads">downloads</string>
+    <string name="downloads_choose_folder">choose a folder to save files to</string>
+    <string name="downloads_no_folder_picker">there is no app to choose a folder with</string>
+    <string name="downloads_folder">downloads folder: %s</string>
+    <string name="downloads_folder_not_chosen">not chosen</string>
+    <string name="downloads_change_folder">change folder</string>
+    <string name="download_started">download started</string>
+    <string name="download_in_progress">downloading</string>
+    <string name="download_completed">downloaded</string>
+    <string name="download_failed">download failed, tap to retry</string>
+    <string name="download_folder_unavailable">can\'t save to the downloads folder, tap to choose another one</string>
 </resources>
 

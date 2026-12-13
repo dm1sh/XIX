@@ -168,6 +168,29 @@
                 android:text="@string/suggest_people" />
 
             <TextView
+                android:id="@+id/tvDownloadsFolder"
+                style="@style/MainText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="30dp"
+                android:textSize="16sp"
+                tools:text="downloads folder: Download/xix" />
+
+            <ru.dm1sh.xix.uikit.XviiButton
+                android:id="@+id/btnDownloadsFolder"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginStart="1dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="16dp"
+                android:drawableStart="@drawable/ic_download"
+                android:text="@string/downloads_change_folder" />
+
+            <TextView
                 android:id="@+id/tvCacheSize"
                 style="@style/MainText"
                 android:layout_width="wrap_content"

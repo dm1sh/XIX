@@ -144,6 +144,11 @@
             android:exported="false"
             android:theme="@style/AppTheme.Transparent" />
 
+        <activity
+            android:name=".downloads.DownloadsFolderActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="ru.dm1sh.xix.provider"
@@ -198,6 +203,10 @@
 
         <service
             android:name=".background.messaging.MessageDestructionService"
+            android:exported="false" />
+
+        <service
+            android:name=".downloads.DownloadService"
             android:exported="false" />
 
     </application>

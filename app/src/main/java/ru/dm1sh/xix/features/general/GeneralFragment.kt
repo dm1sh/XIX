@@ -30,6 +30,8 @@ import ru.dm1sh.xix.background.longpoll.services.NotificationService
 import ru.dm1sh.xix.utils.startNotificationService
 import ru.dm1sh.xix.base.BaseFragment
 import ru.dm1sh.xix.databinding.FragmentGeneralBinding
+import ru.dm1sh.xix.downloads.Downloads
+import ru.dm1sh.xix.downloads.DownloadsFolderActivity
 import ru.dm1sh.xix.managers.Prefs
 import ru.dm1sh.xix.utils.getSize
 import ru.dm1sh.xix.utils.showToast
@@ -57,6 +59,9 @@ class GeneralFragment : BaseFragment<FragmentGeneralBinding>() {
             btnRefreshStickers.setOnClickListener {
                 viewModel.refreshStickers()
             }
+            btnDownloadsFolder.setOnClickListener {
+                DownloadsFolderActivity.launch(requireContext())
+            }
             svContent.applyBottomInsetPadding()
         }
     }
@@ -76,6 +81,14 @@ class GeneralFragment : BaseFragment<FragmentGeneralBinding>() {
                 showToast(context, R.string.stickers_refreshed)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // the folder may have been changed in the system picker
+        val folder = Downloads.getFolderName(requireContext())
+                ?: getString(R.string.downloads_folder_not_chosen)
+        binding.tvDownloadsFolder.text = getString(R.string.downloads_folder, folder)
     }
 
     private fun initSwitches() {

@@ -90,7 +90,7 @@ data class Doc(
             }
             return when {
                 title?.endsWith(safeExt) == true -> title
-                else -> "${title}${ext}"
+                else -> "$title$safeExt"
             }
         }
 

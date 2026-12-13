@@ -19,15 +19,11 @@
 
 package ru.dm1sh.xix.photoviewer
 
-import android.app.DownloadManager
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
-import android.os.Environment
 import android.util.Size
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
@@ -36,13 +32,11 @@ import ru.dm1sh.xix.App
 import ru.dm1sh.xix.R
 import ru.dm1sh.xix.base.FragmentPlacementActivity.Companion.startFragment
 import ru.dm1sh.xix.databinding.ActivityImageViewerBinding
+import ru.dm1sh.xix.downloads.Downloads
 import ru.dm1sh.xix.managers.Prefs
 import ru.dm1sh.xix.model.attachments.Photo
 import ru.dm1sh.xix.report.ReportFragment
 import ru.dm1sh.xix.utils.ApiUtils
-import ru.dm1sh.xix.utils.DownloadUtils
-import ru.dm1sh.xix.utils.PermissionHelper
-import ru.dm1sh.xix.utils.addToGallery
 import ru.dm1sh.xix.utils.getTime
 import ru.dm1sh.xix.utils.getUriForFile
 import ru.dm1sh.xix.utils.getUriName
@@ -63,14 +57,10 @@ import javax.inject.Inject
 class ImageViewerActivity : AppCompatActivity() {
 
     private val photos = arrayListOf<Photo>()
-    private val permissionHelper by lazy { PermissionHelper(this) }
     private val adapter by lazy {
         FullScreenImageAdapter(this, getUrlList(), ImageInteractionCallback(), getSizesOrNull(), position)
     }
     private val binding by lazy { ActivityImageViewerBinding.inflate(layoutInflater) }
-
-    private val downloadingQueue = hashMapOf<Long, String>()
-    private val actionDownloadedReceiver = ActionDownloadedReceiver()
 
     private var position: Int = 0
     private var filePath: String? = null
@@ -101,8 +91,6 @@ class ImageViewerActivity : AppCompatActivity() {
         if (mode == MODE_ONE_PATH) {
             binding.rlControls.hide()
         }
-        registerReceiver(actionDownloadedReceiver, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE))
-
 
         binding.apply {
             ivBack.setOnClickListener { onBackPressed() }
@@ -118,23 +106,11 @@ class ImageViewerActivity : AppCompatActivity() {
     private fun initButtons() = with(binding) {
         btnDownload.setOnClickListener {
             if (photos.isEmpty()) return@setOnClickListener
-            permissionHelper.doOrRequest(
-                    arrayOf(PermissionHelper.WRITE_STORAGE, PermissionHelper.READ_STORAGE),
-                    R.string.no_access_to_storage,
-                    R.string.need_access_to_storage
-            ) {
-                val photo = currentPhoto() ?: return@doOrRequest
-                val url = tryToGetUrl(photo) ?: return@doOrRequest
+            val photo = currentPhoto() ?: return@setOnClickListener
+            val url = tryToGetUrl(photo) ?: return@setOnClickListener
 
-                var fileName = url.getUriName().toLowerCase()
-                if ('?' in fileName) {
-                    fileName = fileName.split('?')[0]
-                }
-                val file = File(SAVE_FILE, fileName)
-                val downloadId = DownloadUtils.download(this@ImageViewerActivity, file, url)
-                downloadingQueue[downloadId] = file.absolutePath
-            }
-
+            val fileName = url.substringBefore('?').getUriName().toLowerCase()
+            Downloads.download(this@ImageViewerActivity, url, fileName)
         }
         btnSaveToAlbum.setOnClickListener {
             if (photos.isEmpty()) return@setOnClickListener
@@ -239,15 +215,7 @@ class ImageViewerActivity : AppCompatActivity() {
                     ?: photo.getLargePhoto()?.url
                     ?: photo.getOptimalPhoto()?.url
 
-    override fun onDestroy() {
-        super.onDestroy()
-        unregisterReceiver(actionDownloadedReceiver)
-    }
-
     companion object {
-
-        private const val SAVE_DIR = "vk"
-        val SAVE_FILE = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), SAVE_DIR)
 
         const val PHOTOS = "urls"
         const val POSITION = "position"
@@ -293,18 +261,6 @@ class ImageViewerActivity : AppCompatActivity() {
 
         override fun onDismiss() {
             finish()
-        }
-    }
-
-    private inner class ActionDownloadedReceiver : BroadcastReceiver() {
-
-        override fun onReceive(context: Context?, intent: Intent?) {
-            val id = intent?.extras?.getLong(DownloadManager.EXTRA_DOWNLOAD_ID) ?: -1
-
-            downloadingQueue[id]?.also { path ->
-                val activity = this@ImageViewerActivity
-                addToGallery(activity, path)
-            }
         }
     }
 

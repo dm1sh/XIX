@@ -41,7 +41,6 @@ import ru.dm1sh.xix.model.attachments.Video
 import ru.dm1sh.xix.model.messages.Message
 import ru.dm1sh.xix.utils.AppBarLifter
 import ru.dm1sh.xix.utils.BrowsingUtils
-import ru.dm1sh.xix.utils.PermissionHelper
 import ru.dm1sh.xix.utils.showError
 import ru.dm1sh.xix.uikit.extensions.applyBottomInsetPadding
 import ru.dm1sh.xix.uikit.extensions.hide
@@ -133,7 +132,7 @@ class DeepForwardedFragment : BaseFragment<FragmentDeepForwardedBinding>() {
     }
 
     private inner class ForwardedAttachmentsCallback(context: Context)
-        : AttachmentsInflater.DefaultCallback(context, PermissionHelper(this)) {
+        : AttachmentsInflater.DefaultCallback(context) {
 
         override fun onVideoClicked(video: Video) {
             context?.also {

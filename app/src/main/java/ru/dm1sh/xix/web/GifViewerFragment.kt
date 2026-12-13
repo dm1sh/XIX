@@ -20,7 +20,6 @@
 package ru.dm1sh.xix.web
 
 import android.os.Bundle
-import android.os.Environment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -28,25 +27,19 @@ import ru.dm1sh.xix.App
 import ru.dm1sh.xix.R
 import ru.dm1sh.xix.base.BaseFragment
 import ru.dm1sh.xix.databinding.ActivityGifViewerBinding
+import ru.dm1sh.xix.downloads.Downloads
 import ru.dm1sh.xix.model.attachments.Doc
 import ru.dm1sh.xix.utils.ApiUtils
-import ru.dm1sh.xix.utils.DownloadUtils
-import ru.dm1sh.xix.utils.PermissionHelper
 import ru.dm1sh.xix.uikit.extensions.applyBottomInsetPadding
 import ru.dm1sh.xix.uikit.extensions.applyTopInsetPadding
 import ru.dm1sh.xix.uikit.extensions.toggle
 import ru.dm1sh.xix.uikit.utils.GlideApp
-import java.io.File
 import javax.inject.Inject
 
 class GifViewerFragment : BaseFragment<ActivityGifViewerBinding>() {
 
     private val doc by lazy {
         requireArguments().getParcelable<Doc>(ARG_DOC)
-    }
-
-    private val permissionHelper by lazy {
-        PermissionHelper(this)
     }
 
     @Inject
@@ -71,15 +64,7 @@ class GifViewerFragment : BaseFragment<ActivityGifViewerBinding>() {
                 apiUtils.saveDoc(requireContext(), doc.ownerId, doc.id, doc.accessKey ?: "")
             }
             btnDownload.setOnClickListener {
-                permissionHelper.doOrRequest(
-                    arrayOf(PermissionHelper.WRITE_STORAGE, PermissionHelper.READ_STORAGE),
-                    R.string.no_access_to_storage,
-                    R.string.need_access_to_storage
-                ) {
-                    val fileName = "${doc.title}_${doc.id}.${doc.ext}"
-                    val file = File(SAVE_FILE, fileName)
-                    DownloadUtils.download(requireContext(), file, url)
-                }
+                Downloads.download(requireContext(), url, "${doc.title}_${doc.id}.${doc.ext}")
             }
             ivBack.setOnClickListener { onBackPressed() }
 
@@ -94,9 +79,6 @@ class GifViewerFragment : BaseFragment<ActivityGifViewerBinding>() {
     }
 
     companion object {
-
-        private const val SAVE_DIR = "vk"
-        private val SAVE_FILE = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), SAVE_DIR)
 
         private const val ARG_DOC = "doc"
 

@@ -38,7 +38,6 @@ import ru.dm1sh.xix.model.messages.Message
 import ru.dm1sh.xix.uikit.Munch
 import ru.dm1sh.xix.uikit.paint
 import ru.dm1sh.xix.utils.BrowsingUtils
-import ru.dm1sh.xix.utils.PermissionHelper
 import ru.dm1sh.xix.utils.contextpopup.ContextPopupItem
 import ru.dm1sh.xix.utils.contextpopup.createContextPopup
 import ru.dm1sh.xix.utils.copyToClip
@@ -109,7 +108,7 @@ class StarredMessagesFragment : BaseMessagesFragment<StarredMessagesViewModel>()
     }
 
     override fun getAttachmentsCallback() = object
-        : AttachmentsInflater.DefaultCallback(requireContext(), PermissionHelper(this)) {
+        : AttachmentsInflater.DefaultCallback(requireContext()) {
 
         override fun onEncryptedDocClicked(doc: Doc) {
         }

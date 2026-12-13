@@ -93,6 +93,7 @@ object Prefs {
     //other
     private const val SHOW_RATE = "showRate"
     private const val LEGAL_ACCEPTED = "legalAccepted"
+    private const val DOWNLOADS_FOLDER = "downloadsFolder"
 
     private val data: SharedPreferences by lazy {
         App.context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
@@ -310,6 +311,13 @@ object Prefs {
     var legalAccepted: Boolean
         get() = data.getBoolean(LEGAL_ACCEPTED, false)
         set(value) = data.edit().putBoolean(LEGAL_ACCEPTED, value).apply()
+
+    /**
+     * uri of the folder chosen by user to save files to
+     */
+    var downloadsFolder: String
+        get() = data.getString(DOWNLOADS_FOLDER, "") ?: ""
+        set(value) = data.edit().putString(DOWNLOADS_FOLDER, value).apply()
 
     var notifyAboutInvaders: Boolean
         get() = data.getBoolean(NOTIFY_ABOUT_INVADERS, true)

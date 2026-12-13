@@ -565,4 +565,15 @@
     <string name="restart_send_crash">отправить детали разработчику</string>
     <string name="show_all_users">показать всех %s</string>
 
+    <string name="channel_downloads">загрузки</string>
+    <string name="downloads_choose_folder">выберите папку для сохранения файлов</string>
+    <string name="downloads_no_folder_picker">нет приложения для выбора папки</string>
+    <string name="downloads_folder">папка загрузок: %s</string>
+    <string name="downloads_folder_not_chosen">не выбрана</string>
+    <string name="downloads_change_folder">изменить папку</string>
+    <string name="download_started">загрузка началась</string>
+    <string name="download_in_progress">загружается</string>
+    <string name="download_completed">загружено</string>
+    <string name="download_failed">не удалось загрузить, нажмите, чтобы повторить</string>
+    <string name="download_folder_unavailable">не удалось сохранить в папку загрузок, нажмите, чтобы выбрать другую</string>
 </resources>

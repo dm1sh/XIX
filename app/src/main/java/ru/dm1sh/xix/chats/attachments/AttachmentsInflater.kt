@@ -19,7 +19,6 @@
 package ru.dm1sh.xix.chats.attachments
 
 import android.content.Context
-import android.os.Environment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -36,6 +35,7 @@ import ru.dm1sh.xix.background.music.models.Track
 import ru.dm1sh.xix.background.music.services.MusicService
 import ru.dm1sh.xix.base.FragmentPlacementActivity.Companion.startFragment
 import ru.dm1sh.xix.databinding.*
+import ru.dm1sh.xix.downloads.Downloads
 import ru.dm1sh.xix.extensions.load
 import ru.dm1sh.xix.managers.Prefs
 import ru.dm1sh.xix.model.WallPost
@@ -54,7 +54,6 @@ import ru.dm1sh.xix.uikit.extensions.show
 import ru.dm1sh.xix.uikit.utils.DisplayUtils
 import ru.dm1sh.xix.uikit.utils.SizeUtils
 import ru.dm1sh.xix.uikit.utils.color.DocColors
-import java.io.File
 
 class AttachmentsInflater(
         private val context: Context,
@@ -502,10 +501,7 @@ class AttachmentsInflater(
         TEXT
     }
 
-    abstract class DefaultCallback(
-            private val context: Context,
-            private val permissionHelper: PermissionHelper
-    ) : Callback {
+    abstract class DefaultCallback(private val context: Context) : Callback {
 
         override fun onPhotoClicked(position: Int, photos: List<Photo>) {
             ImageViewerActivity.viewImages(context, photos, position)
@@ -524,19 +520,10 @@ class AttachmentsInflater(
 
         override fun onDocClicked(doc: Doc) {
             doc.url ?: return
-            val fileName = doc.fileName
-            val file = File(
-                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
-                    fileName
-            )
             val dialog = AlertDialog.Builder(context)
                     .setMessage(R.string.attachment_open_doc_prompt)
                     .setPositiveButton(R.string.attachment_open_doc_prompt_download) { _, _ ->
-                        permissionHelper.doOrRequest(
-                                arrayOf(PermissionHelper.WRITE_STORAGE, PermissionHelper.READ_STORAGE),
-                                R.string.no_access_to_storage,
-                                R.string.need_access_to_storage
-                        ) { DownloadUtils.download(context, file, doc.url) }
+                        Downloads.download(context, doc.url, doc.fileName)
                     }
                     .setNeutralButton(R.string.attachment_open_doc_prompt_browser) { _, _ ->
                         BrowsingUtils.openUrl(context, doc.url)

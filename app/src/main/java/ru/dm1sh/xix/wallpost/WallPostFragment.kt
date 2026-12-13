@@ -46,7 +46,6 @@ import ru.dm1sh.xix.report.ReportFragment
 import ru.dm1sh.xix.uikit.XviiAvatar
 import ru.dm1sh.xix.utils.ApiUtils
 import ru.dm1sh.xix.utils.BrowsingUtils
-import ru.dm1sh.xix.utils.PermissionHelper
 import ru.dm1sh.xix.utils.getTime
 import ru.dm1sh.xix.utils.showError
 import ru.dm1sh.xix.utils.subscribeSmart
@@ -190,7 +189,7 @@ class WallPostFragment : BaseFragment<FragmentWallPostBinding>() {
     }
 
     private inner class WallPostCallback(context: Context)
-        : AttachmentsInflater.DefaultCallback(context, PermissionHelper(this)) {
+        : AttachmentsInflater.DefaultCallback(context) {
 
         override fun onEncryptedDocClicked(doc: Doc) {
         }

@@ -90,6 +90,15 @@ object NotificationChannels {
             vibrate = false
     )
 
+    val downloads = Channel(
+            id = "xix.downloads",
+            name = R.string.channel_downloads,
+            description = 0,
+            importance = NotificationManager.IMPORTANCE_LOW,
+            sound = false,
+            vibrate = false
+    )
+
     val keyExchanges = Channel(
             id = "xix.key_exchanges",
             name = R.string.channel_key_exchanges,
@@ -128,6 +137,7 @@ object NotificationChannels {
             musicPlayer,
             messageDestructor,
             scheduledMessages,
+            downloads,
             keyExchanges
     )
 
