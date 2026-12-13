@@ -7,14 +7,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
-import com.bumptech.glide.Glide
 import ru.dm1sh.xix.R
 import ru.dm1sh.xix.databinding.ItemReactionBinding
-import ru.dm1sh.xix.extensions.load
-import ru.dm1sh.xix.managers.Prefs
 import ru.dm1sh.xix.model.messages.Reaction
 import ru.dm1sh.xix.uikit.Munch
 import ru.dm1sh.xix.uikit.extensions.setVisible
+import ru.dm1sh.xix.utils.EmojiHelper
 import kotlin.math.max
 import kotlin.math.min
 
@@ -31,6 +29,7 @@ class ReactionsView @JvmOverloads constructor(
     private val maxWidth = resources.getDimensionPixelSize(R.dimen.chat_message_max_width)
     private val spacing = resources.getDimensionPixelSize(R.dimen.chat_reaction_spacing)
     private val radius = resources.getDimensionPixelSize(R.dimen.chat_reaction_height) / 2f
+    private val emojiSize = resources.getDimensionPixelSize(R.dimen.chat_reaction_emoji_size)
 
     private val usualColor = ContextCompat.getColor(context, R.color.message_background_gray)
     private val ownColor = Munch.color.color(OWN_REACTION_ALPHA)
@@ -77,16 +76,11 @@ class ReactionsView @JvmOverloads constructor(
             background.cornerRadius = radius
             background.setColor(if (isOwn) ownColor else usualColor)
 
-            val url = ReactionAssets.getUrl(reaction.reactionId)
-            if (url == null) {
-                Glide.with(ivReaction).clear(ivReaction)
-                ivReaction.setImageResource(R.drawable.ic_emoji_recent)
-            } else {
-                // without automatic updates only already downloaded images are shown
-                ivReaction.load(url, placeholder = false, explicit = true) {
-                    onlyRetrieveFromCache(!Prefs.automaticNetwork)
-                            .error(R.drawable.ic_emoji_recent)
-                }
+            val emoji = ReactionEmojis.get(reaction.reactionId)
+            tvReaction.setVisible(emoji != null)
+            ivUnknown.setVisible(emoji == null)
+            if (emoji != null) {
+                tvReaction.text = EmojiHelper.getEmojied(context, emoji, size = emojiSize)
             }
         }
     }

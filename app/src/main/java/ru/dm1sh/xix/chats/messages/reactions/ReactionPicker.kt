@@ -6,10 +6,11 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import ru.dm1sh.xix.R
 import ru.dm1sh.xix.databinding.ItemReactionPickerBinding
-import ru.dm1sh.xix.extensions.load
 import ru.dm1sh.xix.uikit.Munch
 import ru.dm1sh.xix.uikit.base.adapters.BaseAdapter
+import ru.dm1sh.xix.utils.EmojiHelper
 import ru.dm1sh.xix.utils.stylize
 
 private const val SPAN_COUNT = 6
@@ -20,7 +21,6 @@ private const val SELECTED_ALPHA = 40
  */
 fun createReactionPicker(
         context: Context,
-        reactionIds: List<Int>,
         selectedId: Int,
         onPicked: (Int) -> Unit
 ): AlertDialog {
@@ -29,7 +29,7 @@ fun createReactionPicker(
         dialog.dismiss()
         onPicked(reactionId)
     }
-    adapter.addAll(reactionIds.toMutableList())
+    adapter.addAll(ReactionEmojis.ids.toMutableList())
 
     val recyclerView = RecyclerView(context)
     recyclerView.layoutManager = GridLayoutManager(context, SPAN_COUNT)
@@ -45,6 +45,8 @@ private class ReactionPickerAdapter(
         private val onClick: (Int) -> Unit
 ) : BaseAdapter<Int, ReactionPickerAdapter.ReactionViewHolder>(context) {
 
+    private val emojiSize = context.resources.getDimensionPixelSize(R.dimen.chat_reaction_picker_emoji_size)
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
             ReactionViewHolder(ItemReactionPickerBinding.inflate(inflater, parent, false))
 
@@ -58,9 +60,9 @@ private class ReactionPickerAdapter(
 
         fun bind(reactionId: Int) {
             with(binding) {
-                // picker is opened by user, so images are allowed to be loaded
-                ivReaction.load(ReactionAssets.getUrl(reactionId), placeholder = false, explicit = true)
-                ivReaction.background = when (reactionId) {
+                val emoji = ReactionEmojis.get(reactionId).orEmpty()
+                tvReaction.text = EmojiHelper.getEmojied(root.context, emoji, size = emojiSize)
+                tvReaction.background = when (reactionId) {
                     selectedId -> GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
                         setColor(Munch.color.color(SELECTED_ALPHA))

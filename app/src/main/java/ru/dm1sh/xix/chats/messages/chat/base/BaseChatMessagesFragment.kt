@@ -44,7 +44,6 @@ import ru.dm1sh.xix.chats.messages.base.MessagesAdapter
 import ru.dm1sh.xix.chats.messages.base.MessagesReplyItemCallback
 import ru.dm1sh.xix.chats.messages.chat.MentionedMembersAdapter
 import ru.dm1sh.xix.chats.messages.chat.StickersSuggestionAdapter
-import ru.dm1sh.xix.chats.messages.reactions.ReactionAssets
 import ru.dm1sh.xix.chats.messages.reactions.createReactionPicker
 import ru.dm1sh.xix.chats.tools.ChatInputController
 import ru.dm1sh.xix.chats.tools.ChatToolbarController
@@ -277,19 +276,11 @@ abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMe
     }
 
     private fun showReactionPicker(message: Message) {
-        viewModel.loadReactionAssets {
-            val context = context ?: return@loadReactionAssets
-            if (activity?.isFinishing != false) return@loadReactionAssets
+        val context = context ?: return
 
-            val reactionIds = ReactionAssets.sendableIds
-            if (reactionIds.isEmpty()) {
-                showError(context, R.string.reactions_unavailable)
-                return@loadReactionAssets
-            }
-            createReactionPicker(context, reactionIds, message.reactionId) { reactionId ->
-                viewModel.toggleReaction(message.id, reactionId)
-            }.show()
-        }
+        createReactionPicker(context, message.reactionId) { reactionId ->
+            viewModel.toggleReaction(message.id, reactionId)
+        }.show()
     }
 
     /**

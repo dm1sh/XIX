@@ -30,7 +30,6 @@ import ru.dm1sh.xix.background.messaging.MessageDestructionService
 import ru.dm1sh.xix.chats.attachments.stickersemoji.StickersEmojiRepository
 import ru.dm1sh.xix.chats.messages.Interaction
 import ru.dm1sh.xix.chats.messages.base.BaseMessagesViewModel
-import ru.dm1sh.xix.chats.messages.reactions.ReactionAssets
 import ru.dm1sh.xix.lg.L
 import ru.dm1sh.xix.managers.Prefs
 import ru.dm1sh.xix.model.CanWrite
@@ -96,8 +95,6 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     var initialMessageId: Long = 0L
     private var historyAnchor: Long? = null
     private var historyRequest: Disposable? = null
-
-    private var reactionAssetsRequested = false
 
     /**
      * cmids of messages being resolved after reactions event
@@ -338,40 +335,6 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     }
 
     /**
-     * loads images of reactions on user's demand
-     */
-    fun loadReactionAssets(onLoaded: () -> Unit) {
-        if (ReactionAssets.isLoaded) {
-            onLoaded()
-        } else {
-            requestReactionAssets(onLoaded, ::onErrorOccurred)
-        }
-    }
-
-    private fun loadReactionAssetsIfNeeded(messages: List<Message>) {
-        if (!Prefs.automaticNetwork || ReactionAssets.isLoaded || reactionAssetsRequested) return
-        if (messages.all { it.reactions.isNullOrEmpty() }) return
-
-        reactionAssetsRequested = true
-        requestReactionAssets({}) { error ->
-            reactionAssetsRequested = false
-            lw("unable to get reaction assets: $error")
-        }
-    }
-
-    private fun requestReactionAssets(onLoaded: () -> Unit, onError: (String) -> Unit) {
-        api.getReactionsAssets()
-                .subscribeSmart({ response ->
-                    ReactionAssets.update(response)
-                    // images of already shown reactions are known now
-                    if (ReactionAssets.isLoaded && messages.any { !it.message.reactions.isNullOrEmpty() }) {
-                        interactionsLiveData.value = Wrapper(Interaction(Interaction.Type.UPDATE, 0, ArrayList(messages)))
-                    }
-                    onLoaded()
-                }, onError)
-    }
-
-    /**
      * reactions are bound to cmid, but messages created from longpoll events don't have it
      */
     private fun withCmid(messageId: Int, action: (Int) -> Unit) {
@@ -418,7 +381,6 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
                     reactions = ArrayList(event.reactions)
             )
             replaceMessage(pos, updated)
-            loadReactionAssetsIfNeeded(listOf(updated))
             return
         }
 
@@ -439,10 +401,7 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
                     resolvingCmids.remove(event.cmid)
                     response.items
                             .find { it.conversationMessageId == event.cmid }
-                            ?.also { loaded ->
-                                updateReactions(loaded.id, loaded)
-                                loadReactionAssetsIfNeeded(listOf(loaded))
-                            }
+                            ?.also { loaded -> updateReactions(loaded.id, loaded) }
                 }, { error ->
                     resolvingCmids.remove(event.cmid)
                     lw("unable to resolve message of reactions event: $error")
@@ -595,7 +554,6 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
                     val messages = if (olderAnchor != null)
                         ArrayList(loaded.filter { it.id.toLong() != olderAnchor }) else loaded
                     onMessagesLoaded(messages, offset)
-                    loadReactionAssetsIfNeeded(messages)
                     if (offset == 0 && historyAnchor == null && messages.isNotEmpty()) {
                         markAsRead(messages[0].id)
                     }

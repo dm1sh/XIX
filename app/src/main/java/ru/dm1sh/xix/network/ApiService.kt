@@ -155,10 +155,6 @@ interface ApiService {
     ): Flowable<BaseResponse<Int>>
 
 
-    @GET("messages.getReactionsAssets")
-    fun getReactionsAssets(): Flowable<BaseResponse<ReactionsAssetsResponse>>
-
-
     @GET("messages.markAsImportant")
     fun markMessagesAsImportant(
             @Query("message_ids") messageIds: String,

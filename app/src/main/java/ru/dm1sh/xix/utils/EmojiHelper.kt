@@ -74,11 +74,11 @@ object EmojiHelper {
             context: Context,
             text: String,
             builder: SpannableStringBuilder = SpannableStringBuilder(text),
-            ignorePref: Boolean = false
+            ignorePref: Boolean = false,
+            size: Int = context.resources.getDimensionPixelSize(R.dimen.emoji_size)
     ): SpannableStringBuilder {
         if (!Prefs.appleEmojis && !ignorePref) return builder
 
-        val size = context.resources.getDimensionPixelSize(R.dimen.emoji_size)
         try {
             for ((key, res, _) in emojis) {
                 var index = 0

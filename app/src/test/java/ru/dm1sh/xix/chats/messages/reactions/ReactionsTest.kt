@@ -1,7 +1,6 @@
 package ru.dm1sh.xix.chats.messages.reactions
 
 import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -11,8 +10,6 @@ import ru.dm1sh.xix.background.longpoll.models.events.ReactionsEvent
 import ru.dm1sh.xix.model.messages.Message
 import ru.dm1sh.xix.model.messages.Reaction
 import ru.dm1sh.xix.model.messages.withOwnReaction
-import ru.dm1sh.xix.network.response.BaseResponse
-import ru.dm1sh.xix.network.response.ReactionsAssetsResponse
 
 class ReactionsTest {
 
@@ -134,35 +131,18 @@ class ReactionsTest {
         assertNull(message.reactions)
     }
 
-    @Test fun assetsKeepOrderOfSendableReactions() {
-        ReactionAssets.update(parseAssets(
-                """{"response":{"reaction_ids":[3,1,7],"assets":[{"reaction_id":1,"links":{"big_animation":"a1","static":"s1"}},{"reaction_id":2,"links":{"static":"s2"}},{"reaction_id":3,"links":{"static":"s3"}},{"reaction_id":4,"links":{}}]}}"""))
-        assertTrue(ReactionAssets.isLoaded)
-        // 7 has no image, 2 can't be sent but still can be shown
-        assertEquals(listOf(3, 1), ReactionAssets.sendableIds)
-        assertEquals("s2", ReactionAssets.getUrl(2))
-        assertNull(ReactionAssets.getUrl(4))
-        assertNull(ReactionAssets.getUrl(7))
-    }
-
-    @Test fun assetsWithoutSendableListAllowEverything() {
-        ReactionAssets.update(parseAssets(
-                """{"response":{"assets":[{"reaction_id":5,"links":{"static":"s5"}},{"reaction_id":6,"links":{"static":"s6"}}]}}"""))
-        assertEquals(listOf(5, 6), ReactionAssets.sendableIds)
-
-        // useless response doesn't drop known images
-        ReactionAssets.update(parseAssets("""{"response":{"reaction_ids":[1],"assets":[]}}"""))
-        assertEquals(listOf(5, 6), ReactionAssets.sendableIds)
-        assertEquals("s5", ReactionAssets.getUrl(5))
+    @Test fun reactionsHaveEmojis() {
+        assertEquals("\uD83D\uDC4D", ReactionEmojis.get(4))
+        assertEquals(listOf(1, 2, 3, 4), ReactionEmojis.ids.take(4))
+        // every offered reaction can be shown and all of them differ
+        val emojis = ReactionEmojis.ids.map { ReactionEmojis.get(it) }
+        assertTrue(emojis.all { !it.isNullOrBlank() })
+        assertEquals(emojis.size, emojis.toSet().size)
+        assertNull(ReactionEmojis.get(0))
     }
 
     /**
      * gson decodes numbers of longpoll updates as doubles
      */
     private fun update(vararg values: Int): List<Any> = values.map { it.toDouble() }
-
-    private fun parseAssets(json: String): ReactionsAssetsResponse {
-        val type = object : TypeToken<BaseResponse<ReactionsAssetsResponse>>() {}.type
-        return Gson().fromJson<BaseResponse<ReactionsAssetsResponse>>(json, type).response!!
-    }
 }

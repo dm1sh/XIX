@@ -9,11 +9,22 @@
     android:paddingStart="6dp"
     android:paddingEnd="8dp">
 
+    <TextView
+        android:id="@+id/tvReaction"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/main_text"
+        android:textSize="@dimen/chat_reaction_emoji_size"
+        tools:text="👍" />
+
     <ImageView
-        android:id="@+id/ivReaction"
+        android:id="@+id/ivUnknown"
         android:layout_width="@dimen/chat_reaction_image_size"
         android:layout_height="@dimen/chat_reaction_image_size"
-        tools:src="@drawable/ic_emoji_recent" />
+        android:src="@drawable/ic_emoji_recent"
+        android:visibility="gone" />
 
     <TextView
         android:id="@+id/tvCount"

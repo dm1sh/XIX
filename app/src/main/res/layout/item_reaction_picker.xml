@@ -8,12 +8,16 @@
     android:clickable="true"
     android:focusable="true">
 
-    <ImageView
-        android:id="@+id/ivReaction"
+    <TextView
+        android:id="@+id/tvReaction"
         android:layout_width="@dimen/chat_reaction_picker_image_size"
         android:layout_height="@dimen/chat_reaction_picker_image_size"
         android:layout_gravity="center"
-        android:padding="6dp"
-        tools:src="@drawable/ic_emoji_recent" />
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/main_text"
+        android:textSize="@dimen/chat_reaction_picker_emoji_size"
+        tools:text="👍" />
 
 </FrameLayout>
