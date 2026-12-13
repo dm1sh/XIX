@@ -138,6 +138,10 @@ class ReactionsTest {
         val emojis = ReactionEmojis.ids.map { ReactionEmojis.get(it) }
         assertTrue(emojis.all { !it.isNullOrBlank() })
         assertEquals(emojis.size, emojis.toSet().size)
+        assertEquals(40, emojis.size)
+        // some reactions can only be shown
+        assertEquals("\uD83D\uDCA3", ReactionEmojis.get(47))
+        assertTrue(47 !in ReactionEmojis.ids)
         assertNull(ReactionEmojis.get(0))
     }
 
