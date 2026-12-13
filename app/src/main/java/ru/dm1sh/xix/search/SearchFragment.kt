@@ -20,6 +20,8 @@
 package ru.dm1sh.xix.search
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -49,6 +51,8 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>() {
     @Inject
     lateinit var viewModelFactory: SearchViewModel.Factory
     private lateinit var viewModel: SearchViewModel
+    private val searchHandler = Handler(Looper.getMainLooper())
+    private var pendingSearch: Runnable? = null
 
     private val adapter by lazy {
         SearchAdapter(requireContext(), ::onClick, ::onLongClick)
@@ -65,8 +69,15 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>() {
         viewModel = ViewModelProviders.of(this, viewModelFactory)[SearchViewModel::class.java]
 
         binding.apply {
-            search.etSearch.doOnTextChanged { text, _, _, _ -> viewModel.onQueryChanged(text?.toString().orEmpty()) }
-            search.etSearch.subscribeSearch(true, viewModel::search)
+            search.etSearch.doOnTextChanged { text, _, _, _ ->
+                val query = text?.toString().orEmpty()
+                viewModel.onQueryChanged(query)
+                if (arguments?.getBoolean("embedded") == true) {
+                    pendingSearch?.let(searchHandler::removeCallbacks)
+                    pendingSearch = Runnable { viewModel.search(query) }.also { searchHandler.postDelayed(it, 300) }
+                }
+            }
+            if (arguments?.getBoolean("embedded") != true) search.etSearch.subscribeSearch(true, viewModel::search)
             search.etSearch.setOnEditorActionListener { _, _, _ ->
                 viewModel.search(search.etSearch.text.toString())
                 activity?.let { hideKeyboard(it) }
@@ -83,11 +94,29 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>() {
             rvSearch.applyBottomInsetPadding()
             if (arguments?.getBoolean("embedded") != true) search.rlSearch.applyTopInsetMargin()
         }
+        if (arguments?.getBoolean("embedded") == true) {
+            view.post { (parentFragment as? SearchHubFragment)?.onSearchPageReady(this) }
+        }
+    }
+
+    fun activateQuery(query: String) {
+        val input = _binding?.search?.etSearch ?: return
+        if (input.text.toString() != query) input.setText(query)
+        pendingSearch?.let(searchHandler::removeCallbacks)
+        pendingSearch = null
+        viewModel.onQueryChanged(query)
+        viewModel.search(query)
     }
 
     fun setQuery(query: String) {
         val input = _binding?.search?.etSearch ?: return
         if (input.text.toString() != query) input.setText(query)
+    }
+
+    override fun onDestroyView() {
+        pendingSearch?.let(searchHandler::removeCallbacks)
+        pendingSearch = null
+        super.onDestroyView()
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {

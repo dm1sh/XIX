@@ -5,6 +5,6 @@
     <include android:id="@+id/search" layout="@layout/view_search" />
     <com.google.android.material.tabs.TabLayout android:id="@+id/tabs"
         android:layout_width="match_parent" android:layout_height="wrap_content" />
-    <FrameLayout android:id="@+id/searchContent"
+    <androidx.viewpager.widget.ViewPager android:id="@+id/searchPager"
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
 </LinearLayout>

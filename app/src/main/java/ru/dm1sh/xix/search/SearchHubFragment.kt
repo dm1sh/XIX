@@ -4,19 +4,23 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.google.android.material.tabs.TabLayout
-import androidx.core.widget.doOnTextChanged
 import androidx.core.content.ContextCompat
-import ru.dm1sh.xix.uikit.paint
-import ru.dm1sh.xix.utils.hideKeyboard
+import androidx.core.widget.doOnTextChanged
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.FragmentStatePagerAdapter
+import androidx.viewpager.widget.ViewPager
 import ru.dm1sh.xix.R
 import ru.dm1sh.xix.base.BaseFragment
 import ru.dm1sh.xix.databinding.FragmentSearchHubBinding
 import ru.dm1sh.xix.uikit.Munch
 import ru.dm1sh.xix.uikit.extensions.applyTopInsetMargin
+import ru.dm1sh.xix.uikit.paint
+import ru.dm1sh.xix.utils.hideKeyboard
 
-/** Hosts the two existing searches without changing their request behaviour. */
 class SearchHubFragment : BaseFragment<FragmentSearchHubBinding>() {
+    private var pagerAdapter: SearchPagerAdapter? = null
+
     override fun inflateBinding(inflater: LayoutInflater, container: ViewGroup?) =
         FragmentSearchHubBinding.inflate(inflater, container, false)
 
@@ -34,47 +38,80 @@ class SearchHubFragment : BaseFragment<FragmentSearchHubBinding>() {
             activity?.let { hideKeyboard(it) }
             true
         }
+
+        // Remove children saved by the previous, non-pager implementation on upgrade.
+        val obsolete = childFragmentManager.fragments.filter { it.tag == "messages" || it.tag == "contacts" }
+        if (obsolete.isNotEmpty()) {
+            childFragmentManager.beginTransaction().apply { obsolete.forEach { remove(it) } }.commitNow()
+        }
+        val adapter = SearchPagerAdapter(childFragmentManager)
+        pagerAdapter = adapter
+        binding.searchPager.adapter = adapter
+        binding.tabs.setupWithViewPager(binding.searchPager)
         binding.tabs.setSelectedTabIndicatorColor(Munch.color.color)
         binding.tabs.setTabTextColors(ContextCompat.getColor(requireContext(), R.color.minor_text), Munch.color.color)
-        binding.tabs.addTab(binding.tabs.newTab().setText(R.string.search_tab_messages))
-        binding.tabs.addTab(binding.tabs.newTab().setText(R.string.search_tab_contacts))
-        binding.tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(tab: TabLayout.Tab) { showSearch(tab.position) }
-            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
-            override fun onTabReselected(tab: TabLayout.Tab) = Unit
+        binding.searchPager.addOnPageChangeListener(object : ViewPager.SimpleOnPageChangeListener() {
+            override fun onPageSelected(position: Int) { activateCurrentPage() }
         })
-        val selected = savedInstanceState?.getInt("selected", 0) ?: 0
-        binding.tabs.getTabAt(selected)?.select()
-        showSearch(selected)
+        binding.searchPager.setCurrentItem(savedInstanceState?.getInt("selected", 0) ?: 0, false)
+        activateCurrentPage()
     }
 
-    private fun showSearch(position: Int) {
-        val tag = if (position == 0) "messages" else "contacts"
-        val manager = childFragmentManager
-        val transaction = manager.beginTransaction()
-        manager.fragments.forEach { transaction.hide(it) }
-        val existing = manager.findFragmentByTag(tag)
-        if (existing != null) transaction.show(existing)
-        else {
-            val fragment = if (position == 0) MessageSearchFragment() else SearchFragment()
-            fragment.arguments = Bundle().apply { putBoolean("embedded", true) }
-            transaction.add(R.id.searchContent, fragment, tag)
-        }
-        transaction.commitNow()
-        updateQuery(binding.search.etSearch.text?.toString().orEmpty())
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        activateCurrentPage()
+    }
+
+    internal fun onSearchPageReady(fragment: Fragment) {
+        val binding = _binding ?: return
+        if (pagerAdapter?.pageAt(binding.searchPager.currentItem) === fragment) activateCurrentPage()
     }
 
     private fun updateQuery(query: String) {
-        val tag = if (binding.tabs.selectedTabPosition == 0) "messages" else "contacts"
-        when (val child = childFragmentManager.findFragmentByTag(tag)) {
-            is MessageSearchFragment -> child.setQuery(query)
-            is SearchFragment -> child.setQuery(query)
+        val binding = _binding ?: return
+        when (val page = pagerAdapter?.pageAt(binding.searchPager.currentItem)) {
+            is MessageSearchFragment -> page.setQuery(query)
+            is SearchFragment -> page.setQuery(query)
+        }
+    }
+
+    private fun activateCurrentPage() {
+        val binding = _binding ?: return
+        val query = binding.search.etSearch.text?.toString().orEmpty()
+        when (val page = pagerAdapter?.pageAt(binding.searchPager.currentItem)) {
+            is MessageSearchFragment -> page.activateQuery(query)
+            is SearchFragment -> page.activateQuery(query)
         }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("query", _binding?.search?.etSearch?.text?.toString().orEmpty())
-        outState.putInt("selected", _binding?.tabs?.selectedTabPosition?.coerceAtLeast(0) ?: 0)
+        outState.putInt("selected", _binding?.searchPager?.currentItem ?: 0)
         super.onSaveInstanceState(outState)
+    }
+
+    override fun onDestroyView() {
+        binding.searchPager.adapter = null
+        pagerAdapter = null
+        super.onDestroyView()
+    }
+
+    private inner class SearchPagerAdapter(fm: FragmentManager) :
+        FragmentStatePagerAdapter(fm, FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT) {
+        private val pages = mutableMapOf<Int, Fragment>()
+        override fun getCount() = 2
+        override fun getPageTitle(position: Int) = getString(
+            if (position == 0) R.string.search_tab_messages else R.string.search_tab_contacts)
+        override fun getItem(position: Int): Fragment =
+            (if (position == 0) MessageSearchFragment() else SearchFragment()).apply {
+                arguments = Bundle().apply { putBoolean("embedded", true) }
+            }
+        override fun instantiateItem(container: ViewGroup, position: Int): Any =
+            super.instantiateItem(container, position).also { pages[position] = it as Fragment }
+        override fun destroyItem(container: ViewGroup, position: Int, obj: Any) {
+            pages.remove(position)
+            super.destroyItem(container, position, obj)
+        }
+        fun pageAt(position: Int): Fragment? = pages[position]
     }
 }

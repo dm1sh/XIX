@@ -89,6 +89,17 @@ class MessageSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
             }
         })
         binding.results.setOnItemClickListener { _, _, index, _ -> entries.getOrNull(index)?.let(::openMessage) }
+        if (arguments?.getBoolean("embedded") == true) {
+            view.post { (parentFragment as? SearchHubFragment)?.onSearchPageReady(this) }
+        }
+    }
+
+    fun activateQuery(value: String) {
+        val input = _binding?.search?.etSearch ?: return
+        if (input.text.toString() != value) input.setText(value)
+        pending?.let(handler::removeCallbacks)
+        pending = null
+        if (query.isNotEmpty() && entries.isEmpty() && !loading) search(0, generation)
     }
 
     fun setQuery(query: String) {
