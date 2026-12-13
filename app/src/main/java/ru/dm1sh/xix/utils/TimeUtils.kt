@@ -87,7 +87,7 @@ fun secToTime(sec: Int): String {
 }
 
 @SuppressLint("SimpleDateFormat")
-fun formatDate(date: String): String = try {
+fun formatDate(date: String): String = if (date.isBlank()) date else try {
     val isTruncated = date.count { it == '.' } == 1
     val inPattern = if (isTruncated) DD_MM else DD_MM_YYYY
     val outPattern = if (isTruncated) DD_MMM else DD_MMM_YYYY
