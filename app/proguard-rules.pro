@@ -58,3 +58,35 @@
 }
 
 -dontnote rx.internal.util.PlatformDependent
+
+# release must behave the same way as debug builds do: the app classes are kept as they are,
+# so models, api and storage that are read by reflection work. unused library code is still removed
+-dontobfuscate
+-keepattributes Signature,InnerClasses,EnclosingMethod,Exceptions,*Annotation*
+-keep class ru.dm1sh.xix.** { *; }
+
+# gson creates models and resolves generic types by reflection
+-keep class com.google.gson.** { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
+
+# retrofit reads generic return types of api methods
+-keep class retrofit2.** { *; }
+-keep,allowshrinking class io.reactivex.Flowable
+-keep,allowshrinking class io.reactivex.Observable
+-keep,allowshrinking class io.reactivex.Single
+-keep,allowshrinking class io.reactivex.Maybe
+-keep,allowshrinking class io.reactivex.Completable
+
+# encrypted preferences: tink reads fields of its messages by reflection
+-keepclassmembers class * extends com.google.crypto.tink.shaded.protobuf.GeneratedMessageLite {
+    <fields>;
+}
+# compile time annotations tink does not bring along
+-dontwarn com.google.errorprone.annotations.**
+
+# glide creates generated module by its name
+-keep public class * implements com.bumptech.glide.module.GlideModule
+-keep class * extends com.bumptech.glide.module.AppGlideModule {
+    <init>(...);
+}
+-keep class com.bumptech.glide.GeneratedAppGlideModuleImpl { *; }
