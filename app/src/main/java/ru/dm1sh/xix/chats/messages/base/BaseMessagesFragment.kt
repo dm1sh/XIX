@@ -28,6 +28,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import ru.dm1sh.xix.R
 import ru.dm1sh.xix.base.BaseFragment
+import ru.dm1sh.xix.base.BaseReachAdapter
 import ru.dm1sh.xix.base.FragmentPlacementActivity.Companion.startFragment
 import ru.dm1sh.xix.chats.attachments.AttachmentsInflater
 import ru.dm1sh.xix.chats.messages.Interaction
@@ -81,6 +82,11 @@ abstract class BaseMessagesFragment<VM : BaseMessagesViewModel> : BaseFragment<F
     protected open fun initialMessageId(): Long = 0L
     private var pendingScrollTarget: Long = 0L
 
+    /**
+     * the first page of messages was requested and its result is not handled yet
+     */
+    private var awaitingRefresh = false
+
     protected fun scrollToMessage(messageId: Long): Boolean {
         val position = adapter.items.indexOfFirst { it.message.id.toLong() == messageId }
         if (position < 0) return false
@@ -129,7 +135,11 @@ abstract class BaseMessagesFragment<VM : BaseMessagesViewModel> : BaseFragment<F
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
         viewModel.getInteraction().observe(viewLifecycleOwner, ::updateMessages2)
-        if (Prefs.automaticNetwork || initialMessageId() > 0L) viewModel.loadMessages()
+        if (Prefs.automaticNetwork || initialMessageId() > 0L) {
+            loadMore(0)
+        } else {
+            viewModel.loadCachedMessages()
+        }
     }
 
     protected fun getSelectedMessageIds() = adapter.multiSelect
@@ -141,6 +151,7 @@ abstract class BaseMessagesFragment<VM : BaseMessagesViewModel> : BaseFragment<F
         if (data.data == null) {
             pendingScrollTarget = 0L
             showError(context, data.error)
+            syncLoadingState()
         }
         val interaction = data.data ?: return
 
@@ -185,6 +196,7 @@ abstract class BaseMessagesFragment<VM : BaseMessagesViewModel> : BaseFragment<F
                     adapter.removeAt(interaction.position + adapter.getLoaderOffset())
                 }
             }
+            syncLoadingState()
         } catch (e: Exception) {
             e.printStackTrace()
             adapter.update(viewModel.getStoredMessages())
@@ -194,6 +206,25 @@ abstract class BaseMessagesFragment<VM : BaseMessagesViewModel> : BaseFragment<F
 
     private fun loadMore(offset: Int) {
         viewModel.loadMessages(offset)
+        awaitingRefresh = viewModel.isRefreshing
+    }
+
+    /**
+     * shown messages can't be continued until the first page is loaded:
+     * these may be cached ones which are about to be replaced
+     */
+    private fun syncLoadingState() {
+        if (viewModel.isRefreshing) {
+            awaitingRefresh = true
+            if (adapter.state != BaseReachAdapter.State.LOADING) {
+                adapter.startLoading()
+            }
+        } else if (awaitingRefresh) {
+            awaitingRefresh = false
+            if (adapter.state == BaseReachAdapter.State.LOADING) {
+                adapter.stopLoading()
+            }
+        }
     }
 
     private fun initRecyclerView() {

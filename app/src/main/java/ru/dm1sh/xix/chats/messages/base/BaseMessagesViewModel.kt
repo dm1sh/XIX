@@ -35,6 +35,7 @@ import ru.dm1sh.xix.model.attachments.Video
 import ru.dm1sh.xix.model.messages.Message
 import ru.dm1sh.xix.model.messages.WrappedMessage
 import ru.dm1sh.xix.network.ApiService
+import ru.dm1sh.xix.utils.ListsCache
 import ru.dm1sh.xix.utils.subscribeSmart
 import javax.inject.Inject
 
@@ -49,7 +50,18 @@ abstract class BaseMessagesViewModel(protected val api: ApiService) : ViewModel(
 
     fun getInteraction() = interactionsLiveData as WrappedLiveData<Interaction>
 
+    /**
+     * true while the first page of messages is being loaded
+     */
+    open val isRefreshing: Boolean
+        get() = false
+
     abstract fun loadMessages(offset: Int = 0)
+
+    /**
+     * shows the messages stored before without touching the network
+     */
+    open fun loadCachedMessages() {}
 
     fun getStoredMessages() = ArrayList(messages)
 
@@ -91,14 +103,15 @@ abstract class BaseMessagesViewModel(protected val api: ApiService) : ViewModel(
     class Factory @Inject constructor(
             private val api: ApiService,
             private val context: Context,
-            private val chatStorage: ChatStorage
+            private val chatStorage: ChatStorage,
+            private val listsCache: ListsCache
     ) : ViewModelProvider.Factory {
 
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>) = when (modelClass) {
             StarredMessagesViewModel::class.java -> StarredMessagesViewModel(api) as T
             DeepForwardedViewModel::class.java -> DeepForwardedViewModel(api) as T
-            ChatMessagesViewModel::class.java -> ChatMessagesViewModel(api, chatStorage) as T
+            ChatMessagesViewModel::class.java -> ChatMessagesViewModel(api, chatStorage, listsCache) as T
             SecretChatViewModel::class.java -> SecretChatViewModel(api, context) as T
 
             else -> throw IllegalArgumentException("Unknown ViewModel class $modelClass")

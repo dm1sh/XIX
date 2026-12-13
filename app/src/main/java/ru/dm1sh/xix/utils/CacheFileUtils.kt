@@ -28,6 +28,7 @@ object CacheFileUtils {
     const val DIR_NOTIFICATIONS = "notifications_cache"
     const val DIR_FILES = "files"
     const val DIR_CROPPED = "cropped"
+    const val DIR_LISTS = "lists_cache"
     private const val DIR_PICASSO = "picasso-cache"
     private const val DIR_IMAGE_MANAGER = "image_manager_disk_cache"
     private const val DIR_WEB_VIEW = "WebView"
@@ -44,7 +45,8 @@ object CacheFileUtils {
             DIR_IMAGE_MANAGER,
             DIR_WEB_VIEW,
             DIR_FILES,
-            DIR_CROPPED
+            DIR_CROPPED,
+            DIR_LISTS
     )
 
     private val files = listOf(

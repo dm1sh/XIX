@@ -35,6 +35,9 @@ class ReloginHandler {
     @Inject
     lateinit var appDb: AppDb
 
+    @Inject
+    lateinit var listsCache: ListsCache
+
     @SuppressLint("CheckResult")
     fun onAuthFailed() {
         if (handled) return
@@ -43,7 +46,11 @@ class ReloginHandler {
         App.appComponent?.inject(this)
         val accountsUseCase = AccountsUseCase(DbAccountsDataSource(appDb.accountsDao()))
         L.tag(TAG).log("delete account")
-        AsyncUtils.onIoThread(accountsUseCase::deleteCurrentAccount, ::onError, ::onSuccess)
+        AsyncUtils.onIoThread({
+            // nothing of it can be read after the session is cleared
+            listsCache.clear()
+            accountsUseCase.deleteCurrentAccount()
+        }, ::onError, ::onSuccess)
     }
 
     private fun onError(throwable: Throwable) {

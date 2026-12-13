@@ -22,6 +22,7 @@ import ru.dm1sh.xix.chats.messages.chat.base.BaseChatMessagesViewModel
 import ru.dm1sh.xix.chats.tools.ChatStorage
 import ru.dm1sh.xix.model.attachments.Attachment
 import ru.dm1sh.xix.network.ApiService
+import ru.dm1sh.xix.utils.ListsCache
 import ru.dm1sh.xix.utils.applySchedulers
 import ru.dm1sh.xix.utils.subscribeSmart
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -31,7 +32,8 @@ import java.io.File
 
 class ChatMessagesViewModel(
         api: ApiService,
-        private val chatStorage: ChatStorage
+        private val chatStorage: ChatStorage,
+        override val messagesCache: ListsCache
 ) : BaseChatMessagesViewModel(api) {
 
     override fun attachPhoto(path: String, onAttached: (String, Attachment) -> Unit) {

@@ -23,7 +23,12 @@ import android.content.Context
 import ru.dm1sh.xix.chats.tools.ChatStorage
 import dagger.Module
 import dagger.Provides
+import ru.dm1sh.xix.BuildConfig
 import ru.dm1sh.xix.data.db.AppDb
+import ru.dm1sh.xix.storage.SessionProvider
+import ru.dm1sh.xix.utils.CacheFileUtils
+import ru.dm1sh.xix.utils.ListsCache
+import java.io.File
 import javax.inject.Singleton
 
 @Module
@@ -40,5 +45,12 @@ class ContextModule(private val app: Application) {
     @Provides
     @Singleton
     fun provideChatStorage(context: Context): ChatStorage = ChatStorage(context)
+
+    @Provides
+    @Singleton
+    fun provideListsCache(context: Context): ListsCache = ListsCache(
+            File(context.cacheDir, CacheFileUtils.DIR_LISTS),
+            BuildConfig.VERSION_CODE
+    ) { SessionProvider.encryptionKey256 }
 
 }

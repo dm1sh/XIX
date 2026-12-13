@@ -26,6 +26,7 @@ import ru.dm1sh.xix.background.longpoll.LongPollStorage
 import ru.dm1sh.xix.lg.L
 import ru.dm1sh.xix.storage.SessionProvider
 import ru.dm1sh.xix.utils.AsyncUtils
+import ru.dm1sh.xix.utils.ListsCache
 import ru.dm1sh.xix.utils.applyCompletableSchedulers
 import ru.dm1sh.xix.core.accounts.AccountsUseCase
 import ru.dm1sh.xix.core.accounts.model.Account
@@ -35,7 +36,8 @@ import javax.inject.Inject
 
 class AccountsViewModel(
         private val longPollStorage: LongPollStorage,
-        private val appDb: AppDb
+        private val appDb: AppDb,
+        private val listsCache: ListsCache
 ) : ViewModel() {
 
     private val accountsUseCase by lazy {
@@ -76,7 +78,10 @@ class AccountsViewModel(
     }
 
     fun deleteAccount(account: Account) {
-        AsyncUtils.onIoThread({ accountsUseCase.deleteAccount(account) }, {
+        AsyncUtils.onIoThread({
+            accountsUseCase.deleteAccount(account)
+            listsCache.clear(account.userId)
+        }, {
             L.tag(TAG).throwable(it).log("deleting error")
         }) {
             L.tag(TAG).log("removed")
@@ -89,6 +94,7 @@ class AccountsViewModel(
     fun logOutAll() {
         SessionProvider.clearAll()
         appDb.clearAsync()
+        listsCache.clear()
     }
 
     private fun updateRunningAccount() {
@@ -103,11 +109,14 @@ class AccountsViewModel(
         private const val TAG = "accounts"
     }
 
-    class Factory @Inject constructor(private val appDb: AppDb) : ViewModelProvider.Factory {
+    class Factory @Inject constructor(
+            private val appDb: AppDb,
+            private val listsCache: ListsCache
+    ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             if (modelClass.isAssignableFrom(AccountsViewModel::class.java)) {
-                return AccountsViewModel(LongPollStorage, appDb) as T
+                return AccountsViewModel(LongPollStorage, appDb, listsCache) as T
             }
             throw IllegalArgumentException("Unknown class $modelClass")
         }

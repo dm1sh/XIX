@@ -80,7 +80,11 @@ class FriendsFragment : BaseFragment<FragmentFriendsBinding>() {
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
         viewModel.getFriends().observe(viewLifecycleOwner, ::updateFriends)
-        if (Prefs.automaticNetwork) viewModel.loadFriends()
+        if (Prefs.automaticNetwork) {
+            viewModel.loadFriends()
+        } else {
+            viewModel.loadCachedFriends()
+        }
     }
 
     private fun updateFriends(data: Wrapper<ArrayList<User>>) {
@@ -88,6 +92,11 @@ class FriendsFragment : BaseFragment<FragmentFriendsBinding>() {
         binding.progressBar.hide()
         if (data.data != null) {
             adapter.update(data.data)
+            if (viewModel.isRefreshing) {
+                // stored friends are shown, the actual ones are still being loaded
+                adapter.reset()
+                adapter.startLoading()
+            }
         } else {
             showError(context, data.error ?: getString(R.string.error))
         }

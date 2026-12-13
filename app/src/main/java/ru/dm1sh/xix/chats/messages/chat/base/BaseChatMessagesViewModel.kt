@@ -97,6 +97,28 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     private var historyRequest: Disposable? = null
 
     /**
+     * keeps the latest messages of the chat to show them before the network responds.
+     * null if the messages must not be stored
+     */
+    protected open val messagesCache: ListsCache?
+        get() = null
+
+    private val userId = SessionProvider.userId
+
+    final override var isRefreshing = false
+        private set
+
+    /**
+     * shown messages are taken from [messagesCache] and are not confirmed by the network yet
+     */
+    private var isShowingCache = false
+
+    /**
+     * the first page was received from the network at least once
+     */
+    private var hasFreshMessages = false
+
+    /**
      * cmids of messages being resolved after reactions event
      */
     private val resolvingCmids = hashSetOf<Int>()
@@ -213,6 +235,10 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     }
 
     private fun markAsRead(messageId: Int) {
+        // cached messages are not necessarily the latest ones,
+        // the whole dialog must not be marked as read because of them
+        if (isShowingCache) return
+
         if (Prefs.automaticNetwork && Prefs.markAsRead && isShown) {
             api.markAsRead(peerId)
                     .subscribeSmart({
@@ -531,12 +557,43 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     }
 
     override fun loadMessages(offset: Int) {
+        loadHistory(offset)
+    }
+
+    override fun loadCachedMessages() {
+        if (historyAnchor != null || initialMessageId > 0L) return
+        if (messages.isNotEmpty() || hasFreshMessages) return
+
+        val cache = messagesCache ?: return
+        val name = ListsCache.messages(peerId)
+        AsyncUtils.onIoThreadNullable({ cache.read(userId, name, Message::class.java) }, { error ->
+            lw("reading cached messages error", error)
+        }) { cached ->
+            val stillNeeded = messages.isEmpty() && !hasFreshMessages && historyAnchor == null
+            if (stillNeeded && !cached.isNullOrEmpty()) {
+                isShowingCache = true
+                onMessagesLoaded(cached)
+            }
+        }
+    }
+
+    private fun loadHistory(requestedOffset: Int) {
+        // the first page is on its way, there is nothing to continue yet
+        if (requestedOffset > 0 && isRefreshing) return
+
+        // cached messages can't be continued: the history could have changed
+        val offset = if (isShowingCache) 0 else requestedOffset
+
         historyRequest?.dispose()
         val previousAnchor = historyAnchor
         if (offset == 0) {
             historyAnchor = initialMessageId.takeIf { it > 0L }
             initialMessageId = 0L
+            isRefreshing = true
+            loadCachedMessages()
         }
+        val cache = messagesCache.takeIf { offset == 0 && historyAnchor == null }
+        val cacheName = ListsCache.messages(peerId)
         // VK requires offset <= 0 whenever start_message_id is present. For later
         // pages, anchor at the oldest loaded message and drop that duplicate.
         val olderAnchor = if (historyAnchor != null && offset > 0)
@@ -549,18 +606,80 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
         }
         val count = if (olderAnchor != null) COUNT + 1 else COUNT
         historyRequest = api.getMessages(peerId, count, startOffset, startMessageId = startId)
-                .map { convert(it) }
+                .map { resp ->
+                    val converted = convert(resp)
+                    if (resp.error != null) {
+                        // an error must not be treated as an empty history
+                        BaseResponse<ArrayList<Message>>(null, resp.error)
+                    } else {
+                        converted.response?.also { cache?.write(userId, cacheName, it) }
+                        converted
+                    }
+                }
                 .subscribeSmart({ loaded ->
                     val messages = if (olderAnchor != null)
                         ArrayList(loaded.filter { it.id.toLong() != olderAnchor }) else loaded
-                    onMessagesLoaded(messages, offset)
+                    val wasShowingCache = isShowingCache
+                    if (offset == 0) {
+                        isRefreshing = false
+                        isShowingCache = false
+                        hasFreshMessages = true
+                    }
+                    val refreshed = wasShowingCache && historyAnchor == null
+                            && refreshShownMessages(messages)
+                    if (!refreshed) {
+                        onMessagesLoaded(messages, offset)
+                    }
                     if (offset == 0 && historyAnchor == null && messages.isNotEmpty()) {
                         markAsRead(messages[0].id)
                     }
                 }, { error ->
                     historyAnchor = previousAnchor
+                    if (offset == 0) {
+                        isRefreshing = false
+                    }
                     onErrorOccurred(error)
                 })
+    }
+
+    /**
+     * replaces shown messages with [loaded] ones in place if these are the same messages.
+     * unlike the full reload this keeps the scroll position
+     *
+     * @param loaded newest first
+     * @return false if the messages differ and nothing was changed
+     */
+    private fun refreshShownMessages(loaded: List<Message>): Boolean {
+        if (loaded.isEmpty() || loaded.size != messages.size) return false
+
+        val fresh = loaded.reversed()
+        val same = fresh.indices.all { messages[it].sent && messages[it].message.id == fresh[it].id }
+        if (!same) return false
+
+        val wrapped = fresh.map(::WrappedMessage)
+        messages.clear()
+        messages.addAll(wrapped)
+        interactionsLiveData.value = Wrapper(Interaction(Interaction.Type.UPDATE, 0, wrapped))
+        return true
+    }
+
+    /**
+     * stores the latest shown messages to show them when the chat is opened again
+     */
+    private fun cacheShownMessages() {
+        val cache = messagesCache ?: return
+        if (!hasFreshMessages || isShowingCache || historyAnchor != null) return
+        if (SessionProvider.userId != userId) return
+
+        val latest = messages
+                .filter { it.sent }
+                .takeLast(COUNT)
+                .map { it.message }
+                .reversed()
+        val name = ListsCache.messages(peerId)
+        AsyncUtils.onIoThread({ cache.write(userId, name, latest) }, { error ->
+            lw("caching messages error", error)
+        })
     }
 
     fun onResume(lastMessage: Message? = null) {
@@ -797,6 +916,7 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
 
     override fun onCleared() {
         historyRequest?.dispose()
+        cacheShownMessages()
         super.onCleared()
         eventsDisposable.dispose()
         repo.destroy()

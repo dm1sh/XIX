@@ -28,12 +28,26 @@ import ru.dm1sh.xix.model.WrappedLiveData
 import ru.dm1sh.xix.model.WrappedMutableLiveData
 import ru.dm1sh.xix.model.Wrapper
 import ru.dm1sh.xix.network.ApiService
+import ru.dm1sh.xix.storage.SessionProvider
+import ru.dm1sh.xix.utils.AsyncUtils
 import ru.dm1sh.xix.utils.EventBus
+import ru.dm1sh.xix.utils.ListsCache
 import ru.dm1sh.xix.utils.matchesUserId
 import ru.dm1sh.xix.utils.subscribeSmart
 import javax.inject.Inject
 
-class FriendsViewModel(private val api: ApiService) : ViewModel() {
+class FriendsViewModel(
+        private val api: ApiService,
+        private val listsCache: ListsCache
+) : ViewModel() {
+
+    private val userId = SessionProvider.userId
+
+    /**
+     * true while the first page of friends is being loaded from network
+     */
+    var isRefreshing = false
+        private set
 
     init {
         EventBus.subscribeLongPollEventReceived { event ->
@@ -53,9 +67,26 @@ class FriendsViewModel(private val api: ApiService) : ViewModel() {
 
     fun getFriends() = friendsLiveData as WrappedLiveData<ArrayList<User>>
 
+    /**
+     * the stored friends are shown at once, the loaded ones replace them when the request is done
+     */
     fun loadFriends(offset: Int = 0) {
+        if (offset > 0 && isRefreshing) return
+
+        if (offset == 0) {
+            isRefreshing = true
+            loadCachedFriends()
+        }
         api.getFriends(COUNT, offset)
+                .map { resp ->
+                    val friends = resp.response?.items
+                    if (offset == 0 && friends != null) {
+                        listsCache.write(userId, ListsCache.FRIENDS, friends)
+                    }
+                    resp
+                }
                 .subscribeSmart({ friends ->
+                    if (offset == 0) isRefreshing = false
                     val existing = if (offset == 0) {
                         arrayListOf()
                     } else {
@@ -64,8 +95,30 @@ class FriendsViewModel(private val api: ApiService) : ViewModel() {
                     existing.addAll(friends.items)
                     friendsLiveData.value = Wrapper(existing)
                 }, { error ->
+                    val shownFriends = friendsLiveData.value?.data
+                    if (offset == 0) isRefreshing = false
                     friendsLiveData.value = Wrapper(error = error)
+                    if (offset == 0 && shownFriends != null) {
+                        // the error must not make the shown friends lost
+                        friendsLiveData.value = Wrapper(shownFriends)
+                    }
                 })
+    }
+
+    /**
+     * shows the friends stored by the previous loading if nothing is shown yet
+     */
+    fun loadCachedFriends() {
+        if (friendsLiveData.value?.data != null) return
+
+        AsyncUtils.onIoThreadNullable({
+            listsCache.read(userId, ListsCache.FRIENDS, User::class.java)
+        }) { friends ->
+            // the actual friends might be already loaded
+            if (!friends.isNullOrEmpty() && friendsLiveData.value?.data == null) {
+                friendsLiveData.value = Wrapper(friends)
+            }
+        }
     }
 
     private fun changeStatus(isOnline: Boolean, userId: Int, timeStamp: Int, deviceCode: Int = 0) {
@@ -83,8 +136,11 @@ class FriendsViewModel(private val api: ApiService) : ViewModel() {
         const val COUNT = 50
     }
 
-    class Factory @Inject constructor(private val api: ApiService) : ViewModelProvider.Factory {
+    class Factory @Inject constructor(
+            private val api: ApiService,
+            private val listsCache: ListsCache
+    ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>) = FriendsViewModel(api) as T
+        override fun <T : ViewModel> create(modelClass: Class<T>) = FriendsViewModel(api, listsCache) as T
     }
 }
