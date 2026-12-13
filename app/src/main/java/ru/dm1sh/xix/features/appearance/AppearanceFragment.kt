@@ -19,6 +19,8 @@
 
 package ru.dm1sh.xix.features.appearance
 
+import android.app.Activity
+import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.util.TypedValue
@@ -31,7 +33,7 @@ import com.flask.colorpicker.ColorPickerView
 import com.flask.colorpicker.builder.ColorPickerDialogBuilder
 import ru.dm1sh.xix.R
 import ru.dm1sh.xix.base.BaseFragment
-import ru.dm1sh.xix.chats.attachments.gallery.GalleryFragment
+import ru.dm1sh.xix.chats.attachments.gallery.DevicePicker
 import ru.dm1sh.xix.databinding.FragmentAppearanceBinding
 import ru.dm1sh.xix.extensions.load
 import ru.dm1sh.xix.managers.Prefs
@@ -84,7 +86,6 @@ class AppearanceFragment : BaseFragment<FragmentAppearanceBinding>() {
     }
 
     private lateinit var bottomSheetHelper: BottomSheetHelper
-    private lateinit var permissionHelper: PermissionHelper
 
     private var isLightBefore = false
     private var monetBefore = false
@@ -118,7 +119,6 @@ class AppearanceFragment : BaseFragment<FragmentAppearanceBinding>() {
                 childFragmentManager,
                 resources.getDimensionPixelSize(R.dimen.bottomsheet_height)
         )
-        permissionHelper = PermissionHelper(this)
 
         binding.svContent.applyBottomInsetPadding()
         binding.rlBottom.applyBottomInsetPadding()
@@ -292,20 +292,30 @@ class AppearanceFragment : BaseFragment<FragmentAppearanceBinding>() {
     }
 
     private fun openGallery() {
-        permissionHelper.doOrRequest(
-                arrayOf(PermissionHelper.READ_STORAGE, PermissionHelper.WRITE_STORAGE),
-                R.string.no_access_to_storage,
-                R.string.need_access_to_storage
-        ) {
-            bottomSheetHelper.openBottomSheet(GalleryFragment.newInstance(onlyPhotos = true) {
-                bottomSheetHelper.closeBottomSheet()
-                if (it.isNotEmpty()) {
-                    convertPhoto(it[0].path)
-                } else {
-                    showError(activity, R.string.error)
-                }
-            }, getString(R.string.gallery))
-        }
+        DevicePicker.pickMedia(this, REQUEST_PICK_BACKGROUND, multiple = false, onlyImages = true)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_PICK_BACKGROUND || resultCode != Activity.RESULT_OK) return
+
+        val uris = DevicePicker.getUris(data).take(1)
+        if (uris.isEmpty()) return
+
+        val context = context?.applicationContext ?: return
+        AsyncUtils.onIoThread({
+            DevicePicker.copyToCache(context, uris)
+        }, {
+            showError(activity, R.string.error)
+        }, { items ->
+            val path = items.firstOrNull()?.path
+            if (path != null) {
+                convertPhoto(path)
+                File(path).delete()
+            } else {
+                showError(activity, R.string.error)
+            }
+        })
     }
 
     private fun deletePhoto() {
@@ -352,7 +362,6 @@ class AppearanceFragment : BaseFragment<FragmentAppearanceBinding>() {
 
     override fun onStop() {
         super.onStop()
-        GalleryFragment.clear()
 
         savePreferences()
     }
@@ -410,6 +419,8 @@ class AppearanceFragment : BaseFragment<FragmentAppearanceBinding>() {
     }
 
     companion object {
+
+        private const val REQUEST_PICK_BACKGROUND = 8270
 
         fun newInstance() = AppearanceFragment()
     }

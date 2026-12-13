@@ -28,7 +28,7 @@ import android.view.ViewGroup
 import ru.dm1sh.xix.R
 import ru.dm1sh.xix.base.BaseFragment
 import ru.dm1sh.xix.chats.attachments.docs.DocAttachFragment
-import ru.dm1sh.xix.chats.attachments.gallery.GalleryFragment
+import ru.dm1sh.xix.chats.attachments.gallery.DeviceAttachFragment
 import ru.dm1sh.xix.chats.attachments.gallery.model.DeviceItem
 import ru.dm1sh.xix.chats.attachments.photos.PhotoAttachFragment
 import ru.dm1sh.xix.chats.attachments.videos.VideoAttachFragment
@@ -48,7 +48,7 @@ class AttachFragment : BaseFragment<FragmentAttachBinding>() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         with(adapter) {
-            add(GalleryFragment.newInstance(onSelected = ::onSelectedFromGallery), getString(R.string.device_photos))
+            add(DeviceAttachFragment.newInstance(::onSelectedFromGallery), getString(R.string.device_photos))
             add(PhotoAttachFragment.newInstance(::onAttachmentsSelected), getString(R.string.photos))
             add(VideoAttachFragment.newInstance(::onAttachmentsSelected), getString(R.string.videos))
             add(DocAttachFragment.newInstance(::onAttachmentsSelected), getString(R.string.docs))

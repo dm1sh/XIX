@@ -106,8 +106,6 @@ class PermissionHelper {
         }
     }
 
-    fun hasStoragePermissions() = hasPermissions(arrayOf(READ_STORAGE, WRITE_STORAGE))
-
     fun hasRecordAudioPermissions() = hasPermissions(arrayOf(RECORD_AUDIO))
 
     fun hasCameraPermissions() = hasPermissions(arrayOf(CAMERA))
@@ -128,8 +126,6 @@ class PermissionHelper {
 
     companion object {
 
-        const val READ_STORAGE = Manifest.permission.READ_EXTERNAL_STORAGE
-        const val WRITE_STORAGE = Manifest.permission.WRITE_EXTERNAL_STORAGE
         const val RECORD_AUDIO = Manifest.permission.RECORD_AUDIO
         const val CAMERA = Manifest.permission.CAMERA
     }

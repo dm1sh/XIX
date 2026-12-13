@@ -22,7 +22,6 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import ru.dm1sh.xix.chats.attachments.docs.DocAttachViewModel
-import ru.dm1sh.xix.chats.attachments.gallery.GalleryViewModel
 import ru.dm1sh.xix.chats.attachments.photos.PhotoAttachViewModel
 import ru.dm1sh.xix.chats.attachments.videos.VideoAttachViewModel
 import ru.dm1sh.xix.model.WrappedLiveData
@@ -65,7 +64,6 @@ abstract class BaseAttachViewModel<T : Any> : ViewModel() {
         @Suppress("UNCHECKED_CAST")
         override fun <VM : ViewModel> create(modelClass: Class<VM>): VM = when (modelClass) {
             PhotoAttachViewModel::class.java -> PhotoAttachViewModel(api) as VM
-            GalleryViewModel::class.java -> GalleryViewModel(context) as VM
             DocAttachViewModel::class.java -> DocAttachViewModel(api) as VM
             VideoAttachViewModel::class.java -> VideoAttachViewModel(api) as VM
 

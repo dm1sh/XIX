@@ -30,7 +30,6 @@ import ru.dm1sh.xix.chatowner.ChatOwnerViewModel
 import ru.dm1sh.xix.chats.attachments.audios.AudioAttachmentsFragment
 import ru.dm1sh.xix.chats.attachments.docs.DocAttachFragment
 import ru.dm1sh.xix.chats.attachments.docs.DocAttachmentsFragment
-import ru.dm1sh.xix.chats.attachments.gallery.GalleryFragment
 import ru.dm1sh.xix.chats.attachments.links.LinkAttachmentsFragment
 import ru.dm1sh.xix.chats.attachments.photos.PhotoAttachFragment
 import ru.dm1sh.xix.chats.attachments.photos.PhotoAttachmentsFragment
@@ -95,7 +94,6 @@ interface AppComponent {
     fun inject(photoAttachmentsFragment: PhotoAttachmentsFragment)
     fun inject(audioAttachmentsFragment: AudioAttachmentsFragment)
     fun inject(photoAttachFragment: PhotoAttachFragment)
-    fun inject(galleryFragment: GalleryFragment)
     fun inject(docAttachFragment: DocAttachFragment)
     fun inject(videoAttachFragment: VideoAttachFragment)
     fun inject(starredMessagesFragment: StarredMessagesFragment)

@@ -38,6 +38,7 @@ import ru.dm1sh.xix.chatowner.ChatOwnerFactory
 import ru.dm1sh.xix.chats.attachments.AttachmentsInflater
 import ru.dm1sh.xix.chats.attachments.attach.AttachFragment
 import ru.dm1sh.xix.chats.attachments.attached.AttachedAdapter
+import ru.dm1sh.xix.chats.attachments.gallery.DevicePicker
 import ru.dm1sh.xix.chats.attachments.gallery.model.DeviceItem
 import ru.dm1sh.xix.chats.messages.base.BaseMessagesFragment
 import ru.dm1sh.xix.chats.messages.base.MessagesAdapter
@@ -355,19 +356,15 @@ abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMe
         paths.forEachIndexed { index, deviceItem ->
 
             inputController?.addItemAsBeingLoaded(deviceItem.path)
+            val onAttached = { path: String, attachment: Attachment ->
+                inputController?.removeItemAsLoaded(path)
+                DevicePicker.deleteFromCache(context, path)
+                attachedAdapter.addWithOrder(attachment, index + maxOrder)
+            }
             when (deviceItem.type) {
-                DeviceItem.Type.PHOTO -> viewModel.attachPhoto(deviceItem.path) { path, attachment ->
-                    inputController?.removeItemAsLoaded(path)
-                    attachedAdapter.addWithOrder(attachment, index + maxOrder)
-                }
-                DeviceItem.Type.VIDEO -> viewModel.attachVideo(deviceItem.path) { path, attachment ->
-                    inputController?.removeItemAsLoaded(path)
-                    attachedAdapter.addWithOrder(attachment, index + maxOrder)
-                }
-                DeviceItem.Type.DOC -> viewModel.attachDoc(deviceItem.path) { path, attachment ->
-                    inputController?.removeItemAsLoaded(path)
-                    attachedAdapter.addWithOrder(attachment, index + maxOrder)
-                }
+                DeviceItem.Type.PHOTO -> viewModel.attachPhoto(deviceItem.path, onAttached)
+                DeviceItem.Type.VIDEO -> viewModel.attachVideo(deviceItem.path, onAttached)
+                DeviceItem.Type.DOC -> viewModel.attachDoc(deviceItem.path, onAttached)
             }
         }
     }

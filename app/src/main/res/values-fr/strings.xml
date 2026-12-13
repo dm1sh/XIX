@@ -47,7 +47,6 @@
     <string name="decrypted">chiff.: %s</string>
     <string name="accounts">comptes</string>
     <string name="rate">évaluer</string>
-    <string name="gallery">gallerie</string>
     <string name="delete">supprimer</string>
     <string name="join_us">suivez le groupe VK du projet XVIII pour les actualités</string>
     <string name="download">télécharger</string>
@@ -207,8 +206,6 @@
     <string name="default_key_type">défaut</string>
     <string name="custom_key_type">personnalisé</string>
     <string name="random_key_type">au hasard (dhe)</string>
-    <string name="no_access_to_storage">aucun accès au storage</string>
-    <string name="need_access_to_storage">xix veut avoir un accès au storage pour attacher ou sauvegarder des fichiers</string>
     <string name="details">détails</string>
     <string name="report_hint">il aidera à résoudre le problème plus vite</string>
     <string name="mark_as_read">marquer comme lu</string>
@@ -216,7 +213,6 @@
     <string name="sticker">autocollant</string>
     <string name="you_sender">vous:</string>
     <string name="audios">audio</string>
-    <string name="tap_to_provide_permissions">tapez ici pour permettre un accès au storage</string>
     <string name="unmark">décocher</string>
     <string name="private_messages_notifs">messages privés</string>
     <string name="no_color">aucun couleur</string>
@@ -306,7 +302,7 @@
     <string name="use_apples_emojis_hint">utiliser les émoticôns les plus reconnaissable</string>
     <string name="unable_to_vote">impossible á ajouter le vote</string>
     <string name="theme_color">le colour du thème</string>
-    <string name="take_photo">caméra</string>
+    <string name="add_media">média</string>
     <string name="store_custom_keys">stocker des clés</string>
     <string name="store_custom_keys_hint">"des clés sera disponible après sortie "</string>
     <string name="show_message_content_hint">le contenu du message sera dans des notifications</string>

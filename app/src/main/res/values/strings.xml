@@ -85,7 +85,6 @@
     <string name="accounts">accounts</string>
     <string name="rate">rate</string>
     <string name="contribute">contribute</string>
-    <string name="gallery">gallery</string>
     <string name="delete">delete</string>
     <string name="pin">pin</string>
     <string name="unpin">unpin</string>
@@ -181,7 +180,7 @@
     <string name="want_delete">do you really want to delete %s?</string>
     <string name="uncaught_exception">something went wrong..</string>
     <string name="send_report">send report</string>
-    <string name="take_photo">camera</string>
+    <string name="add_media">media</string>
     <string name="add_doc">document</string>
     <string name="report_sent">report was sent</string>
     <string name="describe_actions">describe what happened</string>
@@ -235,10 +234,6 @@
     <string name="group_closed">this community is closed</string>
     <string name="wanna_rate">would you like to rate the application?</string>
     <string name="more_title">more</string>
-
-    <string name="no_access_to_storage">no access to the storage</string>
-    <string name="need_access_to_storage">xix needs an access to the storage to provide the feature of attaching and saving media files</string>
-    <string name="tap_to_provide_permissions">tap here to allow xix to use your storage</string>
     <string name="want_to_scream" translatable="false">you want to scream?</string>
     <string name="really_want_to_scream" translatable="false">do you really want to scream out loud?</string>
     <string name="scream_now" translatable="false">so be ready for aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</string>

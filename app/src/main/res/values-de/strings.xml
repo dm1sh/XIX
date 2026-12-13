@@ -60,7 +60,6 @@
     <string name="accounts">konten</string>
     <string name="rate">bewerten</string>
     <string name="contribute">contribute</string>
-    <string name="gallery">galerie</string>
     <string name="delete">löschen</string>
     <string name="pin">stecken</string>
     <string name="unpin">unstecken</string>
@@ -139,7 +138,7 @@
     <string name="want_delete">möchten natürlich %s löschen?</string>
     <string name="uncaught_exception">etwas geht schief..</string>
     <string name="send_report">bericht senden</string>
-    <string name="take_photo">kamera</string>
+    <string name="add_media">medien</string>
     <string name="add_doc">datei</string>
     <string name="report_sent">der bericht ist gesendet</string>
     <string name="describe_actions">beschreiben sie was passiert ist</string>
@@ -191,10 +190,6 @@
     <string name="profile_blacklisted_you">sie sind in nutzers schwarzen liste</string>
     <string name="group_closed">das gemeinschaft ist geschlossen</string>
     <string name="wanna_rate">möchten sie die app bewerten</string>
-
-    <string name="no_access_to_storage">kein zugang zum speicher</string>
-    <string name="need_access_to_storage">xix needs an access to the storage to provide the feature of attaching and saving media files</string>
-    <string name="tap_to_provide_permissions">tap here to allow xix to use your storage</string>
     <string name="vote">das votum senden</string>
     <string name="unable_to_vote">unfähig das votum zu hinzufügen</string>
     <string name="vote_added">das votum ist hinzufügt</string>
