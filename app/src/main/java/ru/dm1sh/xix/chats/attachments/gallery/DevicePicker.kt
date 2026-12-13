@@ -76,7 +76,8 @@ object DevicePicker {
     /**
      * copies picked files to cache. takes time, should not be called on main thread
      *
-     * @param asDocs if false, images and videos are attached as media
+     * @param asDocs if false, images and videos are attached as media.
+     * the images vk does not accept as photos are converted for that
      * @return items for files that are copied successfully
      */
     fun copyToCache(context: Context, uris: List<Uri>, asDocs: Boolean = false): List<DeviceItem> {
@@ -90,7 +91,16 @@ object DevicePicker {
             }
             val file = createFile(dir, getName(context, uri, mimeType))
             if (FileUtils.writeToFileFromContentUri(context, file, uri) && file.length() != 0L) {
-                DeviceItem(System.currentTimeMillis(), file.absolutePath, getType(mimeType, asDocs))
+                val type = getType(mimeType, asDocs)
+                // the type of the picked file may be unknown or wrong, the content is what matters
+                val photo = when {
+                    asDocs || type == DeviceItem.Type.VIDEO -> null
+                    else -> PhotoConverter.prepare(file)
+                }
+                when {
+                    photo != null -> DeviceItem(System.currentTimeMillis(), photo.absolutePath, DeviceItem.Type.PHOTO)
+                    else -> DeviceItem(System.currentTimeMillis(), file.absolutePath, getNotPhotoType(type))
+                }
             } else {
                 L.tag(TAG).warn().log("unable to copy file of type $mimeType")
                 file.delete()
@@ -120,6 +130,14 @@ object DevicePicker {
         mimeType.startsWith("image/", ignoreCase = true) -> DeviceItem.Type.PHOTO
         mimeType.startsWith("video/", ignoreCase = true) -> DeviceItem.Type.VIDEO
         else -> DeviceItem.Type.DOC
+    }
+
+    /**
+     * @return type of the file that can't be uploaded as a photo
+     */
+    internal fun getNotPhotoType(type: DeviceItem.Type) = when (type) {
+        DeviceItem.Type.PHOTO -> DeviceItem.Type.DOC
+        else -> type
     }
 
     /**

@@ -17,6 +17,12 @@ class DevicePickerTest {
         assertEquals(DeviceItem.Type.DOC, DevicePicker.getType(null, asDocs = false))
     }
 
+    @Test fun imagesThatAreNotPhotosAreAttachedAsDocs() {
+        assertEquals(DeviceItem.Type.DOC, DevicePicker.getNotPhotoType(DeviceItem.Type.PHOTO))
+        assertEquals(DeviceItem.Type.DOC, DevicePicker.getNotPhotoType(DeviceItem.Type.DOC))
+        assertEquals(DeviceItem.Type.VIDEO, DevicePicker.getNotPhotoType(DeviceItem.Type.VIDEO))
+    }
+
     @Test fun filesAreAttachedAsDocs() {
         assertEquals(DeviceItem.Type.DOC, DevicePicker.getType("image/jpeg", asDocs = true))
         assertEquals(DeviceItem.Type.DOC, DevicePicker.getType("video/mp4", asDocs = true))
