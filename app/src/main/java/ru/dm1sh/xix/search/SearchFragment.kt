@@ -38,6 +38,7 @@ import ru.dm1sh.xix.data.dialogs.Dialog
 import ru.dm1sh.xix.model.Wrapper
 import ru.dm1sh.xix.uikit.Munch
 import ru.dm1sh.xix.uikit.paint
+import ru.dm1sh.xix.utils.focusAndShowKeyboard
 import ru.dm1sh.xix.utils.hideKeyboard
 import ru.dm1sh.xix.utils.notifications.NotificationUtils
 import ru.dm1sh.xix.utils.showError
@@ -92,7 +93,10 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>() {
             search.rlSearch.background.mutate().paint(Munch.color.color20)
 
             rvSearch.applyBottomInsetPadding()
-            if (arguments?.getBoolean("embedded") != true) search.rlSearch.applyTopInsetMargin()
+            if (arguments?.getBoolean("embedded") != true) {
+                search.rlSearch.applyTopInsetMargin()
+                if (savedInstanceState == null) focusAndShowKeyboard(search.etSearch)
+            }
         }
         if (arguments?.getBoolean("embedded") == true) {
             view.post { (parentFragment as? SearchHubFragment)?.onSearchPageReady(this) }

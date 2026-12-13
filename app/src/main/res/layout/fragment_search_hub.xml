@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="@color/background">
     <include android:id="@+id/search" layout="@layout/view_search" />
     <com.google.android.material.tabs.TabLayout android:id="@+id/tabs"
-        android:layout_width="match_parent" android:layout_height="wrap_content" />
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        app:tabTextAppearance="@style/TabTextAppearance" />
     <androidx.viewpager.widget.ViewPager android:id="@+id/searchPager"
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
 </LinearLayout>

@@ -24,6 +24,7 @@ import ru.dm1sh.xix.uikit.Munch
 import ru.dm1sh.xix.uikit.paint
 import ru.dm1sh.xix.uikit.extensions.applyTopInsetMargin
 import ru.dm1sh.xix.uikit.extensions.applyBottomInsetPadding
+import ru.dm1sh.xix.utils.focusAndShowKeyboard
 import ru.dm1sh.xix.utils.hideKeyboard
 import ru.dm1sh.xix.utils.showError
 import ru.dm1sh.xix.utils.subscribeSmart
@@ -91,6 +92,8 @@ class MessageSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
         binding.results.setOnItemClickListener { _, _, index, _ -> entries.getOrNull(index)?.let(::openMessage) }
         if (arguments?.getBoolean("embedded") == true) {
             view.post { (parentFragment as? SearchHubFragment)?.onSearchPageReady(this) }
+        } else if (savedInstanceState == null) {
+            focusAndShowKeyboard(binding.search.etSearch)
         }
     }
 

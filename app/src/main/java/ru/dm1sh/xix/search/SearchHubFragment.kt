@@ -16,6 +16,7 @@ import ru.dm1sh.xix.databinding.FragmentSearchHubBinding
 import ru.dm1sh.xix.uikit.Munch
 import ru.dm1sh.xix.uikit.extensions.applyTopInsetMargin
 import ru.dm1sh.xix.uikit.paint
+import ru.dm1sh.xix.utils.focusAndShowKeyboard
 import ru.dm1sh.xix.utils.hideKeyboard
 
 class SearchHubFragment : BaseFragment<FragmentSearchHubBinding>() {
@@ -38,6 +39,7 @@ class SearchHubFragment : BaseFragment<FragmentSearchHubBinding>() {
             activity?.let { hideKeyboard(it) }
             true
         }
+        if (savedInstanceState == null) focusAndShowKeyboard(binding.search.etSearch)
 
         // Remove children saved by the previous, non-pager implementation on upgrade.
         val obsolete = childFragmentManager.fragments.filter { it.tag == "messages" || it.tag == "contacts" }

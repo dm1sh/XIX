@@ -24,6 +24,7 @@ import ru.dm1sh.xix.utils.showLinkActions
 import ru.dm1sh.xix.uikit.Munch
 import ru.dm1sh.xix.uikit.paint
 import ru.dm1sh.xix.utils.BrowsingUtils
+import ru.dm1sh.xix.utils.focusAndShowKeyboard
 import ru.dm1sh.xix.utils.hideKeyboard
 import ru.dm1sh.xix.utils.subscribeSmart
 import ru.dm1sh.xix.uikit.extensions.applyTopInsetMargin
@@ -87,6 +88,7 @@ class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
             activity?.let { hideKeyboard(it) }
             true
         }
+        if (savedInstanceState == null) focusAndShowKeyboard(binding.search.etSearch)
         binding.results.setOnItemClickListener { _, _, index, _ ->
             val match = matches.getOrNull(index) ?: return@setOnItemClickListener
             when (kind) {

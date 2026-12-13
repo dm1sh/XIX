@@ -41,6 +41,7 @@ import android.text.SpannableStringBuilder
 import android.text.style.ClickableSpan
 import android.util.DisplayMetrics
 import android.view.View
+import android.view.ViewTreeObserver
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import android.widget.Toast
@@ -527,6 +528,35 @@ fun hideKeyboard(activity: Activity) {
 fun showKeyboard(activity: Activity) {
     val imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
     imm.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0)
+}
+
+/**
+ * focuses [view] and shows the keyboard as soon as its window is ready for input
+ */
+fun focusAndShowKeyboard(view: View) {
+    view.requestFocus()
+    val show = Runnable {
+        if (view.isAttachedToWindow && view.isFocused) {
+            val imm = view.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT)
+        }
+    }
+    // posted actions are run when the view gets attached
+    view.post {
+        if (view.hasWindowFocus()) {
+            show.run()
+        } else {
+            // the keyboard can't be shown until the window is focused
+            view.viewTreeObserver.addOnWindowFocusChangeListener(object : ViewTreeObserver.OnWindowFocusChangeListener {
+                override fun onWindowFocusChanged(hasFocus: Boolean) {
+                    if (hasFocus) {
+                        view.viewTreeObserver.removeOnWindowFocusChangeListener(this)
+                        view.post(show)
+                    }
+                }
+            })
+        }
+    }
 }
 
 fun getTotalRAM(): String {
