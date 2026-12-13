@@ -25,6 +25,7 @@ import android.widget.ImageView
 import com.bumptech.glide.RequestBuilder
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
+import ru.dm1sh.xix.uikit.utils.AvatarUrls
 import ru.dm1sh.xix.uikit.utils.GlideApp
 
 
@@ -40,9 +41,10 @@ fun ImageView.load(
         else -> url
     }
     if (context.isValidForGlide()) {
-        GlideApp.with(this)
-                .load(urlOrStub)
+        val requests = GlideApp.with(this)
+        requests.load(urlOrStub)
                 .block()
+                .withFallbacks(urlOrStub) { requests.load(it).block() }
                 .into(this)
     }
 }
@@ -52,11 +54,26 @@ fun SimpleBitmapTarget.load(
         url: String,
         block: RequestBuilder<Bitmap>.() -> RequestBuilder<Bitmap> = { this }
 ) {
-    GlideApp.with(context)
-            .asBitmap()
+    val requests = GlideApp.with(context)
+    requests.asBitmap()
             .load(url)
             .block()
+            .withFallbacks(url) { requests.asBitmap().load(it).block() }
             .into(this)
+}
+
+/**
+ * makes the request try the other sizes of the picture if the one from [url] can't be loaded
+ */
+private fun <T> RequestBuilder<T>.withFallbacks(
+        url: String,
+        createRequest: (String) -> RequestBuilder<T>
+): RequestBuilder<T> {
+    val fallback = AvatarUrls.getFallbacks(url)
+            .foldRight(null as RequestBuilder<T>?) { fallbackUrl, next ->
+                createRequest(fallbackUrl).let { if (next != null) it.error(next) else it }
+            }
+    return if (fallback != null) error(fallback) else this
 }
 
 open class SimpleBitmapTarget(
