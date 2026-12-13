@@ -56,15 +56,10 @@ object ReactionEmojis {
     )
 
     /**
-     * reactions that can be set, in the order vk shows them.
-     * the rest ones are known but can't be set anymore
+     * reactions that can be set. vk accepts only these ones from
+     * third-party apps, the rest ones are known but can only be shown
      */
-    val ids: List<Int> = listOf(
-            1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
-            11, 12, 13, 14, 15, 16, 17, 18, 30, 31,
-            20, 21, 39, 40, 22, 23, 24, 64, 26, 42,
-            27, 19, 32, 34, 35, 36, 37, 38, 28, 29
-    )
+    val ids: List<Int> = (1..16).toList()
 
     fun get(reactionId: Int): String? = emojis[reactionId]
 }

@@ -13,7 +13,7 @@ import ru.dm1sh.xix.uikit.base.adapters.BaseAdapter
 import ru.dm1sh.xix.utils.EmojiHelper
 import ru.dm1sh.xix.utils.stylize
 
-private const val SPAN_COUNT = 6
+private const val SPAN_COUNT = 4
 private const val SELECTED_ALPHA = 40
 
 /**
