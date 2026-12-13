@@ -18,6 +18,8 @@
   -->
 
 <resources>
+    <string name="no_attachments">no attachments</string>
+    <string name="go_to_message">go to message</string>
     <string name="search_tab_messages">messages</string>
     <string name="search_tab_contacts">contacts</string>
     <string name="reply_message_unavailable">replied message is unavailable</string>

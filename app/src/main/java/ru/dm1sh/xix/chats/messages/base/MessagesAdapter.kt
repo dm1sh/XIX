@@ -454,10 +454,11 @@ class MessagesAdapter(context: Context,
                     load(message.photo, message.name?.getInitials(), id = message.fromId)
                 }
                 rlName?.setOnClickListener {
-                    items.getOrNull(adapterPosition)
-                            ?.message
-                            ?.fromId
-                            ?.also(messageCallback::onUserClicked)
+                    // Nested forwarded messages have their own author, not the
+                    // author of the outer adapter item.
+                    if (adapterPosition != androidx.recyclerview.widget.RecyclerView.NO_POSITION && message.fromId != 0) {
+                        messageCallback.onUserClicked(message.fromId)
+                    }
                 }
             }
         }

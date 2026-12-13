@@ -27,6 +27,8 @@ import androidx.lifecycle.ViewModelProviders
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewbinding.ViewBinding
 import ru.dm1sh.xix.R
+import ru.dm1sh.xix.uikit.Munch
+import ru.dm1sh.xix.uikit.paint
 import ru.dm1sh.xix.base.BaseFragment
 import ru.dm1sh.xix.chats.messages.chat.usual.ChatActivity
 import ru.dm1sh.xix.databinding.FragmentAttachmentsBinding
@@ -70,7 +72,10 @@ abstract class BaseAttachmentsFragment<T : Any, VB : ViewBinding> : BaseFragment
 
         binding.apply {
             progressBar.show()
+            emptyAttachments.hide()
+            emptyIcon.paint(Munch.color.color50)
             swipeRefresh.setOnRefreshListener {
+                emptyAttachments.hide()
                 viewModel.reset()
                 viewModel.loadAttachments()
                 adapter.reset()
@@ -94,7 +99,9 @@ abstract class BaseAttachmentsFragment<T : Any, VB : ViewBinding> : BaseFragment
         }
         if (data.data != null) {
             adapter.update(data.data)
+            binding.emptyAttachments.visibility = if (data.data.isEmpty()) View.VISIBLE else View.GONE
         } else {
+            binding.emptyAttachments.hide()
             showError(context, data.error ?: getString(R.string.error))
         }
     }

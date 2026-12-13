@@ -35,6 +35,23 @@
 
     </ru.dm1sh.xix.views.XviiSwipeRefreshLayout>
 
+    <LinearLayout
+        android:id="@+id/emptyAttachments"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <ImageView android:id="@+id/emptyIcon"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:src="@drawable/ic_not_found" />
+        <TextView style="@style/OtherText"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:text="@string/no_attachments"
+            android:textSize="18sp" />
+    </LinearLayout>
+
     <ru.dm1sh.xix.uikit.XviiFab
         android:id="@+id/fabDone"
         android:layout_width="wrap_content"
