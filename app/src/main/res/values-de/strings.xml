@@ -139,6 +139,7 @@
     <string name="uncaught_exception">etwas geht schief..</string>
     <string name="send_report">bericht senden</string>
     <string name="add_media">medien</string>
+    <string name="join_chat">chat beitreten</string>
     <string name="add_doc">datei</string>
     <string name="report_sent">der bericht ist gesendet</string>
     <string name="describe_actions">beschreiben sie was passiert ist</string>

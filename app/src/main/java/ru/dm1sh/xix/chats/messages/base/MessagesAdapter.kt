@@ -366,6 +366,8 @@ class MessagesAdapter(context: Context,
 
                 }
 
+                wrapChatInvites(textView)
+
                 // TODO move to one-time setup
                 textView.movementMethod = LinkMovementMethod.getInstance()
                 var pressedUrl: String? = null

@@ -303,6 +303,7 @@
     <string name="unable_to_vote">impossible á ajouter le vote</string>
     <string name="theme_color">le colour du thème</string>
     <string name="add_media">média</string>
+    <string name="join_chat">rejoindre le chat</string>
     <string name="store_custom_keys">stocker des clés</string>
     <string name="store_custom_keys_hint">"des clés sera disponible après sortie "</string>
     <string name="show_message_content_hint">le contenu du message sera dans des notifications</string>

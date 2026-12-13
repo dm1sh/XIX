@@ -328,6 +328,7 @@
     <string name="unable_to_vote">невозможно проголосовать</string>
     <string name="theme_color">цвет темы</string>
     <string name="add_media">медиа</string>
+    <string name="join_chat">вступить в чат</string>
     <string name="store_custom_keys">хранить ключи</string>
     <string name="store_custom_keys_hint">ключи будут доступны после выхода</string>
     <string name="show_voice_hint">вы сможете записывать голосовые сообщения</string>

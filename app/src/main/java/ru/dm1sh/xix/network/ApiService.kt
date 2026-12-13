@@ -155,6 +155,16 @@ interface ApiService {
     ): Flowable<BaseResponse<Int>>
 
 
+    @GET("messages.getChatPreview")
+    fun getChatPreview(
+            @Query("link") link: String
+    ): Flowable<BaseResponse<ChatPreviewResponse>>
+
+    @GET("messages.joinChatByInviteLink")
+    fun joinChatByInviteLink(
+            @Query("link") link: String
+    ): Flowable<BaseResponse<JoinChatResponse>>
+
     @GET("messages.markAsImportant")
     fun markMessagesAsImportant(
             @Query("message_ids") messageIds: String,

@@ -509,6 +509,10 @@ class AttachmentsInflater(
 
         override fun onLinkClicked(link: Link) {
             val fullUrl = link.url
+            if (isChatInvite(fullUrl)) {
+                showChatInviteActions(context, fullUrl) { BrowsingUtils.openUrl(context, fullUrl) }
+                return
+            }
             val shortUrl = link.caption
             val message = context.getString(R.string.attachment_open_link_prompt, shortUrl)
             showConfirm(context, message) { yes ->

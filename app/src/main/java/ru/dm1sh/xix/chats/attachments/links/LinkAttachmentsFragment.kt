@@ -26,6 +26,8 @@ import ru.dm1sh.xix.chats.attachments.base.BaseAttachmentsFragment
 import ru.dm1sh.xix.databinding.ItemAttachmentsLinkBinding
 import ru.dm1sh.xix.model.attachments.Link
 import ru.dm1sh.xix.utils.BrowsingUtils
+import ru.dm1sh.xix.utils.isChatInvite
+import ru.dm1sh.xix.utils.showChatInviteActions
 import ru.dm1sh.xix.utils.showConfirm
 
 class LinkAttachmentsFragment : BaseAttachmentsFragment<Link, ItemAttachmentsLinkBinding>() {
@@ -45,6 +47,10 @@ class LinkAttachmentsFragment : BaseAttachmentsFragment<Link, ItemAttachmentsLin
     private fun onClick(link: Link) {
         val shortUrl = link.caption
         val fullUrl = link.url
+        if (isChatInvite(fullUrl)) {
+            showChatInviteActions(context, fullUrl) { BrowsingUtils.openUrl(context, fullUrl) }
+            return
+        }
         val message = context?.getString(R.string.attachment_open_link_prompt, shortUrl) ?: return
         showConfirm(context, message) { yes ->
             if (yes) {
