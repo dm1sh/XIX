@@ -101,7 +101,7 @@ class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
                 "video" -> match.attachment.video?.let { video ->
                     api.getVideos(video.videoIdWithKey).subscribeSmart({ result ->
                         val player = result.items.firstOrNull()?.player ?: video.player
-                        if (player != null) VideoPlayer.open(context, player, ignoreNative = true)
+                        if (player != null) VideoPlayer.open(context, player, ignoreNative = true, accessKey = video.accessKey)
                         else showError(context, getString(R.string.not_playable_video))
                     }, { showError(context, it) })
                 }

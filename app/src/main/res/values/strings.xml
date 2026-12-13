@@ -638,5 +638,7 @@
     <string name="download_completed">downloaded</string>
     <string name="download_failed">download failed, tap to retry</string>
     <string name="download_folder_unavailable">can\'t save to the downloads folder, tap to choose another one</string>
+    <string name="video_page">video page with vk sign in</string>
+    <string name="video_needs_sign_in">the player does not show this video. tap here to open its page, you can sign in to vk there</string>
 </resources>
 

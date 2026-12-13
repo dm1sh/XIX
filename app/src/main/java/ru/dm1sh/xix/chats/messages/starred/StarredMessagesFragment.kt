@@ -115,7 +115,7 @@ class StarredMessagesFragment : BaseMessagesFragment<StarredMessagesViewModel>()
 
         override fun onVideoClicked(video: Video) {
             viewModel.loadVideo(context ?: return, video, { playerUrl ->
-                VideoPlayer.open(context, playerUrl, ignoreNative = true)
+                VideoPlayer.open(context, playerUrl, ignoreNative = true, accessKey = video.accessKey)
             }, { error ->
                 showError(context, error)
             })

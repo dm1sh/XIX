@@ -21,7 +21,8 @@ class VideoPlayerTest {
     @Test fun vkUrlsAreDetected() {
         assertTrue(VideoPlayer.isVkUrl("https://vk.com"))
         assertTrue(VideoPlayer.isVkUrl("https://login.vk.com/?act=check"))
-        assertTrue(VideoPlayer.isVkUrl("https://vkvideo.ru/video1_2"))
+        assertTrue(VideoPlayer.isVkUrl("https://id.vk.ru/auth?app_id=1"))
+        assertTrue(VideoPlayer.isVkUrl("https://m.vkvideo.ru/video1_2"))
 
         assertFalse(VideoPlayer.isVkUrl("https://example.com/?to=https://vk.com/"))
         assertFalse(VideoPlayer.isVkUrl("https://vk.com.evil.org/"))
@@ -34,26 +35,47 @@ class VideoPlayerTest {
         assertEquals("http://vk.com/video_ext.php?oid=1", VideoPlayer.getFixedUrl("http://vk.com/video_ext.php?oid=1"))
     }
 
-    @Test fun pageUrlIsBuiltFromPlayer() {
-        assertEquals("https://vk.com/video-1_2",
-                VideoPlayer.getPageUrl("https://vk.com/video_ext.php?oid=-1&id=2&hash=abc&api_hash=def"))
-        assertEquals("https://vk.com/video3_4",
-                VideoPlayer.getPageUrl("https://vkvideo.ru/video_ext.php?id=4&hash=abc&oid=3"))
-        assertEquals("https://vkvideo.ru/video_ext.php?hash=abc",
-                VideoPlayer.getPageUrl("https://vkvideo.ru/video_ext.php?hash=abc"))
+    @Test fun playerLosesApiParams() {
+        assertEquals("https://vkvideo.ru/video_ext.php?oid=-1&id=2&hash=abc",
+                VideoPlayer.getPlayerUrl("https://vk.com/video_ext.php?oid=-1&id=2&hash=abc&__ref=vk.api&api_hash=def"))
+        assertEquals("https://vkvideo.ru/video_ext.php?oid=1&id=2&hash=abc&hd=2",
+                VideoPlayer.getPlayerUrl("https://vk.ru/video_ext.php?api_hash=def&oid=1&id=2&hash=abc&hd=2#top"))
+        assertEquals("https://vkvideo.ru/video_ext.php?oid=1&id=2&hash=abc",
+                VideoPlayer.getPlayerUrl("https://vkvideo.ru/video_ext.php?oid=1&id=2&hash=abc"))
     }
 
-    @Test fun userAgentBecomesDesktop() {
-        assertEquals("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) " +
-                "Chrome/120.0.6099.230 Safari/537.36",
-                VideoPlayer.getDesktopUserAgent("Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A.240205.002; wv) " +
-                        "AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.6099.230 Mobile Safari/537.36"))
+    @Test fun playerWithoutHashIsNotChanged() {
+        val noHash = "https://vk.com/video_ext.php?oid=-1&id=2&__ref=vk.api&api_hash=def"
+        assertEquals(noHash, VideoPlayer.getPlayerUrl(noHash))
+        val emptyHash = "https://vk.com/video_ext.php?oid=-1&id=2&hash=&api_hash=def"
+        assertEquals(emptyHash, VideoPlayer.getPlayerUrl(emptyHash))
+        val other = "https://www.youtube.com/embed/abc?hash=abc&api_hash=def"
+        assertEquals(other, VideoPlayer.getPlayerUrl(other))
+    }
 
-        val mobileRegex = Regex("Mobile|mini|Fennec|Android|iP(ad|od|hone)")
-        assertFalse(mobileRegex.containsMatchIn(VideoPlayer.getDesktopUserAgent("")))
-        assertFalse(mobileRegex.containsMatchIn(VideoPlayer.getDesktopUserAgent("Dalvik/2.1.0 (Linux; U; Android 14)")))
-        assertFalse(mobileRegex.containsMatchIn(VideoPlayer.getDesktopUserAgent(
-                "Mozilla/5.0 (Linux; Android 9; SM-G960F) AppleWebKit/537.36 (KHTML, like Gecko) " +
-                        "Version/4.0 Chrome/74.0.3729.157 Mobile Safari/537.36 Opera mini")))
+    @Test fun pageUrlIsBuiltFromPlayer() {
+        assertEquals("https://vkvideo.ru/video-1_2",
+                VideoPlayer.getPageUrl("https://vk.com/video_ext.php?oid=-1&id=2&hash=abc&api_hash=def"))
+        assertEquals("https://vkvideo.ru/video3_4",
+                VideoPlayer.getPageUrl("https://vkvideo.ru/video_ext.php?id=4&hash=abc&oid=3", " "))
+        assertEquals("https://vkvideo.ru/video_ext.php?hash=abc",
+                VideoPlayer.getPageUrl("https://vkvideo.ru/video_ext.php?hash=abc", "key"))
+    }
+
+    @Test fun pageUrlHasAccessKey() {
+        assertEquals("https://vkvideo.ru/video-1_2?list=ln-AbC123",
+                VideoPlayer.getPageUrl("https://vk.com/video_ext.php?oid=-1&id=2&hash=abc", "ln-AbC123"))
+        assertEquals("https://vkvideo.ru/video3_4?list=a%26b",
+                VideoPlayer.getPageUrl("https://vk.com/video_ext.php?oid=3&id=4&hash=abc", "a&b"))
+    }
+
+    @Test fun describedUrlHasNoSecrets() {
+        assertEquals("vkvideo.ru/video_ext.php?oid,id,hash",
+                VideoPlayer.describeUrl("https://vkvideo.ru/video_ext.php?oid=-123&id=456&hash=abc#t"))
+        assertEquals("m.vkvideo.ru/video-N_N?list",
+                VideoPlayer.describeUrl("https://m.vkvideo.ru/video-17791956_456240206?list=ln-key"))
+        assertEquals("id.vk.ru/auth?", VideoPlayer.describeUrl("https://id.vk.ru/auth"))
+        assertEquals("vk.com/?", VideoPlayer.describeUrl("https://vk.com"))
+        assertEquals("null", VideoPlayer.describeUrl(null))
     }
 }

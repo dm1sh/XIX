@@ -293,9 +293,9 @@ abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMe
             Attachment.TYPE_PHOTO -> attachment.photo?.let {
                 ImageViewerActivity.viewImages(context, arrayListOf(it))
             }
-            Attachment.TYPE_VIDEO -> attachment.video?.let {
-                viewModel.loadVideo(context ?: return, it, { playerUrl ->
-                    VideoPlayer.open(context, playerUrl)
+            Attachment.TYPE_VIDEO -> attachment.video?.let { video ->
+                viewModel.loadVideo(context ?: return, video, { playerUrl ->
+                    VideoPlayer.open(context, playerUrl, accessKey = video.accessKey)
                 }, { error ->
                     showError(context, error)
                 })
@@ -549,7 +549,7 @@ abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMe
 
         override fun onVideoClicked(video: Video) {
             viewModel.loadVideo(context ?: return, video, { playerUrl ->
-                VideoPlayer.open(context, playerUrl, ignoreNative = true)
+                VideoPlayer.open(context, playerUrl, ignoreNative = true, accessKey = video.accessKey)
             }, { error ->
                 showError(context, error)
             })

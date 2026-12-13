@@ -5,37 +5,42 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.annotation.RequiresApi
+import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.updatePadding
-import androidx.webkit.UserAgentMetadata
-import androidx.webkit.WebSettingsCompat
-import androidx.webkit.WebViewCompat
-import androidx.webkit.WebViewFeature
+import ru.dm1sh.xix.R
 import ru.dm1sh.xix.base.BaseActivity
 import ru.dm1sh.xix.databinding.ActivityVideoPlayerBinding
 import ru.dm1sh.xix.lg.L
 import ru.dm1sh.xix.uikit.extensions.doOnApplyWindowInsets
 import ru.dm1sh.xix.uikit.extensions.hide
+import ru.dm1sh.xix.uikit.extensions.show
 import ru.dm1sh.xix.utils.BrowsingUtils
 
 /**
- * plays vk's embedded player pretending to be a desktop browser
+ * plays vk's embedded player.
+ * the page of the video can be opened right here too: vk shows some videos only to signed in users,
+ * and the session of this web view is kept for the next videos
  */
 class VideoPlayerActivity : BaseActivity() {
 
     private val binding by lazy { ActivityVideoPlayerBinding.inflate(layoutInflater) }
     private val playerUrl by lazy { intent?.getStringExtra(ARG_URL) }
+    private val pageUrl by lazy { intent?.getStringExtra(ARG_PAGE_URL) ?: playerUrl }
 
     private var fullscreenView: View? = null
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
@@ -56,9 +61,13 @@ class VideoPlayerActivity : BaseActivity() {
             insets
         }
         binding.ivBack.setOnClickListener { finish() }
+        binding.ivPage.setOnClickListener { openPage() }
+        binding.tvHint.setOnClickListener { openPage() }
         binding.ivBrowser.setOnClickListener {
-            BrowsingUtils.openUrl(this, VideoPlayer.getPageUrl(playerUrl ?: return@setOnClickListener))
+            openOutside(pageUrl ?: return@setOnClickListener)
         }
+        TooltipCompat.setTooltipText(binding.ivPage, getString(R.string.video_page))
+        TooltipCompat.setTooltipText(binding.ivBrowser, getString(R.string.open_in_browser))
 
         initWebView(binding.webView)
         val url = playerUrl
@@ -90,10 +99,10 @@ class VideoPlayerActivity : BaseActivity() {
     }
 
     override fun onBackPressed() {
-        if (fullscreenView != null) {
-            hideFullscreen()
-        } else {
-            super.onBackPressed()
+        when {
+            fullscreenView != null -> hideFullscreen()
+            binding.webView.canGoBack() -> binding.webView.goBack()
+            else -> super.onBackPressed()
         }
     }
 
@@ -118,33 +127,46 @@ class VideoPlayerActivity : BaseActivity() {
         webView.webViewClient = PlayerClient()
         webView.webChromeClient = PlayerChromeClient()
         try {
+            // the player takes vk session from another vk domain
             CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
-            pretendToBeDesktop(webView)
         } catch (e: Exception) {
-            L.def().throwable(e)
+            L.tag(TAG).throwable(e).log("unable to accept cookies")
         }
     }
 
     /**
-     * vk's player does not work in mobile browsers when it is opened by the link from api.
-     * it detects them by user agent client hints or by user agent string
+     * opens the page of the video instead of the player.
+     * the page lets user sign in to vk
      */
-    private fun pretendToBeDesktop(webView: WebView) {
-        val settings = webView.settings
-        settings.userAgentString = VideoPlayer.getDesktopUserAgent(settings.userAgentString)
-        when {
-            WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA) -> {
-                val metadata = WebSettingsCompat.getUserAgentMetadata(settings)
-                WebSettingsCompat.setUserAgentMetadata(settings, UserAgentMetadata.Builder(metadata)
-                        .setMobile(false)
-                        .setPlatform(PLATFORM)
-                        .setModel("")
-                        .build())
+    private fun openPage() {
+        val url = pageUrl ?: return
+
+        binding.tvHint.hide()
+        binding.progressBar.show()
+        binding.webView.loadUrl(url)
+    }
+
+    /**
+     * the player shows nothing but "video unavailable" when vk does not let it play the video.
+     * suggests to open the page then
+     */
+    private fun checkPlayerAvailable(delay: Long) {
+        binding.webView.postDelayed({
+            if (isFinishing || isDestroyed) return@postDelayed
+
+            val webView = binding.webView
+            if (!VideoPlayer.isVkPlayer(webView.url ?: "")) return@postDelayed
+
+            webView.evaluateJavascript(PAGE_TEXT_SCRIPT) { text ->
+                if (isFinishing || isDestroyed || !VideoPlayer.isVkPlayer(webView.url ?: "")) {
+                    return@evaluateJavascript
+                }
+                if (UNAVAILABLE_MARKERS.any { text?.contains(it, ignoreCase = true) == true }) {
+                    L.tag(TAG).log("player says video is unavailable")
+                    binding.tvHint.show()
+                }
             }
-            WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) -> {
-                WebViewCompat.addDocumentStartJavaScript(webView, HIDE_CLIENT_HINTS_SCRIPT, setOf("*"))
-            }
-        }
+        }, delay)
     }
 
     private fun showFullscreen(view: View, callback: WebChromeClient.CustomViewCallback) {
@@ -188,9 +210,8 @@ class VideoPlayerActivity : BaseActivity() {
             val url = request.url.toString()
             return when {
                 !request.isForMainFrame -> false
-                // redirects of the player stay here, the links user clicks on do not
-                VideoPlayer.isVkPlayer(url) -> false
-                VideoPlayer.isVkUrl(url) && !request.hasGesture() -> false
+                // vk pages stay here to keep the session, other links do not
+                VideoPlayer.isVkUrl(url) -> false
                 else -> {
                     openOutside(url)
                     true
@@ -206,12 +227,41 @@ class VideoPlayerActivity : BaseActivity() {
             return true
         }
 
+        override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+            L.tag(TAG).log("loading ${VideoPlayer.describeUrl(url)}")
+            binding.tvHint.hide()
+        }
+
         override fun onPageFinished(view: WebView, url: String) {
             binding.progressBar.hide()
+            if (VideoPlayer.isVkPlayer(url)) {
+                CHECK_DELAYS.forEach { checkPlayerAvailable(it) }
+            }
+        }
+
+        override fun onReceivedHttpError(
+                view: WebView,
+                request: WebResourceRequest,
+                errorResponse: WebResourceResponse
+        ) {
+            if (request.isForMainFrame) {
+                L.tag(TAG).warn().log("http ${errorResponse.statusCode} for ${VideoPlayer.describeUrl(request.url.toString())}")
+            }
         }
     }
 
     private inner class PlayerChromeClient : WebChromeClient() {
+
+        override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+            if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                // may contain ids and tokens
+                val text = message.message()
+                        .take(CONSOLE_MESSAGE_LENGTH)
+                        .replace(longTokenRegex, "*")
+                L.tag(TAG).warn().log("console: $text")
+            }
+            return true
+        }
 
         override fun onShowCustomView(view: View, callback: CustomViewCallback) {
             showFullscreen(view, callback)
@@ -224,12 +274,25 @@ class VideoPlayerActivity : BaseActivity() {
 
     companion object {
 
+        private const val TAG = "video"
+
         private const val ARG_URL = "url"
+        private const val ARG_PAGE_URL = "pageUrl"
 
-        private const val PLATFORM = "Linux"
+        private const val PAGE_TEXT_SCRIPT = "(function(){return document.body?document.body.innerText:''})()"
 
-        private const val HIDE_CLIENT_HINTS_SCRIPT = "try{Object.defineProperty(Navigator.prototype," +
-                "'userAgentData',{get:function(){return undefined}})}catch(e){}"
+        /**
+         * what vk writes instead of the video in russian and in other languages
+         */
+        private val UNAVAILABLE_MARKERS = listOf("недоступно", "unavailable")
+
+        /**
+         * the player needs some time to find out that the video is unavailable
+         */
+        private val CHECK_DELAYS = listOf(3000L, 8000L)
+
+        private const val CONSOLE_MESSAGE_LENGTH = 300
+        private val longTokenRegex = Regex("[\\w.%-]{24,}")
 
         private const val FULLSCREEN_FLAGS = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
                 View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
@@ -238,9 +301,13 @@ class VideoPlayerActivity : BaseActivity() {
                 View.SYSTEM_UI_FLAG_FULLSCREEN or
                 View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
 
-        fun launch(context: Context, playerUrl: String) {
+        /**
+         * @param pageUrl page of the video that is opened in browser
+         */
+        fun launch(context: Context, playerUrl: String, pageUrl: String) {
             val intent = Intent(context, VideoPlayerActivity::class.java).apply {
                 putExtra(ARG_URL, playerUrl)
+                putExtra(ARG_PAGE_URL, pageUrl)
                 if (context !is Activity) {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }

@@ -39,7 +39,7 @@ class ApiUtils @Inject constructor(val api: ApiService) {
                     response ->
                     val player = response.items.getOrNull(0)?.player ?: video.player
                     if (player != null) {
-                        VideoPlayer.open(context, player, ignoreNative = true)
+                        VideoPlayer.open(context, player, ignoreNative = true, accessKey = video.accessKey)
                     } else {
                         showError(context, context.getString(R.string.not_playable_video))
                     }

@@ -547,4 +547,6 @@
     <string name="login_log_in">anmelden</string>
     <string name="restart">app neustarten</string>
     <string name="show_all_users">alle %s zeigen</string>
+    <string name="video_page">videoseite mit vk-anmeldung</string>
+    <string name="video_needs_sign_in">der player zeigt dieses video nicht. tippen sie hier, um die seite des videos zu öffnen, dort können sie sich bei vk anmelden</string>
 </resources>

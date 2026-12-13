@@ -479,5 +479,7 @@
     <string name="date_yesterday">hier</string>
     <string name="restart">rédemarrer l\'app</string>
 
+    <string name="video_page">page de la vidéo avec connexion à vk</string>
+    <string name="video_needs_sign_in">le lecteur n\'affiche pas cette vidéo. appuyez ici pour ouvrir sa page, vous pourrez vous y connecter à vk</string>
 </resources>
 

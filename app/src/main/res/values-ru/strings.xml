@@ -573,4 +573,6 @@
     <string name="download_completed">загружено</string>
     <string name="download_failed">не удалось загрузить, нажмите, чтобы повторить</string>
     <string name="download_folder_unavailable">не удалось сохранить в папку загрузок, нажмите, чтобы выбрать другую</string>
+    <string name="video_page">страница видео со входом в vk</string>
+    <string name="video_needs_sign_in">плеер не показывает это видео. нажмите здесь, чтобы открыть его страницу, на ней можно войти в vk</string>
 </resources>

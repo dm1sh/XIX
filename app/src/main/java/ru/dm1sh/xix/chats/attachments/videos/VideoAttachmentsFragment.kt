@@ -44,7 +44,7 @@ class VideoAttachmentsFragment : BaseAttachmentsFragment<Video, ItemAttachmentsV
 
     private fun onClick(video: Video) {
         (viewModel as? VideoAttachmentsViewModel)?.loadVideoPlayer(video, { player ->
-            VideoPlayer.open(context, player, ignoreNative = true)
+            VideoPlayer.open(context, player, ignoreNative = true, accessKey = video.accessKey)
         }) { error ->
             showError(context, error ?: getString(R.string.error))
         }

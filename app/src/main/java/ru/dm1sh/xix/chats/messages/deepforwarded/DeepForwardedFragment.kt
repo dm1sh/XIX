@@ -137,7 +137,7 @@ class DeepForwardedFragment : BaseFragment<FragmentDeepForwardedBinding>() {
         override fun onVideoClicked(video: Video) {
             context?.also {
                 viewModel.loadVideo(it, video, { player ->
-                    VideoPlayer.open(it, player, ignoreNative = true)
+                    VideoPlayer.open(it, player, ignoreNative = true, accessKey = video.accessKey)
                 }, { error ->
                     showError(it, error)
                 })
