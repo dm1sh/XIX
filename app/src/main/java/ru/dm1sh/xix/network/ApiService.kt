@@ -26,6 +26,7 @@ import ru.dm1sh.xix.chats.attachments.stickersemoji.Pack
 import ru.dm1sh.xix.model.*
 import ru.dm1sh.xix.model.attachments.*
 import ru.dm1sh.xix.network.response.*
+import com.google.gson.JsonElement
 import io.reactivex.Flowable
 import io.reactivex.Single
 import okhttp3.MultipartBody
@@ -84,7 +85,7 @@ interface ApiService {
     fun deleteMessages(
             @Query("message_ids") messageIds: String,
             @Query("delete_for_all") deleteForAll: Int
-    ): Flowable<BaseResponse<JSONObject>>
+    ): Flowable<BaseResponse<JsonElement>>
 
 
     @FormUrlEncoded
@@ -285,7 +286,7 @@ interface ApiService {
     fun getGroups(
             @Query("group_ids") groupIds: String,
             @Query("fields") fields: String = Group.FIELDS
-    ): Flowable<BaseResponse<MutableList<Group>>>
+    ): Flowable<BaseResponse<GroupsResponse>>
 
 
     @GET("groups.join")

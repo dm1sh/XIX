@@ -44,6 +44,7 @@ import ru.dm1sh.xix.model.messages.WrappedMessage
 import ru.dm1sh.xix.network.ApiService
 import ru.dm1sh.xix.network.response.BaseResponse
 import ru.dm1sh.xix.network.response.MessagesHistoryResponse
+import ru.dm1sh.xix.network.response.findDeleteError
 import ru.dm1sh.xix.scheduled.core.SendMessageWorker
 import ru.dm1sh.xix.storage.SessionProvider
 import ru.dm1sh.xix.utils.*
@@ -310,7 +311,10 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
 
     fun deleteMessages(messageIds: String, forAll: Boolean) {
         api.deleteMessages(messageIds, if (forAll) 1 else 0)
-                .subscribeSmart({}, ::onErrorOccurred)
+                .subscribeSmart({ response ->
+                    response.findDeleteError()
+                            ?.let { onErrorOccurred(it.friendlyMessage() ?: "null") }
+                }, ::onErrorOccurred)
     }
 
     fun attachVoice(path: String, onAttached: (String) -> Unit) {

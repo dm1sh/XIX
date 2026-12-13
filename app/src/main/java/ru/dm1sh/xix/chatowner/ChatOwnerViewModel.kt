@@ -221,7 +221,7 @@ class ChatOwnerViewModel : ViewModel() {
     private fun loadGroup(id: Int) {
         api.getGroups(id.toString())
                 .subscribeSmart({
-                    chatOwnerLiveData.value = Wrapper(it.getOrNull(0))
+                    chatOwnerLiveData.value = Wrapper(it.groups.getOrNull(0))
                 }, { error ->
                     chatOwnerLiveData.value = Wrapper(error = error)
                 })

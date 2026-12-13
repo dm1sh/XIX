@@ -399,8 +399,8 @@ class LongPollCore(private val context: Context) {
     ) {
         if (peerId < 0) {
             api.getGroups("${-peerId}")
-                    .subscribeSmart({ groups ->
-                        val group = groups.getOrElse(0) {
+                    .subscribeSmart({ response ->
+                        val group = response.groups.getOrElse(0) {
                             onFail()
                             return@subscribeSmart
                         }
