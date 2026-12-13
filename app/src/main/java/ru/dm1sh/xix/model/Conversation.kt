@@ -23,6 +23,8 @@ import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 import ru.dm1sh.xix.R
 import ru.dm1sh.xix.chatowner.model.ChatOwner
+import ru.dm1sh.xix.model.attachments.Photo
+import ru.dm1sh.xix.model.attachments.PhotoSize
 import ru.dm1sh.xix.model.messages.Message
 import ru.dm1sh.xix.utils.shortifyNumber
 
@@ -101,8 +103,28 @@ data class ChatPhoto(
 
         @SerializedName("photo_100")
         @Expose
-        val photo100: String = ""
-)
+        val photo100: String = "",
+
+        @SerializedName("photo_200")
+        val photo200: String? = null
+) {
+
+    /**
+     * the biggest picture of the chat as a viewable photo, null if the chat has no own picture
+     */
+    fun asPhoto(): Photo? {
+        val hasLarge = !photo200.isNullOrBlank()
+        val url = (if (hasLarge) photo200 else photo100) ?: return null
+        if (url.isBlank() || STUB_MARKER in url) return null
+
+        val size = if (hasLarge) 200 else 100
+        return Photo(sizes = arrayListOf(PhotoSize(Photo.TYPE_X, url, size, size)), width = size, height = size)
+    }
+
+    companion object {
+        private const val STUB_MARKER = "/images/camera_"
+    }
+}
 
 data class CanWrite(
 

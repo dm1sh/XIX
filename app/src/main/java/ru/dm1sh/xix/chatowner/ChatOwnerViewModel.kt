@@ -86,6 +86,12 @@ class ChatOwnerViewModel : ViewModel() {
     }
 
     fun <T : ChatOwner> loadPhotos(peerId: Int, chatOwnerClass: Class<T>) {
+        if (chatOwnerClass == Conversation::class.java) {
+            // chats have no albums, photos.get returns photos of the current user for them
+            val conversation = chatOwnerLiveData.value?.data as? Conversation
+            photosLiveData.value = listOfNotNull(conversation?.chatSettings?.photo?.asPhoto())
+            return
+        }
         api.getPhotos(peerId, PHOTOS_ALBUM, PHOTOS_COUNT)
                 .subscribeSmart({
                     photosLiveData.value = it.items

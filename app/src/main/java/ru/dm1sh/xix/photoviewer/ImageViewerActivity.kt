@@ -220,7 +220,13 @@ class ImageViewerActivity : AppCompatActivity() {
             val text = currentPhoto.text
             tvText.setVisible(!text.isNullOrEmpty())
             tvText.text = text
-            tvDate.text = getTime(currentPhoto.date, withSeconds = Prefs.showSeconds)
+            tvDate.text = when (currentPhoto.date) {
+                0 -> ""
+                else -> getTime(currentPhoto.date, withSeconds = Prefs.showSeconds)
+            }
+            // pictures without id are not vk photos, there is nothing to copy or report
+            btnSaveToAlbum.setVisible(currentPhoto.id != 0)
+            btnReport.setVisible(currentPhoto.id != 0)
         }
     }
 
