@@ -60,6 +60,7 @@ object LongPollEventFactory {
                 BaseLongPollEvent.TYPE_TYPING_CHAT -> TypingChatEvent(update.asInt(2).asChatPeerId())
                 BaseLongPollEvent.TYPE_RECORDING_AUDIO -> RecordingAudioEvent(update.asInt(1))
                 BaseLongPollEvent.TYPE_COUNT -> UnreadCountEvent(update.asInt(1))
+                BaseLongPollEvent.TYPE_REACTIONS -> ReactionsEvent.parse(update)
                 else -> null
             }
         } catch (e: Exception) {

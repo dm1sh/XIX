@@ -41,6 +41,7 @@ import ru.dm1sh.xix.base.BaseReachAdapter
 import ru.dm1sh.xix.base.FragmentPlacementActivity.Companion.startFragment
 import ru.dm1sh.xix.chats.attachments.AttachmentsInflater
 import ru.dm1sh.xix.chats.messages.deepforwarded.DeepForwardedFragment
+import ru.dm1sh.xix.chats.messages.reactions.ReactionsView
 import ru.dm1sh.xix.databinding.ItemMessageInChatBinding
 import ru.dm1sh.xix.databinding.ItemMessageRepliedBinding
 import ru.dm1sh.xix.extensions.getInitials
@@ -243,7 +244,28 @@ class MessagesAdapter(context: Context,
                 llMessage?.layoutParams?.width = messageInflater.getMessageWidth(message, settings.fullDeepness, level)
 
                 bindContent(views, wrappedMessage, level, isOutgoingStack)
+                vReactions?.also { bindReactions(it, message, level) }
             }
+        }
+
+        private fun bindReactions(vReactions: ReactionsView, message: Message, level: Int) {
+            val reactions = message.reactions
+                    ?.takeIf { settings.showReactions && level == 0 }
+                    ?.filter { it.count > 0 }
+                    ?: emptyList()
+
+            vReactions.alignEnd = message.isOut()
+            vReactions.bind(reactions, message.reactionId, { reactionId ->
+                items.getOrNull(adapterPosition)?.also { item ->
+                    if (multiSelectMode) {
+                        onClick(item)
+                    } else {
+                        messageCallback.onReactionClicked(item.message, reactionId)
+                    }
+                }
+            }, {
+                items.getOrNull(adapterPosition)?.let(::onLongClick) == true
+            })
         }
 
         private fun bindContent(
@@ -529,6 +551,7 @@ class MessagesAdapter(context: Context,
         val ivSendingIcon: ImageView? = root.findViewById(R.id.ivSendingIcon)
         val ivReadDot: ImageView? = root.findViewById(R.id.ivReadDot)
         val tvSystem: TextView? = root.findViewById(R.id.tvSystem)
+        val vReactions: ReactionsView? = root.findViewById(R.id.vReactions)
     }
 
 
@@ -536,6 +559,7 @@ class MessagesAdapter(context: Context,
         fun onClicked(message: Message)
         fun onUserClicked(userId: Int)
         fun onReplyClicked(message: Message, reply: Message) {}
+        fun onReactionClicked(message: Message, reactionId: Int) {}
     }
 
     data class Settings(
@@ -545,7 +569,8 @@ class MessagesAdapter(context: Context,
              * if true forwarded messages shown as is. used in [DeepForwardedFragment]
              */
             val fullDeepness: Boolean = false,
-            val canJumpToReply: Boolean = false
+            val canJumpToReply: Boolean = false,
+            val showReactions: Boolean = false
     )
 
     companion object {

@@ -61,7 +61,7 @@
         android:clickable="false"
         android:elevation="@dimen/chat_message_elevation"
         android:orientation="vertical"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/vReactions"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/rlDateSeparator"
         app:layout_constraintWidth_max="@dimen/chat_message_max_width">
@@ -144,5 +144,18 @@
         app:layout_constraintEnd_toEndOf="@+id/llMessage"
         android:visibility="gone"
         tools:text="19:02:31" />
+
+    <ru.dm1sh.xix.chats.messages.reactions.ReactionsView
+        android:id="@+id/vReactions"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/chat_shape_margin_horiz"
+        android:layout_marginEnd="@dimen/chat_shape_margin_horiz"
+        android:paddingTop="2dp"
+        android:paddingBottom="4dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/llMessage" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

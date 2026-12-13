@@ -91,6 +91,18 @@ data class Message(
         @SerializedName("important")
         val important: Boolean = false,
 
+        @SerializedName("conversation_message_id")
+        val conversationMessageId: Int = 0,
+
+        /**
+         * reaction of the current user, 0 if there is no one
+         */
+        @SerializedName("reaction_id")
+        val reactionId: Int = 0,
+
+        @SerializedName("reactions")
+        val reactions: ArrayList<Reaction>? = null,
+
         // ------------------- manually added values
         @SerializedName("read")
         @Expose

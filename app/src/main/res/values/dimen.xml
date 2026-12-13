@@ -118,6 +118,11 @@
     <dimen name="chat_message_sticker_width">180dp</dimen>
     <dimen name="chat_message_graffiti_width">220dp</dimen>
     <dimen name="chat_message_photo_margin">4dp</dimen>
+    <dimen name="chat_reaction_height">26dp</dimen>
+    <dimen name="chat_reaction_image_size">18dp</dimen>
+    <dimen name="chat_reaction_spacing">4dp</dimen>
+    <dimen name="chat_reaction_picker_item_size">48dp</dimen>
+    <dimen name="chat_reaction_picker_image_size">44dp</dimen>
     <dimen name="chat_message_level_padding">8dp</dimen>
     <dimen name="chat_message_video_width">272dp</dimen>
     <dimen name="chat_message_video_height">200dp</dimen>

@@ -356,6 +356,8 @@
     <string name="this_account">this account</string>
     <string name="this_dialog">this conversation</string>
     <string name="this_message">this message</string>
+    <string name="react">react</string>
+    <string name="reactions_unavailable">reactions are unavailable</string>
     <string name="these_messages">these messages</string>
 
     <string name="alarm_title" translatable="false">alarms</string>

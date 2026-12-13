@@ -174,4 +174,16 @@
         android:visibility="gone"
         tools:text="19:02:31" />
 
+    <ru.dm1sh.xix.chats.messages.reactions.ReactionsView
+        android:id="@+id/vReactions"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/chat_shape_margin_horiz"
+        android:layout_marginEnd="@dimen/chat_shape_margin_horiz"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/llMessage" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

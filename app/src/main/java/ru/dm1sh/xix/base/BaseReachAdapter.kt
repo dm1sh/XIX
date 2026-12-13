@@ -116,6 +116,14 @@ abstract class BaseReachAdapter<T : Any, VH : RecyclerView.ViewHolder> construct
     private fun isStubLoad(obj: T) = stubLoadItem === obj
 
     /**
+     * count of items added by the adapter itself before the real ones
+     */
+    fun getLoaderOffset() = when {
+        ::stubLoadItem.isInitialized && items.firstOrNull() === stubLoadItem -> 1
+        else -> 0
+    }
+
+    /**
      * adds loader to RecyclerView
      */
     fun startLoading(addLoader: Boolean = false) {

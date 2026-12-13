@@ -133,6 +133,32 @@ interface ApiService {
     ): Flowable<BaseResponse<MessagesHistoryResponse>>
 
 
+    @GET("messages.getByConversationMessageId")
+    fun getMessagesByCmid(
+            @Query("peer_id") peerId: Int,
+            @Query("conversation_message_ids") cmids: String
+    ): Flowable<BaseResponse<MessagesHistoryResponse>>
+
+
+    @GET("messages.sendReaction")
+    fun sendReaction(
+            @Query("peer_id") peerId: Int,
+            @Query("cmid") cmid: Int,
+            @Query("reaction_id") reactionId: Int
+    ): Flowable<BaseResponse<Int>>
+
+
+    @GET("messages.deleteReaction")
+    fun deleteReaction(
+            @Query("peer_id") peerId: Int,
+            @Query("cmid") cmid: Int
+    ): Flowable<BaseResponse<Int>>
+
+
+    @GET("messages.getReactionsAssets")
+    fun getReactionsAssets(): Flowable<BaseResponse<ReactionsAssetsResponse>>
+
+
     @GET("messages.markAsImportant")
     fun markMessagesAsImportant(
             @Query("message_ids") messageIds: String,

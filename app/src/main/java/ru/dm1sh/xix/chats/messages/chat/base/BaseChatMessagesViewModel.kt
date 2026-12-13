@@ -24,11 +24,13 @@ import io.reactivex.disposables.Disposable
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import ru.dm1sh.xix.App
+import ru.dm1sh.xix.R
 import ru.dm1sh.xix.background.longpoll.models.events.*
 import ru.dm1sh.xix.background.messaging.MessageDestructionService
 import ru.dm1sh.xix.chats.attachments.stickersemoji.StickersEmojiRepository
 import ru.dm1sh.xix.chats.messages.Interaction
 import ru.dm1sh.xix.chats.messages.base.BaseMessagesViewModel
+import ru.dm1sh.xix.chats.messages.reactions.ReactionAssets
 import ru.dm1sh.xix.lg.L
 import ru.dm1sh.xix.managers.Prefs
 import ru.dm1sh.xix.model.CanWrite
@@ -41,6 +43,7 @@ import ru.dm1sh.xix.model.attachments.Video
 import ru.dm1sh.xix.model.attachments.isWallPost
 import ru.dm1sh.xix.model.messages.Message
 import ru.dm1sh.xix.model.messages.WrappedMessage
+import ru.dm1sh.xix.model.messages.withOwnReaction
 import ru.dm1sh.xix.network.ApiService
 import ru.dm1sh.xix.network.response.BaseResponse
 import ru.dm1sh.xix.network.response.MessagesHistoryResponse
@@ -93,6 +96,13 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     var initialMessageId: Long = 0L
     private var historyAnchor: Long? = null
     private var historyRequest: Disposable? = null
+
+    private var reactionAssetsRequested = false
+
+    /**
+     * cmids of messages being resolved after reactions event
+     */
+    private val resolvingCmids = hashSetOf<Int>()
 
     var peerId: Int = 0
         set(value) {
@@ -309,6 +319,156 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
                 .subscribeSmart({}, ::onErrorOccurred)
     }
 
+    /**
+     * sets the reaction. choosing own reaction once again removes it
+     */
+    fun toggleReaction(messageId: Int, reactionId: Int) {
+        withCmid(messageId) { cmid ->
+            val message = messages.find { it.message.id == messageId }?.message
+                    ?: return@withCmid
+            val newReactionId = if (message.reactionId == reactionId) 0 else reactionId
+            val request = when (newReactionId) {
+                0 -> api.deleteReaction(peerId, cmid)
+                else -> api.sendReaction(peerId, cmid, newReactionId)
+            }
+            request.subscribeSmart({
+                onOwnReactionChanged(messageId, newReactionId)
+            }, ::onErrorOccurred)
+        }
+    }
+
+    /**
+     * loads images of reactions on user's demand
+     */
+    fun loadReactionAssets(onLoaded: () -> Unit) {
+        if (ReactionAssets.isLoaded) {
+            onLoaded()
+        } else {
+            requestReactionAssets(onLoaded, ::onErrorOccurred)
+        }
+    }
+
+    private fun loadReactionAssetsIfNeeded(messages: List<Message>) {
+        if (!Prefs.automaticNetwork || ReactionAssets.isLoaded || reactionAssetsRequested) return
+        if (messages.all { it.reactions.isNullOrEmpty() }) return
+
+        reactionAssetsRequested = true
+        requestReactionAssets({}) { error ->
+            reactionAssetsRequested = false
+            lw("unable to get reaction assets: $error")
+        }
+    }
+
+    private fun requestReactionAssets(onLoaded: () -> Unit, onError: (String) -> Unit) {
+        api.getReactionsAssets()
+                .subscribeSmart({ response ->
+                    ReactionAssets.update(response)
+                    // images of already shown reactions are known now
+                    if (ReactionAssets.isLoaded && messages.any { !it.message.reactions.isNullOrEmpty() }) {
+                        interactionsLiveData.value = Wrapper(Interaction(Interaction.Type.UPDATE, 0, ArrayList(messages)))
+                    }
+                    onLoaded()
+                }, onError)
+    }
+
+    /**
+     * reactions are bound to cmid, but messages created from longpoll events don't have it
+     */
+    private fun withCmid(messageId: Int, action: (Int) -> Unit) {
+        if (messageId == 0) return
+
+        val message = messages.find { it.message.id == messageId }?.message ?: return
+        if (message.conversationMessageId != 0) {
+            action(message.conversationMessageId)
+            return
+        }
+        api.getMessageById(messageId.toString())
+                .subscribeSmart({ response ->
+                    val loaded = response.items.find { it.id == messageId }
+                    if (loaded == null || loaded.conversationMessageId == 0) {
+                        onErrorOccurred(App.context.getString(R.string.reactions_unavailable))
+                    } else {
+                        updateReactions(messageId, loaded)
+                        action(loaded.conversationMessageId)
+                    }
+                }, ::onErrorOccurred)
+    }
+
+    private fun onOwnReactionChanged(messageId: Int, reactionId: Int) {
+        val pos = messages.indexOfFirst { it.message.id == messageId }
+        if (pos == -1) return
+
+        val message = messages[pos].message
+        // nothing to do if longpoll event was faster
+        if (message.reactionId == reactionId) return
+
+        val reactions = message.reactions.orEmpty()
+                .withOwnReaction(message.reactionId, reactionId, SessionProvider.userId)
+        replaceMessage(pos, message.copy(reactionId = reactionId, reactions = reactions))
+    }
+
+    private fun onReactionsChanged(event: ReactionsEvent) {
+        if (event.cmid <= 0) return
+
+        val pos = messages.indexOfFirst { it.message.conversationMessageId == event.cmid }
+        if (pos != -1) {
+            val message = messages[pos].message
+            val updated = message.copy(
+                    reactionId = event.ownReactionId ?: message.reactionId,
+                    reactions = ArrayList(event.reactions)
+            )
+            replaceMessage(pos, updated)
+            loadReactionAssetsIfNeeded(listOf(updated))
+            return
+        }
+
+        // event may belong to a message created from longpoll event: its cmid is unknown.
+        // cmids grow along with the history, so there is no need to check older messages
+        val firstUnknownPos = messages.indexOfFirst {
+            it.sent && it.message.id != 0 && it.message.conversationMessageId == 0
+        }
+        if (firstUnknownPos == -1) return
+
+        val lastKnownCmid = messages.take(firstUnknownPos)
+                .maxOfOrNull { it.message.conversationMessageId } ?: 0
+        if (event.cmid <= lastKnownCmid || !Prefs.automaticNetwork) return
+        if (!resolvingCmids.add(event.cmid)) return
+
+        api.getMessagesByCmid(peerId, event.cmid.toString())
+                .subscribeSmart({ response ->
+                    resolvingCmids.remove(event.cmid)
+                    response.items
+                            .find { it.conversationMessageId == event.cmid }
+                            ?.also { loaded ->
+                                updateReactions(loaded.id, loaded)
+                                loadReactionAssetsIfNeeded(listOf(loaded))
+                            }
+                }, { error ->
+                    resolvingCmids.remove(event.cmid)
+                    lw("unable to resolve message of reactions event: $error")
+                })
+    }
+
+    /**
+     * copies cmid and reactions from [loaded] to the stored message
+     */
+    private fun updateReactions(messageId: Int, loaded: Message) {
+        val pos = messages.indexOfFirst { it.message.id == messageId }
+        if (pos == -1) return
+
+        replaceMessage(pos, messages[pos].message.copy(
+                conversationMessageId = loaded.conversationMessageId,
+                reactionId = loaded.reactionId,
+                reactions = loaded.reactions
+        ))
+    }
+
+    private fun replaceMessage(pos: Int, message: Message) {
+        val wrappedMessage = messages[pos].copy(message = message)
+        messages[pos] = wrappedMessage
+        interactionsLiveData.value = Wrapper(Interaction(Interaction.Type.UPDATE, pos, arrayListOf(wrappedMessage)))
+    }
+
     fun deleteMessages(messageIds: String, forAll: Boolean) {
         api.deleteMessages(messageIds, if (forAll) 1 else 0)
                 .subscribeSmart({ response ->
@@ -435,6 +595,7 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
                     val messages = if (olderAnchor != null)
                         ArrayList(loaded.filter { it.id.toLong() != olderAnchor }) else loaded
                     onMessagesLoaded(messages, offset)
+                    loadReactionAssetsIfNeeded(messages)
                     if (offset == 0 && historyAnchor == null && messages.isNotEmpty()) {
                         markAsRead(messages[0].id)
                     }
@@ -533,11 +694,22 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
         val pos = messages.indexOfFirst { it.message.id == message.id }
         if (pos == -1) return
 
-        val wrappedMessage = WrappedMessage(message)
-        if (overrideUpdateTime) {
-            message.updateTime = time()
+        // messages created from longpoll events know nothing about reactions
+        val oldMessage = messages[pos].message
+        val updatedMessage = when (message.conversationMessageId) {
+            0 -> message.copy(
+                    conversationMessageId = oldMessage.conversationMessageId,
+                    reactionId = oldMessage.reactionId,
+                    reactions = oldMessage.reactions
+            )
+            else -> message
         }
-        message.read = messages[pos].message.read
+
+        val wrappedMessage = WrappedMessage(updatedMessage)
+        if (overrideUpdateTime) {
+            updatedMessage.updateTime = time()
+        }
+        updatedMessage.read = oldMessage.read
         messages[pos] = wrappedMessage
         interactionsLiveData.value = Wrapper(Interaction(Interaction.Type.UPDATE, pos, arrayListOf(wrappedMessage)))
     }
@@ -639,6 +811,9 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
             }
             is InstallFlagsEvent -> if (event.peerId == peerId && event.isDeleted) {
                 deleteMessage(event.id)
+            }
+            is ReactionsEvent -> if (event.peerId == peerId) {
+                onReactionsChanged(event)
             }
         }
     }

@@ -295,6 +295,8 @@
     <string name="this_account">dieses konto</string>
     <string name="this_dialog">dieses gespräch</string>
     <string name="this_message">diese nachricht</string>
+    <string name="react">reagieren</string>
+    <string name="reactions_unavailable">reaktionen sind nicht verfügbar</string>
     <string name="these_messages">diese nachrichten</string>
 
 

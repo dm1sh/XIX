@@ -35,6 +35,7 @@ abstract class BaseLongPollEvent {
         const val TYPE_TYPING_CHAT = 62
         const val TYPE_RECORDING_AUDIO = 64
         const val TYPE_COUNT = 80
+        const val TYPE_REACTIONS = 601
 
     }
 }

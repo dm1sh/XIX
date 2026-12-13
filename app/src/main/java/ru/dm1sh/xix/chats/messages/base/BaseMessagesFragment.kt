@@ -179,10 +179,10 @@ abstract class BaseMessagesFragment<VM : BaseMessagesViewModel> : BaseFragment<F
                     }
                 }
                 Interaction.Type.UPDATE -> {
-                    adapter.update(interaction.messages, interaction.position)
+                    adapter.update(interaction.messages, interaction.position + adapter.getLoaderOffset())
                 }
                 Interaction.Type.REMOVE -> {
-                    adapter.removeAt(interaction.position)
+                    adapter.removeAt(interaction.position + adapter.getLoaderOffset())
                 }
             }
         } catch (e: Exception) {

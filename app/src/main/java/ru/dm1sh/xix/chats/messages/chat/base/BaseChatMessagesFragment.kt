@@ -44,6 +44,8 @@ import ru.dm1sh.xix.chats.messages.base.MessagesAdapter
 import ru.dm1sh.xix.chats.messages.base.MessagesReplyItemCallback
 import ru.dm1sh.xix.chats.messages.chat.MentionedMembersAdapter
 import ru.dm1sh.xix.chats.messages.chat.StickersSuggestionAdapter
+import ru.dm1sh.xix.chats.messages.reactions.ReactionAssets
+import ru.dm1sh.xix.chats.messages.reactions.createReactionPicker
 import ru.dm1sh.xix.chats.tools.ChatInputController
 import ru.dm1sh.xix.chats.tools.ChatToolbarController
 import ru.dm1sh.xix.dialogs.fragments.DialogsForwardFragment
@@ -274,6 +276,22 @@ abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMe
         }.show()
     }
 
+    private fun showReactionPicker(message: Message) {
+        viewModel.loadReactionAssets {
+            val context = context ?: return@loadReactionAssets
+            if (activity?.isFinishing != false) return@loadReactionAssets
+
+            val reactionIds = ReactionAssets.sendableIds
+            if (reactionIds.isEmpty()) {
+                showError(context, R.string.reactions_unavailable)
+                return@loadReactionAssets
+            }
+            createReactionPicker(context, reactionIds, message.reactionId) { reactionId ->
+                viewModel.toggleReaction(message.id, reactionId)
+            }.show()
+        }
+    }
+
     /**
      * handles click on attached media
      */
@@ -424,7 +442,8 @@ abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMe
 
     override fun getAdapterSettings() = MessagesAdapter.Settings(
             isImportant = false,
-            canJumpToReply = true
+            canJumpToReply = true,
+            showReactions = true
     )
 
     override fun getAdapterCallback() = MessageCallback()
@@ -508,7 +527,16 @@ abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMe
                     showEditMessageDialog(message)
                 })
             }
+            if (message.id != 0) {
+                items.add(ContextPopupItem(R.drawable.ic_emoji_recent, R.string.react) {
+                    showReactionPicker(message)
+                })
+            }
             createContextPopup(context ?: return, items).show()
+        }
+
+        override fun onReactionClicked(message: Message, reactionId: Int) {
+            viewModel.toggleReaction(message.id, reactionId)
         }
 
         override fun onUserClicked(userId: Int) {

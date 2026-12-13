@@ -360,6 +360,8 @@
     <string name="this_account">ce compte</string>
     <string name="this_dialog">cette conversation</string>
     <string name="this_message">ce message</string>
+    <string name="react">réagir</string>
+    <string name="reactions_unavailable">les réactions sont indisponibles</string>
     <string name="kick_user">frapper</string>
     <string name="scheduled_messages_title">messages planifiés</string>
     <string name="scheduled_hint_success">le message planifié était envoyé</string>
