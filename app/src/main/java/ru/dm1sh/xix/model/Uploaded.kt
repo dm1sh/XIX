@@ -18,6 +18,7 @@
 
 package ru.dm1sh.xix.model
 
+import com.google.gson.JsonElement
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 
@@ -41,5 +42,36 @@ data class Uploaded(
 
         @SerializedName("file")
         @Expose
-        val file: String? = null
-)
+        val file: String? = null,
+
+        @SerializedName("error")
+        @Expose
+        val error: JsonElement? = null,
+
+        @SerializedName("error_code")
+        @Expose
+        val errorCode: JsonElement? = null,
+
+        @SerializedName("error_msg")
+        @Expose
+        val errorMsg: JsonElement? = null,
+
+        @SerializedName("error_descr")
+        @Expose
+        val errorDescr: JsonElement? = null
+) {
+
+    /**
+     * a photo was accepted by upload server.
+     * the server returns an empty list for a file it can't use as a photo
+     */
+    fun hasPhoto() = !photo.isNullOrBlank() && photo != "[]"
+
+    /**
+     * what upload server returned instead of the uploaded file
+     */
+    fun getErrorDescription(): String = listOfNotNull(error, errorCode, errorMsg, errorDescr)
+            .filterNot { it.isJsonNull }
+            .joinToString()
+            .ifEmpty { "no error details" }
+}

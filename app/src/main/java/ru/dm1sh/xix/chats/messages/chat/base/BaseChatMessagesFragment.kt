@@ -362,28 +362,39 @@ abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMe
                 DevicePicker.deleteFromCache(context, path)
                 attachedAdapter.addWithOrder(attachment, index + maxOrder)
             }
+            val onFailed = { path: String ->
+                onUploadFailed(path)
+                DevicePicker.deleteFromCache(context, path)
+            }
             when (deviceItem.type) {
-                DeviceItem.Type.PHOTO -> viewModel.attachPhoto(deviceItem.path, onAttached)
-                DeviceItem.Type.VIDEO -> viewModel.attachVideo(deviceItem.path, onAttached)
-                DeviceItem.Type.DOC -> viewModel.attachDoc(deviceItem.path, onAttached)
+                DeviceItem.Type.PHOTO -> viewModel.attachPhoto(deviceItem.path, onAttached, onFailed)
+                DeviceItem.Type.VIDEO -> viewModel.attachVideo(deviceItem.path, onAttached, onFailed)
+                DeviceItem.Type.DOC -> viewModel.attachDoc(deviceItem.path, onAttached, onFailed)
             }
         }
     }
 
     private fun onImageSelected(path: String) {
-        viewModel.attachPhoto(path) { pathAttached, attachment ->
+        viewModel.attachPhoto(path, { pathAttached, attachment ->
             inputController?.removeItemAsLoaded(pathAttached)
             attachedAdapter.addWithOrder(attachment, attachedAdapter.maxOrder)
-        }
+        }, ::onUploadFailed)
         inputController?.addItemAsBeingLoaded(path)
     }
 
     private fun onVideoSelected(path: String) {
-        viewModel.attachVideo(path) { pathAttached, attachment ->
+        viewModel.attachVideo(path, { pathAttached, attachment ->
             inputController?.removeItemAsLoaded(pathAttached)
             attachedAdapter.addWithOrder(attachment, attachedAdapter.maxOrder)
-        }
+        }, ::onUploadFailed)
         inputController?.addItemAsBeingLoaded(path)
+    }
+
+    /**
+     * the error itself is shown by view model
+     */
+    private fun onUploadFailed(path: String) {
+        inputController?.removeItemAsLoaded(path)
     }
 
     private fun showMentionedMembers(members: List<User>) {
@@ -403,10 +414,10 @@ abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMe
     }
 
     protected fun onDocSelected(path: String) {
-        viewModel.attachDoc(path) { pathAttached, attachment ->
+        viewModel.attachDoc(path, { pathAttached, attachment ->
             inputController?.removeItemAsLoaded(pathAttached)
             attachedAdapter.addWithOrder(attachment, attachedAdapter.maxOrder)
-        }
+        }, ::onUploadFailed)
         inputController?.addItemAsBeingLoaded(path)
     }
 

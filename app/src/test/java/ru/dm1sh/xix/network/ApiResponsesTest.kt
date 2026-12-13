@@ -4,8 +4,11 @@ import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.reflect.TypeToken
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import ru.dm1sh.xix.model.Uploaded
 import ru.dm1sh.xix.network.response.BaseResponse
 import ru.dm1sh.xix.network.response.GroupsResponse
 import ru.dm1sh.xix.network.response.findDeleteError
@@ -50,6 +53,33 @@ class ApiResponsesTest {
         assertEquals(0, error.code)
         assertNull(error.message)
     }
+
+    @Test fun uploadedPhotoIsAccepted() {
+        val uploaded = parseUploaded("""{"server":42,"photo":"[{\"photo\":\"abc:x\",\"sizes\":[]}]","hash":"h"}""")
+        assertTrue(uploaded.hasPhoto())
+        assertEquals(42, uploaded.server)
+        assertEquals("no error details", uploaded.getErrorDescription())
+    }
+
+    @Test fun rejectedPhotoIsNotAccepted() {
+        assertFalse(parseUploaded("""{"server":42,"photo":"[]","hash":"h"}""").hasPhoto())
+        assertFalse(parseUploaded("""{"server":42,"photo":"","hash":"h"}""").hasPhoto())
+        assertFalse(parseUploaded("""{}""").hasPhoto())
+    }
+
+    @Test fun uploadErrorIsDescribedInAnyShape() {
+        val text = parseUploaded("""{"error":"ERR_UPLOAD_ORIGINAL_NOT_FOUND: max size photo file not found","server":1}""")
+        assertFalse(text.hasPhoto())
+        assertEquals("\"ERR_UPLOAD_ORIGINAL_NOT_FOUND: max size photo file not found\"", text.getErrorDescription())
+
+        val coded = parseUploaded("""{"error_code":4606,"error_msg":"Cannot get file from request","error_descr":null}""")
+        assertEquals("4606, \"Cannot get file from request\"", coded.getErrorDescription())
+
+        val nested = parseUploaded("""{"error":{"code":1}}""")
+        assertEquals("""{"code":1}""", nested.getErrorDescription())
+    }
+
+    private fun parseUploaded(json: String) = Gson().fromJson(json, Uploaded::class.java)
 
     private fun parseDelete(json: String): JsonElement {
         val type = object : TypeToken<BaseResponse<JsonElement>>() {}.type

@@ -307,10 +307,11 @@ interface ApiService {
                     @Part file: MultipartBody.Part): Flowable<Uploaded>
 
 
-    @GET("photos.saveMessagesPhoto")
-    fun saveMessagePhoto(@Query("photo") photo: String,
-                         @Query("hash") hash: String,
-                         @Query("server") server: Int): Flowable<BaseResponse<MutableList<Photo>>>
+    @FormUrlEncoded
+    @POST("photos.saveMessagesPhoto")
+    fun saveMessagePhoto(@Field("photo") photo: String,
+                         @Field("hash") hash: String,
+                         @Field("server") server: Int): Flowable<BaseResponse<MutableList<Photo>>>
 
     //groups
 
@@ -397,8 +398,9 @@ interface ApiService {
                   @Part file: MultipartBody.Part): Flowable<Uploaded>
 
 
-    @GET("docs.save")
-    fun saveDoc(@Query("file") file: String): Flowable<BaseResponse<Attachment>>
+    @FormUrlEncoded
+    @POST("docs.save")
+    fun saveDoc(@Field("file") file: String): Flowable<BaseResponse<Attachment>>
 
 
     @GET("docs.get")

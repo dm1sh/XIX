@@ -32,9 +32,6 @@ import ru.dm1sh.xix.model.attachments.Attachment
 import ru.dm1sh.xix.model.attachments.Doc
 import ru.dm1sh.xix.network.ApiService
 import ru.dm1sh.xix.utils.*
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.asRequestBody
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
@@ -81,12 +78,20 @@ class SecretChatViewModel(
         }
     }
 
-    override fun attachPhoto(path: String, onAttached: (String, Attachment) -> Unit) {
-        attachFile(path, "photo", onAttached)
+    override fun attachPhoto(
+            path: String,
+            onAttached: (String, Attachment) -> Unit,
+            onFailed: (String) -> Unit
+    ) {
+        attachFile(path, onAttached, onFailed)
     }
 
-    override fun attachDoc(path: String, onAttached: (String, Attachment) -> Unit) {
-        attachFile(path, "doc", onAttached)
+    override fun attachDoc(
+            path: String,
+            onAttached: (String, Attachment) -> Unit,
+            onFailed: (String) -> Unit
+    ) {
+        attachFile(path, onAttached, onFailed)
     }
 
     fun decryptDoc(doc: Doc, callback: (Boolean, String?) -> Unit) {
@@ -99,36 +104,21 @@ class SecretChatViewModel(
         }
     }
 
-    private fun attachFile(path: String, what: String = "???", onAttached: (String, Attachment) -> Unit) {
-        api.getDocUploadServer("doc")
-                .subscribeSmart({ uploadServer ->
-                    val plainFile = File(path)
-                    val encryptFile = { crypto.encryptFile(plainFile) }
-                    AsyncUtils.onIoThreadNullable(encryptFile) { encFile ->
-                        encFile ?: return@onIoThreadNullable
-                        val requestFile = encFile.asRequestBody("multipart/form-data".toMediaTypeOrNull())
-                        val body = MultipartBody.Part.createFormData("file", encFile.name, requestFile)
-                        api.uploadDoc(uploadServer.uploadUrl ?: "", body)
-                                .compose(applySchedulers())
-                                .subscribe({ uploaded ->
-                                    api.saveDoc(uploaded.file ?: return@subscribe)
-                                            .subscribeSmart({ attachment ->
-                                                onAttached(path, attachment)
-                                            }, { error ->
-                                                onErrorOccurred(error)
-                                                lw("save uploaded $what error: $error")
-                                            })
-                                }, { error ->
-                                    lw("uploading $what error", error)
-                                    val message = error.message ?: "null"
-                                    onErrorOccurred(message)
-                                })
-                    }
-
-                }, { error ->
-                    onErrorOccurred(error)
-                    lw("getting uploading server error: $error")
-                })
+    private fun attachFile(
+            path: String,
+            onAttached: (String, Attachment) -> Unit,
+            onFailed: (String) -> Unit
+    ) {
+        upload<Attachment>(path, { onAttached(path, it) }, onFailed) { onSuccess, onError ->
+            val encryptFile = { crypto.encryptFile(File(path)) }
+            AsyncUtils.onIoThreadNullable(encryptFile, { onError(it.message ?: "null") }) { encFile ->
+                if (encFile != null) {
+                    uploadDoc(encFile, onSuccess, onError)
+                } else {
+                    onError("unable to encrypt the file")
+                }
+            }
+        }
     }
 
     private fun sendData(data: String) {

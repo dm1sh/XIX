@@ -25,9 +25,6 @@ import ru.dm1sh.xix.network.ApiService
 import ru.dm1sh.xix.utils.ListsCache
 import ru.dm1sh.xix.utils.applySchedulers
 import ru.dm1sh.xix.utils.subscribeSmart
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.asRequestBody
 import java.io.File
 
 class ChatMessagesViewModel(
@@ -36,36 +33,44 @@ class ChatMessagesViewModel(
         override val messagesCache: ListsCache
 ) : BaseChatMessagesViewModel(api) {
 
-    override fun attachPhoto(path: String, onAttached: (String, Attachment) -> Unit) {
-        api.getPhotoUploadServer()
-                .subscribeSmart({ uploadServer ->
-                    val file = File(path)
-                    val requestFile = file.asRequestBody("multipart/form-data".toMediaTypeOrNull())
-                    val body = MultipartBody.Part.createFormData("photo", file.name, requestFile)
-                    api.uploadPhoto(uploadServer.uploadUrl ?: "", body)
-                            .compose(applySchedulers())
-                            .subscribe({ uploaded ->
-                                api.saveMessagePhoto(
-                                        uploaded.photo ?: "",
-                                        uploaded.hash ?: "",
-                                        uploaded.server
-                                )
-                                        .subscribeSmart({
-                                            onAttached(path, Attachment(it[0]))
-                                        }, { error ->
-                                            onErrorOccurred(error)
-                                            lw("save uploaded photo error: $error")
-                                        })
-                            }, { error ->
-                                val message = error.message ?: "null"
-                                lw("uploading photo error: $message")
-                                onErrorOccurred(message)
-                            })
-
-                }, { error ->
-                    onErrorOccurred(error)
-                    lw("getting ploading server error: $error")
-                })
+    override fun attachPhoto(
+            path: String,
+            onAttached: (String, Attachment) -> Unit,
+            onFailed: (String) -> Unit
+    ) {
+        upload<Attachment>(path, { onAttached(path, it) }, onFailed) { onSuccess, onError ->
+            api.getPhotoUploadServer()
+                    .subscribeSmart({ uploadServer ->
+                        val uploadUrl = uploadServer.uploadUrl
+                        if (uploadUrl.isNullOrEmpty()) {
+                            onError("no upload server")
+                            return@subscribeSmart
+                        }
+                        api.uploadPhoto(uploadUrl, createUploadBody("photo", File(path)))
+                                .compose(applySchedulers())
+                                .subscribe({ uploaded ->
+                                    if (!uploaded.hasPhoto()) {
+                                        onError("photo is not accepted: ${uploaded.getErrorDescription()}")
+                                        return@subscribe
+                                    }
+                                    api.saveMessagePhoto(
+                                            uploaded.photo ?: "",
+                                            uploaded.hash ?: "",
+                                            uploaded.server
+                                    )
+                                            .subscribeSmart({ photos ->
+                                                val photo = photos.firstOrNull()
+                                                if (photo != null) {
+                                                    onSuccess(Attachment(photo))
+                                                } else {
+                                                    onError("photo is not saved")
+                                                }
+                                            }, onError)
+                                }, { error ->
+                                    onError(error.message ?: "null")
+                                })
+                    }, onError)
+        }
     }
 
     override fun prepareTextOut(text: String?) = text ?: ""

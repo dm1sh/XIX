@@ -97,6 +97,13 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     private var historyRequest: Disposable? = null
 
     /**
+     * picked files are uploaded in turn: uploads started all at once fail randomly
+     */
+    private val uploadQueue = UploadQueue { retry ->
+        AsyncUtils.runDelayed(UPLOAD_RETRY_DELAY, retry)
+    }
+
+    /**
      * keeps the latest messages of the chat to show them before the network responds.
      * null if the messages must not be stored
      */
@@ -163,7 +170,11 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
     /**
      * attaching photo has different logic
      */
-    abstract fun attachPhoto(path: String, onAttached: (String, Attachment) -> Unit)
+    abstract fun attachPhoto(
+            path: String,
+            onAttached: (String, Attachment) -> Unit,
+            onFailed: (String) -> Unit = {}
+    )
 
     fun getLastSeen() = lastSeenLiveData as LiveData<Triple<Boolean, Int, Int>>
 
@@ -492,53 +503,99 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
                 })
     }
 
-    fun attachVideo(path: String, onAttached: (String, Attachment) -> Unit) {
-        api.getVideoUploadServer()
-                .subscribeSmart({ uploadServer ->
-                    val file = File(path)
-                    val requestFile = file.asRequestBody("multipart/form-data".toMediaTypeOrNull())
-                    val body = MultipartBody.Part.createFormData("file", file.name, requestFile)
-
-                    api.uploadVideo(uploadServer.uploadUrl ?: return@subscribeSmart, body)
-                            .compose(applySchedulers())
-                            .subscribe({ response ->
-                                val video = Video(response.videoId, response.ownerId)
-                                onAttached(path, Attachment(video))
-                            }, {
-                                lw("uploading error", it)
-                                onErrorOccurred(it.message ?: "")
-                            })
-                }, { error ->
-                    lw("getting upload server error: $error")
-                    onErrorOccurred(error)
-                })
+    fun attachVideo(
+            path: String,
+            onAttached: (String, Attachment) -> Unit,
+            onFailed: (String) -> Unit = {}
+    ) {
+        upload<Attachment>(path, { onAttached(path, it) }, onFailed) { onSuccess, onError ->
+            api.getVideoUploadServer()
+                    .subscribeSmart({ uploadServer ->
+                        val uploadUrl = uploadServer.uploadUrl
+                        if (uploadUrl.isNullOrEmpty()) {
+                            onError("no upload server")
+                            return@subscribeSmart
+                        }
+                        api.uploadVideo(uploadUrl, createUploadBody("file", File(path)))
+                                .compose(applySchedulers())
+                                .subscribe({ response ->
+                                    if (response.videoId != 0) {
+                                        val video = Video(response.videoId, response.ownerId)
+                                        onSuccess(Attachment(video))
+                                    } else {
+                                        onError("video is not accepted")
+                                    }
+                                }, {
+                                    onError(it.message ?: "null")
+                                })
+                    }, onError)
+        }
     }
 
-    open fun attachDoc(path: String, onAttached: (String, Attachment) -> Unit) {
+    open fun attachDoc(
+            path: String,
+            onAttached: (String, Attachment) -> Unit,
+            onFailed: (String) -> Unit = {}
+    ) {
+        upload<Attachment>(path, { onAttached(path, it) }, onFailed) { onSuccess, onError ->
+            uploadDoc(File(path), onSuccess, onError)
+        }
+    }
+
+    /**
+     * puts the upload of the file in the queue.
+     * either [onUploaded] or [onFailed] is invoked when all tries are done
+     *
+     * @param attempt performs the whole upload once and reports either a result or an error
+     */
+    protected fun <T> upload(
+            path: String,
+            onUploaded: (T) -> Unit,
+            onFailed: (String) -> Unit,
+            attempt: (onSuccess: (T) -> Unit, onError: (String) -> Unit) -> Unit
+    ) {
+        uploadQueue.enqueue<T>({ onSuccess, onError ->
+            attempt(onSuccess) { error ->
+                val file = File(path)
+                lw("uploading .${file.extension} file of ${file.length()} bytes error: $error")
+                onError(error)
+            }
+        }, onUploaded, { error ->
+            onErrorOccurred(error)
+            onFailed(path)
+        })
+    }
+
+    /**
+     * a single attempt to upload the file as a document
+     */
+    protected fun uploadDoc(file: File, onSuccess: (Attachment) -> Unit, onError: (String) -> Unit) {
         api.getDocUploadServer("doc")
                 .subscribeSmart({ uploadServer ->
-                    val file = File(path)
-                    val requestFile = file.asRequestBody("multipart/form-data".toMediaTypeOrNull())
-                    val body = MultipartBody.Part.createFormData("file", file.name, requestFile)
-
-                    api.uploadDoc(uploadServer.uploadUrl ?: return@subscribeSmart, body)
+                    val uploadUrl = uploadServer.uploadUrl
+                    if (uploadUrl.isNullOrEmpty()) {
+                        onError("no upload server")
+                        return@subscribeSmart
+                    }
+                    api.uploadDoc(uploadUrl, createUploadBody("file", file))
                             .compose(applySchedulers())
-                            .subscribe({ response ->
-                                api.saveDoc(response.file ?: return@subscribe)
-                                        .subscribeSmart({ attachment ->
-                                            onAttached(path, attachment)
-                                        }, { error ->
-                                            lw("saving voice error: $error")
-                                            onErrorOccurred(error)
-                                        })
+                            .subscribe({ uploaded ->
+                                val uploadedFile = uploaded.file
+                                if (uploadedFile.isNullOrEmpty()) {
+                                    onError("file is not accepted: ${uploaded.getErrorDescription()}")
+                                } else {
+                                    api.saveDoc(uploadedFile)
+                                            .subscribeSmart(onSuccess, onError)
+                                }
                             }, {
-                                lw("uploading error", it)
-                                onErrorOccurred(it.message ?: "")
+                                onError(it.message ?: "null")
                             })
-                }, { error ->
-                    lw("getting upload server error: $error")
-                    onErrorOccurred(error)
-                })
+                }, onError)
+    }
+
+    protected fun createUploadBody(name: String, file: File): MultipartBody.Part {
+        val requestFile = file.asRequestBody("multipart/form-data".toMediaTypeOrNull())
+        return MultipartBody.Part.createFormData(name, file.name, requestFile)
     }
 
     /**
@@ -957,6 +1014,8 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
         const val ACTIVITY_TYPING = "typing"
         const val ACTIVITY_VOICE = "audiomessage"
         const val ACTIVITY_NONE = "none"
+
+        private const val UPLOAD_RETRY_DELAY = 1000L
 
         private const val TAG = "chat"
     }
