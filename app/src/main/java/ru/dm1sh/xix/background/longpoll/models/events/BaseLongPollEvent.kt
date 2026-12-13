@@ -37,5 +37,9 @@ abstract class BaseLongPollEvent {
         const val TYPE_COUNT = 80
         const val TYPE_REACTIONS = 601
 
+        /**
+         * published by the app itself, long poll has no such event
+         */
+        const val TYPE_OWN_MESSAGE = -1
     }
 }

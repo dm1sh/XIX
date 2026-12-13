@@ -27,8 +27,11 @@ import androidx.core.app.NotificationCompat
 import ru.dm1sh.xix.managers.Prefs
 import ru.dm1sh.xix.App
 import ru.dm1sh.xix.R
+import ru.dm1sh.xix.background.longpoll.models.events.InstallFlagsEvent
 import ru.dm1sh.xix.lg.L
 import ru.dm1sh.xix.network.ApiService
+import ru.dm1sh.xix.network.response.getDeletedIds
+import ru.dm1sh.xix.utils.EventBus
 import ru.dm1sh.xix.utils.NotificationChannels
 import ru.dm1sh.xix.utils.applySchedulers
 import io.reactivex.Observable
@@ -49,6 +52,7 @@ class MessageDestructionService : Service() {
         App.appComponent?.inject(this)
         val timeToLive = intent?.extras?.getInt(ARG_TIME_TO_LIVE) ?: 0
         val messageId = intent?.extras?.getInt(ARG_MESSAGE_ID) ?: 0
+        val peerId = intent?.extras?.getInt(ARG_PEER_ID) ?: 0
 
         timerDisposable = Observable.interval(1L, TimeUnit.SECONDS)
                 .map { timeToLive - it }
@@ -56,7 +60,7 @@ class MessageDestructionService : Service() {
                 .subscribe { remain ->
                     updateNotification(messageId, remain.coerceAtLeast(0))
                     if (remain <= 0 && Prefs.automaticNetwork) {
-                        doDestruction(messageId)
+                        doDestruction(peerId, messageId)
                     }
                 }
         l("timer started for $timeToLive seconds")
@@ -74,12 +78,17 @@ class MessageDestructionService : Service() {
     }
 
     @SuppressLint("CheckResult")
-    private fun doDestruction(messageId: Int) {
+    private fun doDestruction(peerId: Int, messageId: Int) {
         timerDisposable?.dispose()
         api.deleteMessages("$messageId", 1)
                 .compose(applySchedulers())
-                .subscribe {
+                .subscribe { response ->
                     l("message $messageId has been deleted")
+                    // the chat and dialogs must know it even if long poll is not running
+                    if (response.response?.getDeletedIds(listOf(messageId)).orEmpty().isNotEmpty()) {
+                        EventBus.publishLongPollEventReceived(
+                                InstallFlagsEvent(messageId, InstallFlagsEvent.FLAG_DELETED, peerId))
+                    }
                     stopSelf()
                 }
     }
@@ -107,10 +116,12 @@ class MessageDestructionService : Service() {
         private const val TAG = "message destructor"
 
         const val ARG_MESSAGE_ID = "messageId"
+        const val ARG_PEER_ID = "peerId"
         const val ARG_TIME_TO_LIVE = "timeToLive"
 
-        fun start(context: Context?, messageId: Int, timeToLive: Int) {
+        fun start(context: Context?, peerId: Int, messageId: Int, timeToLive: Int) {
             context?.startService(Intent(context, MessageDestructionService::class.java).apply {
+                putExtra(ARG_PEER_ID, peerId)
                 putExtra(ARG_MESSAGE_ID, messageId)
                 putExtra(ARG_TIME_TO_LIVE, timeToLive)
             })

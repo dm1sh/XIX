@@ -55,6 +55,11 @@ class DialogsViewModel(
 
     private val isLoadingDialogs = AtomicBoolean(false)
     private val isLoadingNewConversations = AtomicBoolean(false)
+
+    /**
+     * peer ids of dialogs which last messages are being reloaded
+     */
+    private val reloadingPeerIds = hashSetOf<Int>()
     private val eventQueue = mutableListOf<BaseLongPollEvent>()
 
     private val typingPeerIds =
@@ -306,25 +311,98 @@ class DialogsViewModel(
                 isOut = event.isOut()
                 text = event.getResolvedMessage(context)
                 timeStamp = event.timeStamp
-                unreadCount++
+                // own messages are not the unread ones
+                if (!event.isOut()) unreadCount++
             }
             notifyDialogsChanged()
             saveDialogAsync(dialog)
         } else { // new dialog
-            if (isLoadingNewConversations.compareAndSet(false, true)) {
-                api.getConversations(COUNT_NEW_CONVERSATION)
-                        .map { convertToDialogs(it) }
-                        .subscribeSmart({ dialogs ->
-                            val newDialog = dialogs.find { it.peerId == event.peerId }
-                                    ?: return@subscribeSmart
+            loadNewDialog(event.peerId)
+        }
+    }
 
-                            dialogsLiveData.value?.data?.add(newDialog)
-                            notifyDialogsChanged()
-                            saveDialogAsync(newDialog)
-                            isLoadingNewConversations.set(false)
-                        }, ::onErrorOccurred)
+    private fun loadNewDialog(peerId: Int) {
+        if (dialogsLiveData.value?.data == null) return
+
+        if (isLoadingNewConversations.compareAndSet(false, true)) {
+            api.getConversations(COUNT_NEW_CONVERSATION)
+                    .map { convertToDialogs(it) }
+                    .subscribeSmart({ dialogs ->
+                        isLoadingNewConversations.set(false)
+                        val shownDialogs = dialogsLiveData.value?.data ?: return@subscribeSmart
+                        val newDialog = dialogs.find { it.peerId == peerId }
+                                ?: return@subscribeSmart
+                        if (shownDialogs.any { it.peerId == peerId }) return@subscribeSmart
+
+                        shownDialogs.add(newDialog)
+                        notifyDialogsChanged()
+                        saveDialogAsync(newDialog)
+                    }, ::onErrorOccurred)
+        }
+    }
+
+    /**
+     * own message was sent or edited, see [OwnMessageEvent]
+     */
+    private fun onOwnMessageChanged(event: OwnMessageEvent) {
+        val dialog = dialogsLiveData.value?.data
+                ?.find { it.peerId == event.peerId }
+        when {
+            dialog == null -> if (!event.isEdited) loadNewDialog(event.peerId)
+            dialog.showOwnMessage(event) -> {
+                notifyDialogsChanged()
+                saveDialogAsync(dialog)
             }
         }
+    }
+
+    private fun onMessageEdited(event: EditMessageEvent) {
+        val dialog = dialogsLiveData.value?.data
+                ?.find { it.peerId == event.peerId } ?: return
+
+        if (dialog.showEditedMessage(event.id, event.getResolvedMessage(context))) {
+            notifyDialogsChanged()
+            saveDialogAsync(dialog)
+        }
+    }
+
+    /**
+     * if the deleted message is the one the dialog shows, the previous one takes its place
+     */
+    private fun onMessageDeleted(event: InstallFlagsEvent) {
+        val peerId = event.peerId
+        val shownDialog = dialogsLiveData.value?.data
+                ?.find { it.peerId == peerId } ?: return
+        if (shownDialog.messageId != event.id || !reloadingPeerIds.add(peerId)) return
+
+        api.getMessages(peerId, COUNT_LAST_MESSAGE)
+                .subscribeSmart({ response ->
+                    reloadingPeerIds.remove(peerId)
+                    val message = response.items.firstOrNull()
+                    val dialog = dialogsLiveData.value?.data
+                            ?.find { it.peerId == peerId }
+                    when {
+                        dialog == null -> Unit
+                        // the history is empty now
+                        message == null -> onDialogRemoved(peerId)
+                        else -> {
+                            with(dialog) {
+                                messageId = message.id
+                                text = message.getResolvedMessage(context)
+                                timeStamp = message.date
+                                isOut = message.isOut()
+                                isRead = response.isMessageRead(message)
+                                unreadCount = response.getConversationById(peerId)?.unreadCount
+                                        ?: unreadCount
+                            }
+                            notifyDialogsChanged()
+                            saveDialogAsync(dialog)
+                        }
+                    }
+                }, { error ->
+                    reloadingPeerIds.remove(peerId)
+                    lw("reloading last message error: $error")
+                })
     }
 
     private fun onDialogRemoved(peerId: Int) {
@@ -432,6 +510,9 @@ class DialogsViewModel(
             is ReadOutgoingEvent -> onReadStateChanged(event.peerId, event.mid, outgoing = true)
             is ReadIncomingEvent -> onReadStateChanged(event.peerId, event.mid)
             is NewMessageEvent -> onNewMessageAdded(event)
+            is EditMessageEvent -> onMessageEdited(event)
+            is OwnMessageEvent -> onOwnMessageChanged(event)
+            is InstallFlagsEvent -> if (event.isDeleted) onMessageDeleted(event)
             is DeleteMessagesEvent -> onDialogRemoved(event.peerId)
             is TypingEvent -> onTyping(event.userId)
             is TypingChatEvent -> onTyping(event.peerId)
@@ -461,6 +542,7 @@ class DialogsViewModel(
         }
 
         const val COUNT_NEW_CONVERSATION = 3
+        const val COUNT_LAST_MESSAGE = 1
         const val COUNT_CONVERSATIONS = 60
     }
 

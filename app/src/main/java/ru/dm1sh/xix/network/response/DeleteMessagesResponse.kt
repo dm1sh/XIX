@@ -23,6 +23,28 @@ fun JsonElement.findDeleteError(): Error? {
     return null
 }
 
+/**
+ * @return those of [requestedIds] that were deleted
+ */
+fun JsonElement.getDeletedIds(requestedIds: List<Int>): List<Int> {
+    if (isJsonObject) {
+        return requestedIds.filter { asJsonObject.get(it.toString()).asIntOrNull() == 1 }
+    }
+    if (!isJsonArray) return requestedIds
+
+    val items = asJsonArray.filterIsInstance<JsonObject>()
+    val deleted = items.filterNot { it.isNotDeleted() }
+    if (deleted.size == items.size) return requestedIds
+
+    val deletedIds = deleted.mapNotNull { it.get("message_id").asIntOrNull() }
+    return requestedIds.filter { it in deletedIds }
+}
+
+private fun JsonObject.isNotDeleted(): Boolean {
+    val error = get("error")
+    return error != null && !error.isJsonNull || get("response").asIntOrNull() == 0
+}
+
 private fun JsonElement?.asIntOrNull(): Int? =
         try {
             this?.takeIf { it.isJsonPrimitive }?.asInt

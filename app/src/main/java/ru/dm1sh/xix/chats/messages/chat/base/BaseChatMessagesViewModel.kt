@@ -47,6 +47,7 @@ import ru.dm1sh.xix.network.ApiService
 import ru.dm1sh.xix.network.response.BaseResponse
 import ru.dm1sh.xix.network.response.MessagesHistoryResponse
 import ru.dm1sh.xix.network.response.findDeleteError
+import ru.dm1sh.xix.network.response.getDeletedIds
 import ru.dm1sh.xix.scheduled.core.SendMessageWorker
 import ru.dm1sh.xix.storage.SessionProvider
 import ru.dm1sh.xix.utils.*
@@ -103,7 +104,7 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
         AsyncUtils.runDelayed(UPLOAD_RETRY_DELAY, retry)
     }
 
-    private val sentConfirmations = AsyncUtils.MultiCancellable()
+    private val confirmations = AsyncUtils.MultiCancellable()
 
     /**
      * keeps the latest messages of the chat to show them before the network responds.
@@ -256,6 +257,8 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
             api.markAsRead(peerId)
                     .subscribeSmart({
                         lastMarkedAsReadId = messageId
+                        // dialogs must know it even if long poll is not running
+                        EventBus.publishLongPollEventReceived(ReadIncomingEvent(peerId, messageId))
                     }, {})
         }
     }
@@ -269,7 +272,9 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
                 ?.filterNot("null"::equals)
                 ?.joinToString(separator = ",")
         api.editMessage(peerId, prepareTextOut(text), messageId, attachments)
-                .subscribeSmart({}, ::onErrorOccurred)
+                .subscribeSmart({
+                    confirmEdited(messageId)
+                }, ::onErrorOccurred)
     }
 
     fun sendMessage(text: String? = null, attachments: String? = null,
@@ -296,7 +301,7 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
                     confirmSent(messageId, randomId)
                     text?.also { StatTool.get()?.messageSent(it) }
                     timeToLive?.also {
-                        MessageDestructionService.start(App.context, messageId, timeToLive)
+                        MessageDestructionService.start(App.context, peerId, messageId, timeToLive)
                     }
                 }, { error ->
                     lw("send message: $error")
@@ -354,34 +359,81 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
      * @param randomId random id the message is sent with, if it is shown as being sent
      */
     private fun confirmSent(messageId: Int, randomId: Int? = null) {
+        runIfNotConfirmed({ messages.any { it.message.id == messageId } }) {
+            loadOwnMessage(messageId, isEdited = false) { message ->
+                if (!updateNotSentIfNeeded(message, randomId ?: message.randomId)) {
+                    addNewMessage(message)
+                }
+            }
+        }
+    }
+
+    /**
+     * edited message is updated by long poll event, the same way as the sent one is shown
+     */
+    private fun confirmEdited(messageId: Int) {
+        val shown = messages.find { it.message.id == messageId }
+        runIfNotConfirmed({ messages.find { it.message.id == messageId } !== shown }) {
+            loadOwnMessage(messageId, isEdited = true) { message ->
+                updateMessage(message, overrideUpdateTime = false)
+            }
+        }
+    }
+
+    /**
+     * invokes [action] if long poll event has not done its job:
+     * waits for the event only if long poll is running
+     */
+    private fun runIfNotConfirmed(isConfirmed: () -> Boolean, action: () -> Unit) {
         val delay = when {
-            Prefs.longPollEnabled && Prefs.automaticNetwork -> SENT_CONFIRMATION_DELAY
+            Prefs.longPollEnabled && Prefs.automaticNetwork -> CONFIRMATION_DELAY
             else -> 0L
         }
-        sentConfirmations.add(AsyncUtils.runDelayed(delay) {
-            if (messages.any { it.message.id == messageId }) return@runDelayed
-
-            api.getMessageById(messageId.toString())
-                    .map { convert(it, notify = false) }
-                    .subscribeSmart({ loaded ->
-                        val message = loaded.getOrNull(0) ?: return@subscribeSmart
-                        if (!updateNotSentIfNeeded(message, randomId ?: message.randomId)) {
-                            addNewMessage(message)
-                        }
-                    }, { error ->
-                        lw("confirm sent message error: $error")
-                    })
+        confirmations.add(AsyncUtils.runDelayed(delay) {
+            if (!isConfirmed()) action()
         })
     }
 
+    /**
+     * loads own message that was sent or edited, dialogs get to know about it too
+     */
+    private fun loadOwnMessage(messageId: Int, isEdited: Boolean, onLoaded: (Message) -> Unit) {
+        api.getMessageById(messageId.toString())
+                .map { resp ->
+                    // dialogs show the text as it is, so it is taken before the message is converted
+                    val event = resp.response?.items
+                            ?.find { it.id == messageId }
+                            ?.let { OwnMessageEvent(it.id, peerId, it.date, it.getResolvedMessage(App.context), isEdited) }
+                    val message = convert(resp, notify = false).response?.find { it.id == messageId }
+                    BaseResponse(message?.let { it to event }, resp.error)
+                }
+                .subscribeSmart({ (message, event) ->
+                    onLoaded(message)
+                    event?.also(EventBus::publishLongPollEventReceived)
+                }, { error ->
+                    lw("load own message error: $error")
+                })
+    }
+
     fun markAsImportant(messageIds: String) {
-        api.markMessagesAsImportant(messageIds, important = 1)
-                .subscribeSmart({}, ::onErrorOccurred)
+        setImportant(messageIds, isImportant = true)
     }
 
     fun unmarkAsImportant(messageIds: String) {
-        api.markMessagesAsImportant(messageIds, important = 0)
-                .subscribeSmart({}, ::onErrorOccurred)
+        setImportant(messageIds, isImportant = false)
+    }
+
+    private fun setImportant(messageIds: String, isImportant: Boolean) {
+        api.markMessagesAsImportant(messageIds, if (isImportant) 1 else 0)
+                .subscribeSmart({ markedIds ->
+                    // there is no long poll event the app handles for this
+                    markedIds.forEach { messageId ->
+                        val pos = messages.indexOfFirst { it.message.id == messageId }
+                        if (pos != -1 && messages[pos].message.important != isImportant) {
+                            replaceMessage(pos, messages[pos].message.copy(important = isImportant))
+                        }
+                    }
+                }, ::onErrorOccurred)
     }
 
     /**
@@ -501,6 +553,14 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
                 .subscribeSmart({ response ->
                     response.findDeleteError()
                             ?.let { onErrorOccurred(it.friendlyMessage() ?: "null") }
+
+                    // long poll may be not running. its events about the same messages change nothing
+                    val requestedIds = messageIds.split(",").mapNotNull { it.trim().toIntOrNull() }
+                    response.getDeletedIds(requestedIds).forEach { messageId ->
+                        deleteMessage(messageId)
+                        EventBus.publishLongPollEventReceived(
+                                InstallFlagsEvent(messageId, InstallFlagsEvent.FLAG_DELETED, peerId))
+                    }
                 }, ::onErrorOccurred)
     }
 
@@ -1004,7 +1064,7 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
 
     override fun onCleared() {
         historyRequest?.dispose()
-        sentConfirmations.cancel()
+        confirmations.cancel()
         cacheShownMessages()
         super.onCleared()
         eventsDisposable.dispose()
@@ -1050,9 +1110,9 @@ abstract class BaseChatMessagesViewModel(api: ApiService) : BaseMessagesViewMode
         private const val UPLOAD_RETRY_DELAY = 1000L
 
         /**
-         * long poll event about sent message usually comes within this time
+         * long poll event about own action usually comes within this time
          */
-        private const val SENT_CONFIRMATION_DELAY = 3000L
+        private const val CONFIRMATION_DELAY = 3000L
 
         private const val TAG = "chat"
     }

@@ -12,6 +12,7 @@ import ru.dm1sh.xix.model.Uploaded
 import ru.dm1sh.xix.network.response.BaseResponse
 import ru.dm1sh.xix.network.response.GroupsResponse
 import ru.dm1sh.xix.network.response.findDeleteError
+import ru.dm1sh.xix.network.response.getDeletedIds
 
 class ApiResponsesTest {
     @Test fun decodesGroupsWrappedIntoObject() {
@@ -52,6 +53,26 @@ class ApiResponsesTest {
         val error = parseDelete("""{"response":[1,{"error":"oops"},{"error":{"code":"x"}}]}""").findDeleteError()!!
         assertEquals(0, error.code)
         assertNull(error.message)
+    }
+
+    @Test fun deletedIdsAreAllRequestedOnesWithoutFailures() {
+        val list = parseDelete("""{"response":[{"peer_id":8,"message_id":42,"response":1},{"peer_id":8,"conversation_message_id":3,"response":1}]}""")
+        assertEquals(listOf(42, 43), list.getDeletedIds(listOf(42, 43)))
+        assertEquals(listOf(42), parseDelete("""{"response":1}""").getDeletedIds(listOf(42)))
+    }
+
+    @Test fun failedMessagesAreNotDeleted() {
+        val list = parseDelete(
+            """{"response":[{"message_id":42,"response":1},{"message_id":43,"response":0,"error":{"code":924,"description":"x"}},{"message_id":44,"response":0}]}""")
+        assertEquals(listOf(42), list.getDeletedIds(listOf(42, 43, 44)))
+
+        val unknown = parseDelete("""{"response":[{"response":1},{"error":"oops"}]}""")
+        assertEquals(emptyList<Int>(), unknown.getDeletedIds(listOf(42, 43)))
+    }
+
+    @Test fun deletedIdsAreReadFromMap() {
+        val map = parseDelete("""{"response":{"42":1,"43":0}}""")
+        assertEquals(listOf(42), map.getDeletedIds(listOf(42, 43, 44)))
     }
 
     @Test fun uploadedPhotoIsAccepted() {
