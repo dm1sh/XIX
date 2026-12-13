@@ -40,11 +40,11 @@ import ru.dm1sh.xix.model.attachments.Doc
 import ru.dm1sh.xix.model.attachments.Video
 import ru.dm1sh.xix.model.messages.Message
 import ru.dm1sh.xix.utils.AppBarLifter
-import ru.dm1sh.xix.utils.BrowsingUtils
 import ru.dm1sh.xix.utils.showError
 import ru.dm1sh.xix.uikit.extensions.applyBottomInsetPadding
 import ru.dm1sh.xix.uikit.extensions.hide
 import javax.inject.Inject
+import ru.dm1sh.xix.web.VideoPlayer
 
 class DeepForwardedFragment : BaseFragment<FragmentDeepForwardedBinding>() {
 
@@ -137,7 +137,7 @@ class DeepForwardedFragment : BaseFragment<FragmentDeepForwardedBinding>() {
         override fun onVideoClicked(video: Video) {
             context?.also {
                 viewModel.loadVideo(it, video, { player ->
-                    BrowsingUtils.openUrl(it, player, ignoreNative = true)
+                    VideoPlayer.open(it, player, ignoreNative = true)
                 }, { error ->
                     showError(it, error)
                 })

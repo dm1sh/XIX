@@ -29,6 +29,7 @@ import ru.dm1sh.xix.utils.hideKeyboard
 import ru.dm1sh.xix.utils.subscribeSmart
 import ru.dm1sh.xix.uikit.extensions.applyTopInsetMargin
 import ru.dm1sh.xix.uikit.extensions.applyBottomInsetPadding
+import ru.dm1sh.xix.web.VideoPlayer
 
 /** Searches all pages of a conversation's link or document history. */
 class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
@@ -100,7 +101,7 @@ class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
                 "video" -> match.attachment.video?.let { video ->
                     api.getVideos(video.videoIdWithKey).subscribeSmart({ result ->
                         val player = result.items.firstOrNull()?.player ?: video.player
-                        if (player != null) BrowsingUtils.openUrl(context, player, ignoreNative = true)
+                        if (player != null) VideoPlayer.open(context, player, ignoreNative = true)
                         else showError(context, getString(R.string.not_playable_video))
                     }, { showError(context, it) })
                 }

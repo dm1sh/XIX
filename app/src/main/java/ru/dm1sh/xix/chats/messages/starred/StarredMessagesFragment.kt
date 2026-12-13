@@ -37,13 +37,13 @@ import ru.dm1sh.xix.model.attachments.Video
 import ru.dm1sh.xix.model.messages.Message
 import ru.dm1sh.xix.uikit.Munch
 import ru.dm1sh.xix.uikit.paint
-import ru.dm1sh.xix.utils.BrowsingUtils
 import ru.dm1sh.xix.utils.contextpopup.ContextPopupItem
 import ru.dm1sh.xix.utils.contextpopup.createContextPopup
 import ru.dm1sh.xix.utils.copyToClip
 import ru.dm1sh.xix.utils.showError
 import ru.dm1sh.xix.uikit.extensions.applyBottomInsetPadding
 import ru.dm1sh.xix.uikit.extensions.hideInvis
+import ru.dm1sh.xix.web.VideoPlayer
 
 class StarredMessagesFragment : BaseMessagesFragment<StarredMessagesViewModel>() {
 
@@ -115,7 +115,7 @@ class StarredMessagesFragment : BaseMessagesFragment<StarredMessagesViewModel>()
 
         override fun onVideoClicked(video: Video) {
             viewModel.loadVideo(context ?: return, video, { playerUrl ->
-                BrowsingUtils.openUrl(context, playerUrl, ignoreNative = true)
+                VideoPlayer.open(context, playerUrl, ignoreNative = true)
             }, { error ->
                 showError(context, error)
             })

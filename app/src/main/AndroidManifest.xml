@@ -145,6 +145,11 @@
             android:theme="@style/AppTheme.Transparent" />
 
         <activity
+            android:name=".web.VideoPlayerActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false" />
+
+        <activity
             android:name=".downloads.DownloadsFolderActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />

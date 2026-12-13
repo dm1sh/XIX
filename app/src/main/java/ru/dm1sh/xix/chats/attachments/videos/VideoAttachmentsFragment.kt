@@ -25,8 +25,8 @@ import ru.dm1sh.xix.R
 import ru.dm1sh.xix.chats.attachments.base.BaseAttachmentsFragment
 import ru.dm1sh.xix.databinding.ItemAttachmentsVideoBinding
 import ru.dm1sh.xix.model.attachments.Video
-import ru.dm1sh.xix.utils.BrowsingUtils
 import ru.dm1sh.xix.utils.showError
+import ru.dm1sh.xix.web.VideoPlayer
 
 class VideoAttachmentsFragment : BaseAttachmentsFragment<Video, ItemAttachmentsVideoBinding>() {
 
@@ -44,7 +44,7 @@ class VideoAttachmentsFragment : BaseAttachmentsFragment<Video, ItemAttachmentsV
 
     private fun onClick(video: Video) {
         (viewModel as? VideoAttachmentsViewModel)?.loadVideoPlayer(video, { player ->
-            BrowsingUtils.openUrl(context, player, ignoreNative = true)
+            VideoPlayer.open(context, player, ignoreNative = true)
         }) { error ->
             showError(context, error ?: getString(R.string.error))
         }

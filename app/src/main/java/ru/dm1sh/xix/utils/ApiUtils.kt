@@ -23,6 +23,7 @@ import ru.dm1sh.xix.R
 import ru.dm1sh.xix.model.attachments.Video
 import ru.dm1sh.xix.network.ApiService
 import javax.inject.Inject
+import ru.dm1sh.xix.web.VideoPlayer
 
 @Deprecated("Move api calls into ViewModel")
 class ApiUtils @Inject constructor(val api: ApiService) {
@@ -38,7 +39,7 @@ class ApiUtils @Inject constructor(val api: ApiService) {
                     response ->
                     val player = response.items.getOrNull(0)?.player ?: video.player
                     if (player != null) {
-                        BrowsingUtils.openUrl(context, player, ignoreNative = true)
+                        VideoPlayer.open(context, player, ignoreNative = true)
                     } else {
                         showError(context, context.getString(R.string.not_playable_video))
                     }

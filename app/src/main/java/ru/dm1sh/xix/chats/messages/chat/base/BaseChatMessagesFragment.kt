@@ -66,6 +66,7 @@ import ru.dm1sh.xix.utils.contextpopup.createContextPopup
 import ru.dm1sh.xix.views.TextInputAlertDialog
 import ru.dm1sh.xix.uikit.extensions.*
 import ru.dm1sh.xix.uikit.utils.ExtensionUtils
+import ru.dm1sh.xix.web.VideoPlayer
 
 abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMessagesFragment<VM>() {
 
@@ -294,7 +295,7 @@ abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMe
             }
             Attachment.TYPE_VIDEO -> attachment.video?.let {
                 viewModel.loadVideo(context ?: return, it, { playerUrl ->
-                    BrowsingUtils.openUrl(context, playerUrl)
+                    VideoPlayer.open(context, playerUrl)
                 }, { error ->
                     showError(context, error)
                 })
@@ -537,7 +538,7 @@ abstract class BaseChatMessagesFragment<VM : BaseChatMessagesViewModel> : BaseMe
 
         override fun onVideoClicked(video: Video) {
             viewModel.loadVideo(context ?: return, video, { playerUrl ->
-                BrowsingUtils.openUrl(context, playerUrl, ignoreNative = true)
+                VideoPlayer.open(context, playerUrl, ignoreNative = true)
             }, { error ->
                 showError(context, error)
             })
