@@ -24,6 +24,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import ru.dm1sh.xix.R
 import ru.dm1sh.xix.databinding.ActivityExceptionBinding
+import ru.dm1sh.xix.utils.dispatchSystemBackToOnBackPressed
 import ru.dm1sh.xix.utils.restartApp
 
 class ExceptionActivity : AppCompatActivity() {
@@ -36,6 +37,7 @@ class ExceptionActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        dispatchSystemBackToOnBackPressed()
         setContentView(binding.root)
         binding.tvStack.text = intent.getStringExtra(ERROR).orEmpty()
         binding.btnRestart.setOnClickListener { onBackPressed() }

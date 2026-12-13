@@ -36,6 +36,7 @@ import ru.dm1sh.xix.background.longpoll.core.LongPollCore
 import ru.dm1sh.xix.lg.L
 import ru.dm1sh.xix.managers.Prefs
 import ru.dm1sh.xix.utils.ExceptionHandler
+import ru.dm1sh.xix.utils.dispatchSystemBackToOnBackPressed
 import ru.dm1sh.xix.utils.getTime
 import ru.dm1sh.xix.utils.isAndroid10OrHigher
 import ru.dm1sh.xix.utils.startNotificationService
@@ -56,6 +57,7 @@ abstract class BaseActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        dispatchSystemBackToOnBackPressed()
         Thread.setDefaultUncaughtExceptionHandler(ExceptionHandler(this))
         DisplayUtils.initIfNot(this)
 
