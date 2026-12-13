@@ -35,9 +35,9 @@ class VideoAttachmentsViewModel(api: ApiService) : BaseAttachmentsViewModel<Vide
             onPlayerLoader: (String) -> Unit,
             onError: (String?) -> Unit
     ) {
-        api.getVideos(video.videoId, video.accessKey)
+        api.getVideos(video.videoIdWithKey)
                 .subscribeSmart({ response ->
-                    val player = response.items.getOrNull(0)?.player
+                    val player = response.items.getOrNull(0)?.player ?: video.player
                     if (player != null) {
                         onPlayerLoader(player)
                     } else {

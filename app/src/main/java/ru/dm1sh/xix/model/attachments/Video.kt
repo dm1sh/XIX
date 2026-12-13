@@ -75,6 +75,13 @@ data class Video(
     val videoId: String
         get() = "${ownerId}_$id"
 
+    /**
+     * the only way to pass the key to video.get, without it
+     * videos of other owners are not returned or cause an error
+     */
+    val videoIdWithKey: String
+        get() = if (accessKey.isNullOrBlank()) videoId else "${videoId}_$accessKey"
+
     private val sortedThumbs by lazy {
         thumbs.sortedBy { it.width }
     }

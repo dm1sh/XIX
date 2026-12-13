@@ -33,15 +33,12 @@ class ApiUtils @Inject constructor(val api: ApiService) {
     }
 
     fun openVideo(context: Context, video: Video) {
-        api.getVideos(
-                video.videoId,
-                video.accessKey ?: "",
-                1, 0
-                )
+        api.getVideos(video.videoIdWithKey)
                 .subscribeSmart({
                     response ->
-                    if (response.items.size > 0 && response.items[0].player != null) {
-                        BrowsingUtils.openUrl(context, response.items[0].player, ignoreNative = true)
+                    val player = response.items.getOrNull(0)?.player ?: video.player
+                    if (player != null) {
+                        BrowsingUtils.openUrl(context, player, ignoreNative = true)
                     } else {
                         showError(context, context.getString(R.string.not_playable_video))
                     }

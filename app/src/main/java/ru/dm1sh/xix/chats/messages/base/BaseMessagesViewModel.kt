@@ -71,14 +71,11 @@ abstract class BaseMessagesViewModel(protected val api: ApiService) : ViewModel(
             onLoaded: (String) -> Unit,
             onError: (String) -> Unit
     ) {
-        api.getVideos(
-                video.videoId,
-                video.accessKey ?: "",
-                1, 0
-        )
+        api.getVideos(video.videoIdWithKey)
                 .subscribeSmart({ response ->
-                    if (response.items.isNotEmpty() && response.items[0].player != null) {
-                        onLoaded(response.items[0].player ?: "")
+                    val player = response.items.getOrNull(0)?.player ?: video.player
+                    if (player != null) {
+                        onLoaded(player)
                     } else {
                         onError(context.getString(R.string.not_playable_video))
                     }

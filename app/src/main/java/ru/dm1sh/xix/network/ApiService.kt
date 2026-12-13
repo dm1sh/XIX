@@ -355,7 +355,6 @@ interface ApiService {
 
     @GET("video.get")
     fun getVideos(@Query("videos") videos: String,
-                  @Query("access_key") accessKey: String?,
                   @Query("count") count: Int = 1,
                   @Query("offset") offset: Int = 0
     ): Flowable<BaseResponse<ListResponse<Video>>>

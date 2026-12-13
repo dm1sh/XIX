@@ -98,8 +98,8 @@ class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
                     MusicService.launch(context?.applicationContext, tracks, tracks.indexOf(selected))
                 }
                 "video" -> match.attachment.video?.let { video ->
-                    api.getVideos(video.videoId, video.accessKey).subscribeSmart({ result ->
-                        val player = result.items.firstOrNull()?.player
+                    api.getVideos(video.videoIdWithKey).subscribeSmart({ result ->
+                        val player = result.items.firstOrNull()?.player ?: video.player
                         if (player != null) BrowsingUtils.openUrl(context, player, ignoreNative = true)
                         else showError(context, getString(R.string.not_playable_video))
                     }, { showError(context, it) })

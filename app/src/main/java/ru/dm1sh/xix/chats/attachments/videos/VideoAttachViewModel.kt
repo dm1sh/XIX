@@ -26,7 +26,7 @@ import ru.dm1sh.xix.utils.subscribeSmart
 class VideoAttachViewModel(private val api: ApiService) : BaseAttachViewModel<Video>() {
 
     override fun loadAttach(offset: Int) {
-        api.getVideos("", "", COUNT, offset)
+        api.getVideos("", COUNT, offset)
                 .subscribeSmart({ response ->
                     onAttachmentsLoaded(offset, ArrayList(response.items))
                 }, ::onErrorOccurred)
