@@ -32,9 +32,9 @@ import ru.dm1sh.xix.uikit.extensions.show
 import ru.dm1sh.xix.utils.BrowsingUtils
 
 /**
- * plays vk's embedded player.
- * the page of the video can be opened right here too: vk shows some videos only to signed in users,
- * and the session of this web view is kept for the next videos
+ * plays vk's embedded player. when the player refuses to play the video, opens its page instead:
+ * vk shows the videos from messages only there.
+ * the page lets user sign in to vk too, and the session of this web view is kept for the next videos
  */
 class VideoPlayerActivity : BaseActivity() {
 
@@ -45,6 +45,12 @@ class VideoPlayerActivity : BaseActivity() {
     private var fullscreenView: View? = null
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
     private var systemUiVisibility = 0
+
+    /**
+     * the page is opened instead of the player that does not play
+     */
+    private var isPageOpenedInstead = false
+    private var shouldClearHistory = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,13 +68,13 @@ class VideoPlayerActivity : BaseActivity() {
         }
         binding.ivBack.setOnClickListener { finish() }
         binding.ivPage.setOnClickListener { openPage() }
-        binding.tvHint.setOnClickListener { openPage() }
         binding.ivBrowser.setOnClickListener {
             openOutside(pageUrl ?: return@setOnClickListener)
         }
         TooltipCompat.setTooltipText(binding.ivPage, getString(R.string.video_page))
         TooltipCompat.setTooltipText(binding.ivBrowser, getString(R.string.open_in_browser))
 
+        isPageOpenedInstead = savedInstanceState?.getBoolean(STATE_PAGE_OPENED) ?: false
         initWebView(binding.webView)
         val url = playerUrl
         if (url == null) {
@@ -95,6 +101,7 @@ class VideoPlayerActivity : BaseActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_PAGE_OPENED, isPageOpenedInstead)
         binding.webView.saveState(outState)
     }
 
@@ -135,39 +142,43 @@ class VideoPlayerActivity : BaseActivity() {
     }
 
     /**
-     * opens the page of the video instead of the player.
-     * the page lets user sign in to vk
+     * opens the page of the video.
+     * the page plays the videos the player does not and lets user sign in to vk
      */
     private fun openPage() {
         val url = pageUrl ?: return
 
-        binding.tvHint.hide()
         binding.progressBar.show()
         binding.webView.loadUrl(url)
     }
 
     /**
      * the player shows nothing but "video unavailable" when vk does not let it play the video.
-     * suggests to open the page then
+     * opens the page then
      */
     private fun checkPlayerAvailable(delay: Long) {
         binding.webView.postDelayed({
-            if (isFinishing || isDestroyed) return@postDelayed
+            if (!isPlayerShown()) return@postDelayed
 
-            val webView = binding.webView
-            if (!VideoPlayer.isVkPlayer(webView.url ?: "")) return@postDelayed
-
-            webView.evaluateJavascript(PAGE_TEXT_SCRIPT) { text ->
-                if (isFinishing || isDestroyed || !VideoPlayer.isVkPlayer(webView.url ?: "")) {
-                    return@evaluateJavascript
-                }
-                if (UNAVAILABLE_MARKERS.any { text?.contains(it, ignoreCase = true) == true }) {
-                    L.tag(TAG).log("player says video is unavailable")
-                    binding.tvHint.show()
+            binding.webView.evaluateJavascript(PAGE_TEXT_SCRIPT) { text ->
+                val isUnavailable = UNAVAILABLE_MARKERS.any { text?.contains(it, ignoreCase = true) == true }
+                if (isUnavailable && isPlayerShown()) {
+                    L.tag(TAG).log("player says video is unavailable, opening page")
+                    isPageOpenedInstead = true
+                    // back should not return to the player
+                    shouldClearHistory = true
+                    openPage()
                 }
             }
         }, delay)
     }
+
+    /**
+     * @return true if it is the player that has not been replaced by the page yet
+     */
+    private fun isPlayerShown() = !isFinishing && !isDestroyed && !isPageOpenedInstead
+            && pageUrl != playerUrl
+            && VideoPlayer.isVkPlayer(binding.webView.url ?: "")
 
     private fun showFullscreen(view: View, callback: WebChromeClient.CustomViewCallback) {
         if (fullscreenView != null) {
@@ -229,13 +240,15 @@ class VideoPlayerActivity : BaseActivity() {
 
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
             L.tag(TAG).log("loading ${VideoPlayer.describeUrl(url)}")
-            binding.tvHint.hide()
         }
 
         override fun onPageFinished(view: WebView, url: String) {
             binding.progressBar.hide()
             if (VideoPlayer.isVkPlayer(url)) {
                 CHECK_DELAYS.forEach { checkPlayerAvailable(it) }
+            } else if (shouldClearHistory) {
+                shouldClearHistory = false
+                view.clearHistory()
             }
         }
 
@@ -259,6 +272,8 @@ class VideoPlayerActivity : BaseActivity() {
                         .take(CONSOLE_MESSAGE_LENGTH)
                         .replace(longTokenRegex, "*")
                 L.tag(TAG).warn().log("console: $text")
+                // the player fails this way, no need to wait for the regular checks
+                CONSOLE_CHECK_DELAYS.forEach { checkPlayerAvailable(it) }
             }
             return true
         }
@@ -278,6 +293,7 @@ class VideoPlayerActivity : BaseActivity() {
 
         private const val ARG_URL = "url"
         private const val ARG_PAGE_URL = "pageUrl"
+        private const val STATE_PAGE_OPENED = "pageOpened"
 
         private const val PAGE_TEXT_SCRIPT = "(function(){return document.body?document.body.innerText:''})()"
 
@@ -289,7 +305,8 @@ class VideoPlayerActivity : BaseActivity() {
         /**
          * the player needs some time to find out that the video is unavailable
          */
-        private val CHECK_DELAYS = listOf(3000L, 8000L)
+        private val CHECK_DELAYS = listOf(1500L, 4000L, 8000L)
+        private val CONSOLE_CHECK_DELAYS = listOf(200L, 1000L)
 
         private const val CONSOLE_MESSAGE_LENGTH = 300
         private val longTokenRegex = Regex("[\\w.%-]{24,}")
