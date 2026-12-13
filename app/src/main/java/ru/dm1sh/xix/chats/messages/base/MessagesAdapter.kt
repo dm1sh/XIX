@@ -24,6 +24,9 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
 import android.text.method.LinkMovementMethod
+import android.text.Spanned
+import android.text.style.URLSpan
+import android.view.MotionEvent
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
@@ -164,7 +167,6 @@ class MessagesAdapter(context: Context,
                 rlBack?.setOnClickListener(clickListener)
                 rlBack?.setOnLongClickListener(longClickListener)
                 tvBody?.setOnClickListener(clickListener)
-                tvBody?.setOnLongClickListener(longClickListener)
             }
         }
 
@@ -344,6 +346,30 @@ class MessagesAdapter(context: Context,
 
                 // TODO move to one-time setup
                 textView.movementMethod = LinkMovementMethod.getInstance()
+                var pressedUrl: String? = null
+                textView.setOnTouchListener { _, event ->
+                    if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                        val layout = textView.layout
+                        val text = textView.text as? Spanned
+                        val x = event.x - textView.totalPaddingLeft + textView.scrollX
+                        val y = event.y - textView.totalPaddingTop + textView.scrollY
+                        pressedUrl = if (layout != null && text != null && y >= 0 && y < layout.height) {
+                            val line = layout.getLineForVertical(y.toInt())
+                            if (x >= layout.getLineLeft(line) && x <= layout.getLineRight(line)) {
+                                val offset = layout.getOffsetForHorizontal(line, x)
+                                text.getSpans(offset, offset, URLSpan::class.java).firstOrNull()?.url
+                            } else null
+                        } else null
+                    } else if (event.actionMasked == MotionEvent.ACTION_CANCEL) pressedUrl = null
+                    false
+                }
+                textView.setOnLongClickListener {
+                    val url = pressedUrl
+                    if (url != null) {
+                        showLinkActions(context, url)
+                        true
+                    } else items.getOrNull(adapterPosition)?.let(::onLongClick) == true
+                }
                 textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, messageTextSize)
             }
         }

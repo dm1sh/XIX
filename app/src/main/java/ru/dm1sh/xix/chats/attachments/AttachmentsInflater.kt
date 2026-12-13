@@ -354,6 +354,12 @@ class AttachmentsInflater(
                 root.setOnClickListener {
                     callback.onLinkClicked(link)
                 }
+                root.setOnLongClickListener {
+                    if (link.url.isNullOrBlank()) false else {
+                        ru.dm1sh.xix.utils.showLinkActions(context, link.url)
+                        true
+                    }
+                }
                 root
             }
 

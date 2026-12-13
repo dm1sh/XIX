@@ -19,6 +19,8 @@
   -->
 
 <resources>
+    <string name="no_attachments">вложений нет</string>
+    <string name="go_to_message">перейти к сообщению</string>
     <string name="about_app">о приложении</string>
     <string name="accounts">аккаунты</string>
     <string name="add_to_saved">сохранить в альбом</string>

@@ -20,6 +20,7 @@ import ru.dm1sh.xix.model.attachments.Attachment
 import ru.dm1sh.xix.background.music.models.Track
 import ru.dm1sh.xix.background.music.services.MusicService
 import ru.dm1sh.xix.utils.showError
+import ru.dm1sh.xix.utils.showLinkActions
 import ru.dm1sh.xix.uikit.Munch
 import ru.dm1sh.xix.uikit.paint
 import ru.dm1sh.xix.utils.BrowsingUtils
@@ -105,9 +106,15 @@ class AttachmentSearchFragment : BaseFragment<FragmentMessageSearchBinding>() {
             }
         }
         binding.results.setOnItemLongClickListener { _, _, index, _ ->
-            val id = matches.getOrNull(index)?.messageId ?: 0L
-            if (id > 0L) {
-                ChatActivity.openAtMessage(context, peerId, id)
+            val match = matches.getOrNull(index) ?: return@setOnItemLongClickListener false
+            if (kind == "link" && !match.url.isNullOrBlank()) {
+                val goToMessage: (() -> Unit)? = if (match.messageId > 0L) {
+                    { ChatActivity.openAtMessage(context, peerId, match.messageId) }
+                } else null
+                showLinkActions(context, match.url, goToMessage)
+                true
+            } else if (match.messageId > 0L) {
+                ChatActivity.openAtMessage(context, peerId, match.messageId)
                 true
             } else false
         }

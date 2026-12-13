@@ -18,6 +18,8 @@
   -->
 
 <resources>
+    <string name="no_attachments">aucune pièce jointe</string>
+    <string name="go_to_message">aller au message</string>
     <string name="about_app">à propos</string>
     <string name="settings">paramètres</string>
 

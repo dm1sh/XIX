@@ -34,6 +34,8 @@ import ru.dm1sh.xix.chats.messages.chat.usual.ChatActivity
 import ru.dm1sh.xix.databinding.FragmentAttachmentsBinding
 import ru.dm1sh.xix.model.Wrapper
 import ru.dm1sh.xix.utils.showError
+import ru.dm1sh.xix.utils.showLinkActions
+import ru.dm1sh.xix.model.attachments.Link
 import ru.dm1sh.xix.uikit.extensions.applyBottomInsetPadding
 import ru.dm1sh.xix.uikit.extensions.hide
 import ru.dm1sh.xix.uikit.extensions.show
@@ -65,7 +67,16 @@ abstract class BaseAttachmentsFragment<T : Any, VB : ViewBinding> : BaseFragment
         viewModel.peerId = peerId
         initRecycler()
         adapter.onItemLongClick = { position ->
-            viewModel.sourceMessageId(position)?.let { ChatActivity.openAtMessage(context, peerId, it) }
+            val messageId = viewModel.sourceMessageId(position)
+            val link = viewModel.getAttachments().value?.data?.getOrNull(position) as? Link
+            if (link != null && !link.url.isNullOrBlank()) {
+                val goToMessage: (() -> Unit)? = messageId?.let { id ->
+                    { ChatActivity.openAtMessage(context, peerId, id) }
+                }
+                showLinkActions(context, link.url, goToMessage)
+            } else {
+                messageId?.let { ChatActivity.openAtMessage(context, peerId, it) }
+            }
         }
 
         adapter.startLoading()

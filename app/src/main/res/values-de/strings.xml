@@ -19,6 +19,8 @@
   -->
 
 <resources>
+    <string name="no_attachments">keine Anhänge</string>
+    <string name="go_to_message">zur Nachricht</string>
     <string name="about_app">über</string>
     <string name="settings">einstellungen</string>
     <string name="addons">add-ons</string>
