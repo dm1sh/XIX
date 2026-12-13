@@ -61,6 +61,18 @@ class DialogsViewModel(
             MutableLiveData<HashSet<Int>>().apply { value = hashSetOf() }
     private val dialogsLiveData = WrappedMutableLiveData<ArrayList<Dialog>>()
 
+    /**
+     * true while the first page of dialogs is being loaded from network
+     */
+    var isRefreshing = false
+        private set
+
+    /**
+     * true if the shown dialogs are the stored ones:
+     * they may differ from the actual ones and can't be paginated
+     */
+    private var isShowingCache = false
+
     init {
         longPollSubscription?.dispose()
         longPollSubscription = EventBus.subscribeLongPollEventReceived(::onLongPollEventReceived)
@@ -70,17 +82,33 @@ class DialogsViewModel(
 
     fun getDialogs() = dialogsLiveData as WrappedLiveData<ArrayList<Dialog>>
 
+    /**
+     * the stored dialogs are shown at once, the loaded ones replace them when the request is done
+     */
     @SuppressLint("CheckResult")
-    fun loadDialogs(offset: Int = 0) {
+    fun loadDialogs(requestedOffset: Int = 0) {
         if (!isOnline()) {
-            if (offset == 0) loadCachedDialogs()
+            if (requestedOffset == 0) loadCachedDialogs()
             return
+        }
+        if (requestedOffset > 0 && isRefreshing) return
+
+        val offset = if (isShowingCache) 0 else requestedOffset
+        if (offset == 0) {
+            isRefreshing = true
+            if (dialogsLiveData.value?.data == null) {
+                showCachedDialogsWhileRefreshing()
+            }
         }
 
         isLoadingDialogs.set(true)
         api.getConversations(COUNT_CONVERSATIONS, offset)
                 .map { convertToDialogs(it) }
                 .subscribeSmart({ dialogs ->
+                    if (offset == 0) {
+                        isRefreshing = false
+                        isShowingCache = false
+                    }
                     val existing = if (offset == 0) {
                         arrayListOf()
                     } else {
@@ -93,16 +121,58 @@ class DialogsViewModel(
 
                     isLoadingDialogs.set(false)
                     handleEventQueue()
-                }, ::onErrorOccurred)
+                }, { error ->
+                    if (offset == 0) {
+                        onRefreshingFailed(error)
+                    } else {
+                        onErrorOccurred(error)
+                    }
+                })
     }
 
+    @SuppressLint("CheckResult")
     fun loadCachedDialogs() {
         appDb.dialogsDao().getDialogs()
                 .compose(applySingleSchedulers())
-                .subscribe({ dialogs -> dialogsLiveData.value = Wrapper(ArrayList(dialogs)) }, {
+                .subscribe({ dialogs ->
+                    if (!isRefreshing) {
+                        isShowingCache = true
+                        dialogsLiveData.value = Wrapper(ArrayList(dialogs))
+                    }
+                }, {
                     lw("error loading from cache: ${it.message}")
                     dialogsLiveData.value = Wrapper(error = it.message)
                 })
+    }
+
+    @SuppressLint("CheckResult")
+    private fun showCachedDialogsWhileRefreshing() {
+        appDb.dialogsDao().getDialogs()
+                .compose(applySingleSchedulers())
+                .subscribe({ dialogs ->
+                    // the actual dialogs might be already loaded
+                    if (isRefreshing && dialogsLiveData.value?.data == null && dialogs.isNotEmpty()) {
+                        isShowingCache = true
+                        dialogsLiveData.value = Wrapper(ArrayList(dialogs))
+                    }
+                }, {
+                    lw("error loading from cache: ${it.message}")
+                })
+    }
+
+    /**
+     * shows the error keeping the dialogs that have been shown before
+     */
+    private fun onRefreshingFailed(error: String) {
+        val shownDialogs = dialogsLiveData.value?.data
+        isRefreshing = false
+        onErrorOccurred(error)
+        if (shownDialogs != null) {
+            dialogsLiveData.value = Wrapper(shownDialogs)
+            handleEventQueue()
+        } else {
+            loadCachedDialogs()
+        }
     }
 
     fun readDialog(dialog: Dialog) {
@@ -183,7 +253,8 @@ class DialogsViewModel(
                 }
             }
         }
-        return BaseResponse(dialogs, resp.error)
+        // an error must not be treated as an empty list
+        return BaseResponse(dialogs.takeIf { resp.error == null }, resp.error)
     }
 
     private fun setOffline() {

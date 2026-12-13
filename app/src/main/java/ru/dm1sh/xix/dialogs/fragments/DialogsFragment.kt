@@ -119,6 +119,11 @@ open class DialogsFragment : BaseFragment<FragmentDialogsBinding>() {
             } else {
                 adapter.update(data.data)
             }
+            if (viewModel.isRefreshing) {
+                // stored dialogs are shown, the actual ones are still being loaded
+                adapter.reset()
+                adapter.startLoading()
+            }
         } else {
             showError(context, data.error ?: getString(R.string.error))
         }

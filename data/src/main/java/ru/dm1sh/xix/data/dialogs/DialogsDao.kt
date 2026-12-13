@@ -46,7 +46,7 @@ interface DialogsDao {
     @Delete
     fun removeDialog(dialog: Dialog): Single<Int>
 
-    @Query("DELETE FROM dialogs where isPinned = 0 and alias = ''")
+    @Query("DELETE FROM dialogs WHERE isPinned = 0 AND (alias IS NULL OR alias = '')")
     fun removeAll(): Completable
 
     fun getLargeListOfDialogs(peerIds: List<Int>): Single<List<Dialog>> {
