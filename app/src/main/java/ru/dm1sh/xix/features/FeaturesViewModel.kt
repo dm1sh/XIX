@@ -57,6 +57,17 @@ class FeaturesViewModel(
     fun loadAccount() {
         AsyncUtils.onIoThread(accountsUseCase::getActiveAccount, {
             L.tag(TAG).throwable(it).log("error loading account")
+            // the running account may be not stored yet
+            val name = SessionProvider.fullName
+            if (accountLiveData.value == null && !name.isNullOrBlank()) {
+                accountLiveData.value = Account(
+                        userId = SessionProvider.userId,
+                        token = SessionProvider.token.orEmpty(),
+                        name = name,
+                        photo = SessionProvider.photo,
+                        isActive = true
+                )
+            }
         }) { account ->
             accountLiveData.value = account
         }

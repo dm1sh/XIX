@@ -104,7 +104,7 @@ abstract class AppDb : RoomDatabase() {
             var cursor: Cursor? = null
             var count = 0
             try {
-                cursor = db.query("SELECT * FROM emojis")
+                cursor = db.query("SELECT 1 FROM emojis LIMIT 1")
                 count = cursor.count
             } catch (e: Exception) {
 //                L.tag(TAG)

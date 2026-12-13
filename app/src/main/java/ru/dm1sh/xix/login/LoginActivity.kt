@@ -69,6 +69,13 @@ class LoginActivity : BaseActivity() {
 
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!addNewAccount && SessionProvider.hasToken()) {
+            // no need to wait for the network or to inflate the login form:
+            // an invalid token is detected by any request
+            startApp()
+            AccountRefresher.refreshAsync()
+            return
+        }
         setContentView(binding.root)
 
         viewModel.accountCheckResult.observe(this, Observer(::onAccountChecked))
@@ -81,8 +88,7 @@ class LoginActivity : BaseActivity() {
                 switchToLoader()
                 onLogInClicked()
             }
-            !SessionProvider.hasToken() -> switchToLoginView()
-            else -> checkTokenAndStart()
+            else -> switchToLoginView()
         }
 
         binding.webView?.applyTopInsetMargin()
@@ -93,15 +99,6 @@ class LoginActivity : BaseActivity() {
     override fun shouldRunService() = false
     override fun shouldUpdateStatusBarTheme() = false
     override fun shouldUpdateNavBarTheme() = false
-
-    private fun checkTokenAndStart() {
-        switchToLoader()
-        if (isOnline()) {
-            viewModel.checkAccount(SessionProvider.token, SessionProvider.userId)
-        } else {
-            startApp()
-        }
-    }
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun initLoginView() = with(binding) {

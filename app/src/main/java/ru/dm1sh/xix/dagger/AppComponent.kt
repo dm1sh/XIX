@@ -52,9 +52,11 @@ import ru.dm1sh.xix.features.FeaturesFragment
 import ru.dm1sh.xix.features.general.GeneralViewModel
 import ru.dm1sh.xix.friends.fragments.FriendsFragment
 import ru.dm1sh.xix.journal.JournalViewModel
+import ru.dm1sh.xix.login.AccountRefresher
 import ru.dm1sh.xix.login.LoginActivity
 import ru.dm1sh.xix.login.LoginViewModel
 import ru.dm1sh.xix.main.MainActivity
+import ru.dm1sh.xix.network.ApiService
 import ru.dm1sh.xix.photoviewer.ImageViewerActivity
 import ru.dm1sh.xix.pin.PinActivity
 import ru.dm1sh.xix.poll.PollFragment
@@ -127,5 +129,8 @@ interface AppComponent {
     fun inject(scheduledMessagesViewModel: ScheduledMessagesViewModel)
     fun inject(loginViewModel: LoginViewModel)
     fun inject(journalViewModel: JournalViewModel)
+    fun inject(accountRefresher: AccountRefresher)
+
+    fun apiService(): ApiService
 
 }

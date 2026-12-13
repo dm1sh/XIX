@@ -22,6 +22,7 @@ import android.app.Application
 import android.content.Context
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
+import ru.dm1sh.xix.background.longpoll.EncryptedLongPollStorage
 import ru.dm1sh.xix.dagger.AppComponent
 import ru.dm1sh.xix.dagger.DaggerAppComponent
 import ru.dm1sh.xix.dagger.modules.ContextModule
@@ -50,6 +51,7 @@ class App : Application() {
             override val token: String
                 get() = SessionProvider.token.orEmpty()
         }
+        warmUp()
 
         // here to prevent relaunch of the first activity
         AppCompatDelegate.setDefaultNightMode(when {
@@ -90,8 +92,26 @@ class App : Application() {
         })
     }
 
+    /**
+     * encrypted storages and the api client take a while to be created,
+     * so prepare them in background while the first screen is being created
+     */
+    private fun warmUp() {
+        Thread({
+            try {
+                SessionProvider.hasToken()
+                EncryptedLongPollStorage.longPollServer
+                appComponent?.apiService()
+            } catch (e: Throwable) {
+                L.tag("warm up").throwable(e).log("failed")
+            }
+        }, "warm-up").start()
+    }
+
     companion object {
         lateinit var context: Context
+
+        @Volatile
         var appComponent: AppComponent? = null
 
         const val VERSION = "5.199"

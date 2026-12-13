@@ -23,6 +23,8 @@ import android.content.Context
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.MenuItem
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -72,11 +74,15 @@ class MainActivity : BaseActivity() {
 
     private val binding by lazy { ActivityMainBinding.inflate(layoutInflater) }
 
+    private val handler = Handler(Looper.getMainLooper())
+    private val secondaryFragmentsInitializer = Runnable { initSecondaryFragments() }
+    private var secondaryFragmentsAdded = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         App.appComponent?.inject(this)
-        initFragments()
+        initFragments(savedInstanceState != null)
         binding.apply {
             bottomNavView.setOnNavigationItemSelectedListener(BottomViewListener())
             bottomNavView.selectedItemId = R.id.menu_dialogs
@@ -113,15 +119,46 @@ class MainActivity : BaseActivity() {
         }.start()
     }
 
-    private fun initFragments() {
+    override fun onDestroy() {
+        handler.removeCallbacks(secondaryFragmentsInitializer)
+        super.onDestroy()
+    }
+
+    /**
+     * dialogs are what user sees first, so the other tabs are created
+     * a bit later to not slow the first frame down
+     */
+    private fun initFragments(isRestored: Boolean) {
+        if (isRestored) {
+            secondaryFragmentsAdded = true
+            supportFragmentManager.beginTransaction()
+                    .replace(R.id.flFriends, FriendsFragment.newInstance())
+                    .replace(R.id.flDialogs, DialogsFragment.newInstance())
+                    .replace(R.id.flFeatures, FeaturesFragment.newInstance())
+                    .commit()
+        } else {
+            supportFragmentManager.beginTransaction()
+                    .replace(R.id.flDialogs, DialogsFragment.newInstance())
+                    .commit()
+            handler.postDelayed(secondaryFragmentsInitializer, SECONDARY_FRAGMENTS_DELAY_MS)
+        }
+    }
+
+    private fun initSecondaryFragments() {
+        if (secondaryFragmentsAdded || isFinishing || isDestroyed) return
+
+        secondaryFragmentsAdded = true
+        handler.removeCallbacks(secondaryFragmentsInitializer)
         supportFragmentManager.beginTransaction()
                 .replace(R.id.flFriends, FriendsFragment.newInstance())
-                .replace(R.id.flDialogs, DialogsFragment.newInstance())
                 .replace(R.id.flFeatures, FeaturesFragment.newInstance())
-                .commit()
+                .commitAllowingStateLoss()
     }
 
     private fun showFragment(menuId: Int) = with(binding) {
+        if (menuId != R.id.menu_dialogs) {
+            initSecondaryFragments()
+        }
         flFriends.setVisible(menuId == R.id.menu_friends)
         flDialogs.setVisible(menuId == R.id.menu_dialogs)
         flFeatures.setVisible(menuId == R.id.menu_features)
@@ -148,6 +185,8 @@ class MainActivity : BaseActivity() {
     }
 
     companion object {
+
+        private const val SECONDARY_FRAGMENTS_DELAY_MS = 400L
 
         fun launch(context: Context?) {
             launchActivity(context, MainActivity::class.java)
