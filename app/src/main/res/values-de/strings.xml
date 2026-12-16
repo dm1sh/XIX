@@ -507,6 +507,7 @@
     <string name="journal_event_recording">aufnahm eine sprachnachricht</string>
     <string name="attachment_open_doc_prompt_download">herunterladen</string>
     <string name="attachment_open_doc_prompt_open">herunterladen und öffnen</string>
+    <string name="attachment_open_doc_prompt_open_saved">öffnen</string>
     <string name="suggest_people_hint">leute, die sie wissen können, zeigen, wenn die suchanfrage leer ist</string>
     <string name="attachment_open_doc_prompt_browser">im browser öffen</string>
     <string name="key_exchange_accept">akzeptieren</string>

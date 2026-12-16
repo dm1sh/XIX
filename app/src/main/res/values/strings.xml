@@ -472,6 +472,7 @@
     <string name="attachment_open_doc_prompt">how do you want to open this document?</string>
     <string name="attachment_open_doc_prompt_download">download</string>
     <string name="attachment_open_doc_prompt_open">download and open</string>
+    <string name="attachment_open_doc_prompt_open_saved">open</string>
     <string name="attachment_open_doc_prompt_browser">open in browser</string>
     
     <string name="journal_title">journal (beta)</string>
@@ -639,6 +640,8 @@
     <string name="download_completed">downloaded</string>
     <string name="download_failed">download failed, tap to retry</string>
     <string name="download_folder_unavailable">can\'t save to the downloads folder, tap to choose another one</string>
+    <string name="download_already_saved">the file is already downloaded</string>
+    <string name="download_already_running">the file is already being downloaded</string>
     <string name="download_no_app_to_open">there is no app to open this file with</string>
     <string name="video_page">video page with vk sign in</string>
 </resources>

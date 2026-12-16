@@ -4,7 +4,6 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -14,7 +13,6 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.DocumentsContract
-import android.webkit.MimeTypeMap
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import okhttp3.OkHttpClient
@@ -73,6 +71,7 @@ class DownloadService : Service() {
             download(url, fileName, open)
             mainHandler.post {
                 pendingCount--
+                Downloads.setProgress(Downloads.getKey(url), null)
                 stopIfIdle()
             }
         }
@@ -99,8 +98,12 @@ class DownloadService : Service() {
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
         wakeLock.acquire(WAKE_LOCK_TIMEOUT)
         val notification = try {
-            val file = save(url, fileName)
-            if (open) openFile(fileName, file)
+            val key = Downloads.getKey(url)
+            val file = Downloads.getSaved(this, key)
+                    ?: save(url, fileName).also { Downloads.setSaved(this, key, it) }
+            // the system does not allow it when user has left the app,
+            // then the file is opened from the notification
+            if (open) mainHandler.post { Downloads.open(this, file, fileName) }
             createCompletedNotification(fileName, file)
         } catch (e: FolderUnavailableException) {
             L.tag(TAG).throwable(e).log("can't write to the folder")
@@ -131,7 +134,7 @@ class DownloadService : Service() {
             try {
                 val output = contentResolver.openOutputStream(file)
                         ?: throw IOException("can't open the created file")
-                output.use { copy(fileName, body.byteStream(), it, body.contentLength()) }
+                output.use { copy(url, fileName, body.byteStream(), it, body.contentLength()) }
             } catch (e: Exception) {
                 deleteUnfinished(file)
                 throw e
@@ -140,28 +143,10 @@ class DownloadService : Service() {
         }
     }
 
-    /**
-     * shows the file in an app that can view it. the system does not allow it
-     * when user has left the app, then the file is opened from the notification
-     */
-    private fun openFile(fileName: String, file: Uri) {
-        try {
-            startActivity(createViewIntent(fileName, file))
-        } catch (e: ActivityNotFoundException) {
-            mainHandler.post { showToast(this, R.string.download_no_app_to_open) }
-        } catch (e: Exception) {
-            L.tag(TAG).throwable(e).log("can't open downloaded file")
-        }
-    }
-
-    private fun createViewIntent(fileName: String, file: Uri) = Intent(Intent.ACTION_VIEW)
-            .setDataAndType(file, contentResolver.getType(file) ?: getMimeType(fileName))
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-
     private fun createFile(folder: Uri, fileName: String): Uri {
         val file = try {
             DocumentsContract.createDocument(
-                    contentResolver, Downloads.getFolderDocument(folder), getMimeType(fileName), fileName)
+                    contentResolver, Downloads.getFolderDocument(folder), Downloads.getMimeType(fileName), fileName)
         } catch (e: Exception) {
             throw FolderUnavailableException(e)
         }
@@ -176,30 +161,32 @@ class DownloadService : Service() {
         }
     }
 
-    private fun copy(fileName: String, input: InputStream, output: OutputStream, totalSize: Long) {
+    private fun copy(url: String, fileName: String, input: InputStream, output: OutputStream, totalSize: Long) {
+        val key = Downloads.getKey(url)
         val buffer = ByteArray(BUFFER_SIZE)
         var copiedSize = 0L
         var lastUpdate = 0L
+        var lastPercent = Downloads.PROGRESS_UNKNOWN
         while (true) {
             val count = input.read(buffer)
             if (count == -1) break
 
             output.write(buffer, 0, count)
             copiedSize += count
+            if (totalSize <= 0) continue
 
+            val percent = (copiedSize * 100 / totalSize).toInt().coerceIn(0, 100)
+            if (percent != lastPercent) {
+                lastPercent = percent
+                mainHandler.post { Downloads.setProgress(key, percent) }
+            }
             val now = SystemClock.elapsedRealtime()
-            if (totalSize > 0 && now - lastUpdate >= PROGRESS_INTERVAL) {
+            if (now - lastUpdate >= PROGRESS_INTERVAL) {
                 lastUpdate = now
-                val percent = (copiedSize * 100 / totalSize).toInt().coerceIn(0, 100)
                 notificationManager.notify(PROGRESS_ID, createProgressNotification(fileName, percent))
             }
         }
         output.flush()
-    }
-
-    private fun getMimeType(fileName: String): String {
-        val extension = fileName.substringAfterLast('.', "").lowercase()
-        return MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: DEFAULT_MIME_TYPE
     }
 
     private fun createProgressNotification(fileName: String, percent: Int? = null): Notification =
@@ -215,7 +202,7 @@ class DownloadService : Service() {
                     .build()
 
     private fun createCompletedNotification(fileName: String, file: Uri): Notification {
-        val viewIntent = createViewIntent(fileName, file)
+        val viewIntent = Downloads.createViewIntent(this, file, fileName)
         return createResultNotification(fileName, R.string.download_completed, viewIntent, file.hashCode())
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
                 .build()
@@ -272,21 +259,34 @@ class DownloadService : Service() {
         private const val TIMEOUT_SECONDS = 60L
         private const val BUFFER_SIZE = 64 * 1024
         private const val PROGRESS_INTERVAL = 500L
-        private const val DEFAULT_MIME_TYPE = "application/octet-stream"
 
         private const val WAKE_LOCK_TAG = "xix:downloads"
         private const val WAKE_LOCK_TIMEOUT = 60 * 60 * 1000L
 
         /**
+         * is called on the main thread. the file that is being downloaded is not added again
+         *
          * @param open true to show the file in an app that can view it when it is saved
          */
         fun start(context: Context, url: String, fileName: String, open: Boolean = false) {
+            val key = Downloads.getKey(url)
+            if (Downloads.getProgress(key) != null) {
+                showToast(context, R.string.download_already_running)
+                return
+            }
+
             val intent = Intent(context, DownloadService::class.java).apply {
                 putExtra(ARG_URL, url)
                 putExtra(ARG_FILE_NAME, fileName)
                 putExtra(ARG_OPEN, open)
             }
-            ContextCompat.startForegroundService(context, intent)
+            Downloads.setProgress(key, Downloads.PROGRESS_UNKNOWN)
+            try {
+                ContextCompat.startForegroundService(context, intent)
+            } catch (e: Exception) {
+                Downloads.setProgress(key, null)
+                throw e
+            }
             showToast(context, R.string.download_started)
         }
     }

@@ -485,6 +485,7 @@
     <string name="journal_title">журнал (beta)</string>
     <string name="attachment_open_doc_prompt_download">скачать</string>
     <string name="attachment_open_doc_prompt_open">скачать и открыть</string>
+    <string name="attachment_open_doc_prompt_open_saved">открыть</string>
     <string name="suggest_people_hint">показывать людей, которых вы можете знать, если запрос пустой</string>
     <string name="attachment_open_doc_prompt_browser">открыть в браузере</string>
     <string name="journal_event_online">появился в сети %s</string>
@@ -574,6 +575,8 @@
     <string name="download_completed">загружено</string>
     <string name="download_failed">не удалось загрузить, нажмите, чтобы повторить</string>
     <string name="download_folder_unavailable">не удалось сохранить в папку загрузок, нажмите, чтобы выбрать другую</string>
+    <string name="download_already_saved">файл уже загружен</string>
+    <string name="download_already_running">файл уже загружается</string>
     <string name="download_no_app_to_open">нет приложения, чтобы открыть этот файл</string>
     <string name="video_page">страница видео со входом в vk</string>
 </resources>

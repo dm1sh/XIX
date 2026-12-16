@@ -458,6 +458,7 @@ class AttachmentsInflater(
                 tvExt.text = doc.ext
                 tvTitle.text = doc.title
                 tvSize.text = getSize(context.resources, doc.size)
+                vProgress.url = doc.url
                 root.setOnClickListener {
                     callback.onDocClicked(doc)
                 }
@@ -524,18 +525,25 @@ class AttachmentsInflater(
 
         override fun onDocClicked(doc: Doc) {
             doc.url ?: return
-            val dialog = AlertDialog.Builder(context)
+            val builder = AlertDialog.Builder(context)
                     .setMessage(R.string.attachment_open_doc_prompt)
-                    .setPositiveButton(R.string.attachment_open_doc_prompt_download) { _, _ ->
-                        Downloads.download(context, doc.url, doc.fileName)
-                    }
-                    .setNegativeButton(R.string.attachment_open_doc_prompt_open) { _, _ ->
-                        Downloads.download(context, doc.url, doc.fileName, open = true)
-                    }
                     .setNeutralButton(R.string.attachment_open_doc_prompt_browser) { _, _ ->
                         BrowsingUtils.openUrl(context, doc.url)
                     }
-                    .create()
+            val saved = Downloads.getSaved(context, Downloads.getKey(doc.url))
+            if (saved != null) {
+                builder.setPositiveButton(R.string.attachment_open_doc_prompt_open_saved) { _, _ ->
+                    Downloads.open(context, saved, doc.fileName)
+                }
+            } else {
+                builder.setPositiveButton(R.string.attachment_open_doc_prompt_download) { _, _ ->
+                    Downloads.download(context, doc.url, doc.fileName)
+                }
+                builder.setNegativeButton(R.string.attachment_open_doc_prompt_open) { _, _ ->
+                    Downloads.download(context, doc.url, doc.fileName, open = true)
+                }
+            }
+            val dialog = builder.create()
             dialog.show()
             dialog.stylize()
         }
