@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -58,6 +59,7 @@ class DownloadService : Service() {
         lastStartId = startId
         val url = intent?.getStringExtra(ARG_URL)
         val fileName = intent?.getStringExtra(ARG_FILE_NAME)
+        val open = intent?.getBooleanExtra(ARG_OPEN, false) ?: false
 
         // the service is started as a foreground one, so it must become such on every start
         startForeground(PROGRESS_ID, createProgressNotification(currentFileName ?: fileName.orEmpty()))
@@ -68,7 +70,7 @@ class DownloadService : Service() {
 
         pendingCount++
         executor.execute {
-            download(url, fileName)
+            download(url, fileName, open)
             mainHandler.post {
                 pendingCount--
                 stopIfIdle()
@@ -89,7 +91,7 @@ class DownloadService : Service() {
         }
     }
 
-    private fun download(url: String, fileName: String) {
+    private fun download(url: String, fileName: String, open: Boolean) {
         currentFileName = fileName
         notificationManager.notify(PROGRESS_ID, createProgressNotification(fileName))
 
@@ -97,13 +99,15 @@ class DownloadService : Service() {
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
         wakeLock.acquire(WAKE_LOCK_TIMEOUT)
         val notification = try {
-            createCompletedNotification(fileName, save(url, fileName))
+            val file = save(url, fileName)
+            if (open) openFile(fileName, file)
+            createCompletedNotification(fileName, file)
         } catch (e: FolderUnavailableException) {
             L.tag(TAG).throwable(e).log("can't write to the folder")
-            createFailedNotification(url, fileName, R.string.download_folder_unavailable, chooseFolder = true)
+            createFailedNotification(url, fileName, open, R.string.download_folder_unavailable, chooseFolder = true)
         } catch (e: Exception) {
             L.tag(TAG).throwable(e).log("download failed")
-            createFailedNotification(url, fileName, R.string.download_failed, chooseFolder = false)
+            createFailedNotification(url, fileName, open, R.string.download_failed, chooseFolder = false)
         } finally {
             if (wakeLock.isHeld) wakeLock.release()
             currentFileName = null
@@ -135,6 +139,24 @@ class DownloadService : Service() {
             file
         }
     }
+
+    /**
+     * shows the file in an app that can view it. the system does not allow it
+     * when user has left the app, then the file is opened from the notification
+     */
+    private fun openFile(fileName: String, file: Uri) {
+        try {
+            startActivity(createViewIntent(fileName, file))
+        } catch (e: ActivityNotFoundException) {
+            mainHandler.post { showToast(this, R.string.download_no_app_to_open) }
+        } catch (e: Exception) {
+            L.tag(TAG).throwable(e).log("can't open downloaded file")
+        }
+    }
+
+    private fun createViewIntent(fileName: String, file: Uri) = Intent(Intent.ACTION_VIEW)
+            .setDataAndType(file, contentResolver.getType(file) ?: getMimeType(fileName))
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
 
     private fun createFile(folder: Uri, fileName: String): Uri {
         val file = try {
@@ -193,9 +215,7 @@ class DownloadService : Service() {
                     .build()
 
     private fun createCompletedNotification(fileName: String, file: Uri): Notification {
-        val viewIntent = Intent(Intent.ACTION_VIEW)
-                .setDataAndType(file, contentResolver.getType(file) ?: getMimeType(fileName))
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        val viewIntent = createViewIntent(fileName, file)
         return createResultNotification(fileName, R.string.download_completed, viewIntent, file.hashCode())
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
                 .build()
@@ -204,10 +224,11 @@ class DownloadService : Service() {
     private fun createFailedNotification(
             url: String,
             fileName: String,
+            open: Boolean,
             text: Int,
             chooseFolder: Boolean
     ): Notification {
-        val retryIntent = DownloadsFolderActivity.createIntent(this, url, fileName, chooseFolder)
+        val retryIntent = DownloadsFolderActivity.createIntent(this, url, fileName, chooseFolder, open)
         return createResultNotification(fileName, text, retryIntent, getResultId(url, fileName))
                 .setSmallIcon(android.R.drawable.stat_notify_error)
                 .build()
@@ -243,6 +264,7 @@ class DownloadService : Service() {
 
         private const val ARG_URL = "url"
         private const val ARG_FILE_NAME = "fileName"
+        private const val ARG_OPEN = "open"
 
         private const val PROGRESS_ID = 3677
         private const val RESULT_TAG = "download"
@@ -255,10 +277,14 @@ class DownloadService : Service() {
         private const val WAKE_LOCK_TAG = "xix:downloads"
         private const val WAKE_LOCK_TIMEOUT = 60 * 60 * 1000L
 
-        fun start(context: Context, url: String, fileName: String) {
+        /**
+         * @param open true to show the file in an app that can view it when it is saved
+         */
+        fun start(context: Context, url: String, fileName: String, open: Boolean = false) {
             val intent = Intent(context, DownloadService::class.java).apply {
                 putExtra(ARG_URL, url)
                 putExtra(ARG_FILE_NAME, fileName)
+                putExtra(ARG_OPEN, open)
             }
             ContextCompat.startForegroundService(context, intent)
             showToast(context, R.string.download_started)

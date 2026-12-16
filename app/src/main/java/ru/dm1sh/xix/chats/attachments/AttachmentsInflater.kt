@@ -529,6 +529,9 @@ class AttachmentsInflater(
                     .setPositiveButton(R.string.attachment_open_doc_prompt_download) { _, _ ->
                         Downloads.download(context, doc.url, doc.fileName)
                     }
+                    .setNegativeButton(R.string.attachment_open_doc_prompt_open) { _, _ ->
+                        Downloads.download(context, doc.url, doc.fileName, open = true)
+                    }
                     .setNeutralButton(R.string.attachment_open_doc_prompt_browser) { _, _ ->
                         BrowsingUtils.openUrl(context, doc.url)
                     }

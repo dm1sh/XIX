@@ -506,6 +506,7 @@
     <string name="journal_event_last_action_hint">hat die letzten aktion gemacht</string>
     <string name="journal_event_recording">aufnahm eine sprachnachricht</string>
     <string name="attachment_open_doc_prompt_download">herunterladen</string>
+    <string name="attachment_open_doc_prompt_open">herunterladen und öffnen</string>
     <string name="suggest_people_hint">leute, die sie wissen können, zeigen, wenn die suchanfrage leer ist</string>
     <string name="attachment_open_doc_prompt_browser">im browser öffen</string>
     <string name="key_exchange_accept">akzeptieren</string>

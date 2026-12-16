@@ -20,12 +20,14 @@ object Downloads {
     /**
      * saves the file from [url] to the folder for downloads,
      * asks to choose the folder first if there is none
+     *
+     * @param open true to show the file in an app that can view it when it is saved
      */
-    fun download(context: Context, url: String, fileName: String) {
+    fun download(context: Context, url: String, fileName: String, open: Boolean = false) {
         if (getFolder(context) != null) {
-            DownloadService.start(context, url, fileName)
+            DownloadService.start(context, url, fileName, open)
         } else {
-            DownloadsFolderActivity.launch(context, url, fileName)
+            DownloadsFolderActivity.launch(context, url, fileName, open)
         }
     }
 

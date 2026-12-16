@@ -60,7 +60,7 @@ class DownloadsFolderActivity : Activity() {
     private fun startDownload() {
         val url = intent.getStringExtra(ARG_URL) ?: return
         val fileName = intent.getStringExtra(ARG_FILE_NAME) ?: return
-        DownloadService.start(this, url, fileName)
+        DownloadService.start(this, url, fileName, intent.getBooleanExtra(ARG_OPEN, false))
     }
 
     private fun close() {
@@ -75,27 +75,31 @@ class DownloadsFolderActivity : Activity() {
         private const val ARG_URL = "url"
         private const val ARG_FILE_NAME = "fileName"
         private const val ARG_CHOOSE = "choose"
+        private const val ARG_OPEN = "open"
 
         /**
          * @param url file to download when the folder is known, nothing if null
          * @param choose false to ask for the folder only if there is none
+         * @param open true to show the downloaded file when it is saved
          */
         fun createIntent(
                 context: Context,
                 url: String? = null,
                 fileName: String? = null,
-                choose: Boolean = true
+                choose: Boolean = true,
+                open: Boolean = false
         ) = Intent(context, DownloadsFolderActivity::class.java).apply {
             putExtra(ARG_URL, url)
             putExtra(ARG_FILE_NAME, fileName)
             putExtra(ARG_CHOOSE, choose)
+            putExtra(ARG_OPEN, open)
             if (context !is Activity) {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
         }
 
-        fun launch(context: Context, url: String? = null, fileName: String? = null) {
-            context.startActivity(createIntent(context, url, fileName))
+        fun launch(context: Context, url: String? = null, fileName: String? = null, open: Boolean = false) {
+            context.startActivity(createIntent(context, url, fileName, open = open))
         }
     }
 }
